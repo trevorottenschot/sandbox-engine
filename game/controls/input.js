@@ -1,4 +1,4 @@
-import {slots} from '../data/config.js?v=0.3.0';
+import {slots} from '../data/config.js?v=0.3.1';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -178,6 +178,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
         run:sprint||keys.has('ShiftLeft')||keys.has('ShiftRight'),
         jump:edges.has('jump'),drop:edges.has('drop'),roll:edges.has('roll'),dive:edges.has('dive'),block:held.has('block')||keys.has('KeyB'),interact:edges.has('interact'),
         aim:right.magnitude>.12?Math.atan2(right.y,right.x):mouseAim,
+        aiming:right.magnitude>.12||mouseAttack,
         attack:right.magnitude>.3||mouseAttack||held.has('attack')||edges.has('attack')||keys.has('KeyJ')||keys.has('KeyF'),
         weapon:queuedWeapon};
       edges.clear();queuedWeapon=null;return out;

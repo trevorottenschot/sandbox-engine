@@ -1,4 +1,4 @@
-import {heightOf,halfWidth} from '../characters/actor.js?v=0.3.0';
+import {heightOf,halfWidth} from '../characters/actor.js?v=0.3.1';
 export const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export const approach=(v,target,delta)=>v<target?Math.min(v+delta,target):Math.max(v-delta,target);
 const overlap=(a,b,c,d)=>a<d-0.01&&b>c+0.01;

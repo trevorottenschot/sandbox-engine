@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.3.0
+# Sandbox Engine · v0.3.1
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 

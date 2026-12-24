@@ -1,4 +1,4 @@
-import {clamp} from '../physics/collision.js?v=0.3.0';
+import {clamp} from '../physics/collision.js?v=0.3.1';
 export function createCamera(){return {x:0,width:800,height:500,scale:1,pixelRatio:1,cssWidth:0,cssHeight:0};}
 export function resizeCamera(camera,canvas,dpr=Math.min(window.devicePixelRatio||1,2)){
   // Safari can deliver resize/orientation events *before* the canvas has its final

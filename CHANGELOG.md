@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — Directional gait
+
+- Grounded feet sweep back relative to travel and lift forward; walking and running use distance-based strides.
+- Stronger forward lean and directional head/torso offsets. Reverse movement and aiming opposite travel keep the gait oriented to velocity.
+- Passive desktop cursor no longer makes an unarmed runner face backward; active aiming still works.
+- Cache-bust the HTML entry and JavaScript imports for mobile refreshes.
+
 ## 0.3.0 — Combat playground
 
 - Wall-safe actor body collisions, directional melee wind-ups, airborne kicks and interruptible attacks.

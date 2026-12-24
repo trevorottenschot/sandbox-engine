@@ -1,5 +1,5 @@
-import {pose} from '../characters/animation.js?v=0.3.0';
-import {rounded,ellipse} from './shapes.js?v=0.3.0';
+import {pose} from '../characters/animation.js?v=0.3.1';
+import {rounded,ellipse} from './shapes.js?v=0.3.1';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time){
@@ -10,11 +10,11 @@ export function drawActor(g,a,time){
   // Feet, rear hand, torso, head, leading hand.
   for(const [x,y] of p.feet){rounded(g,x-8,y-5,16,10,4,'#344c5b',outline);rounded(g,x-6,y-4,12,3,2,'#5e7783');}
   rounded(g,p.hands[0][0]-6,p.hands[0][1]-6,12,12,5,skin,outline);
-  g.save();g.translate(0,p.bodyY);g.rotate(p.lean);rounded(g,-14,-8,28,25,7,a.flash>0?'#fff3df':shirt,outline);
+  g.save();g.translate(p.bodyX,p.bodyY);g.rotate(p.lean);rounded(g,-14,-8,28,25,7,a.flash>0?'#fff3df':shirt,outline);
   rounded(g,-10,6,20,8,3,shade);rounded(g,-9,-5,16,4,2,'#ffffff37');
   g.restore();
   const headH=a.crouch||a.roll>0||a.dive?28:37;
-  g.save();g.translate(0,p.headY);g.rotate(p.lean*.4);
+  g.save();g.translate(p.headX,p.headY);g.rotate(p.lean*.4);
   rounded(g,-22,0,44,headH,9,a.flash>0?'#fff9e8':skin,outline,2.3);
   rounded(g,-16,4,32,5,3,'#fff1d0b0');
   if(a.type==='dummy'){

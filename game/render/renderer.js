@@ -1,6 +1,6 @@
-import {actors} from '../world/world.js?v=0.3.0';
-import {rounded,ellipse} from './shapes.js?v=0.3.0';
-import {drawActor} from './character.js?v=0.3.0';
+import {actors} from '../world/world.js?v=0.3.1';
+import {rounded,ellipse} from './shapes.js?v=0.3.1';
+import {drawActor} from './character.js?v=0.3.1';
 function background(g,c){
   const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,500);

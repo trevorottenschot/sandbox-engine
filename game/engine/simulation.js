@@ -1,9 +1,9 @@
-import {createWorld,actors} from '../world/world.js?v=0.3.0';
-import {defaults,slots} from '../data/config.js?v=0.3.0';
-import {moveActor} from '../characters/movement.js?v=0.3.0';
-import {botIntent} from '../ai/bot.js?v=0.3.0';
-import {attack,updateCombat,interact,resolveTackles} from '../combat/combat.js?v=0.3.0';
-import {resolveBodies} from '../physics/bodies.js?v=0.3.0';
+import {createWorld,actors} from '../world/world.js?v=0.3.1';
+import {defaults,slots} from '../data/config.js?v=0.3.1';
+import {moveActor} from '../characters/movement.js?v=0.3.1';
+import {botIntent} from '../ai/bot.js?v=0.3.1';
+import {attack,updateCombat,interact,resolveTackles} from '../combat/combat.js?v=0.3.1';
+import {resolveBodies} from '../physics/bodies.js?v=0.3.1';
 export const STEP=1/60;
 export function createGame(config={}){return {config:{...defaults,...config},world:createWorld(),tick:0};}
 export function resetGame(game){game.world=createWorld();game.tick=0;}

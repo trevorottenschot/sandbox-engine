@@ -1,6 +1,6 @@
-import {createActor} from '../characters/actor.js?v=0.3.0';
-import {actors} from './world.js?v=0.3.0';
-import {slots} from '../data/config.js?v=0.3.0';
+import {createActor} from '../characters/actor.js?v=0.3.1';
+import {actors} from './world.js?v=0.3.1';
+import {slots} from '../data/config.js?v=0.3.1';
 export const spawnOptions=[
   {id:'bot',label:'Training bot',detail:'Fights when Spar is on',icon:'BOT'},
   {id:'dummy',label:'Practice dummy',detail:'Stationary target',icon:'DUMMY'},
