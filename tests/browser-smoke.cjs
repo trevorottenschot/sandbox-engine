@@ -1,0 +1,53 @@
+// Optional Playwright smoke test. Start npm run serve first.
+// Requires locally available playwright and Chromium (CHROMIUM_PATH may override).
+const {chromium, devices}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,args:['--no-sandbox']});
+  try{
+    const errors=[];
+    const desktop=await browser.newPage({viewport:{width:1280,height:720}});
+    desktop.on('pageerror',e=>errors.push(e.message));
+    await desktop.goto('http://127.0.0.1:8000/');
+    await desktop.waitForFunction(()=>document.querySelector('#canvas').width>300);
+    await desktop.screenshot({path:'/tmp/sandbox-desktop.png'});
+    const before=await desktop.locator('canvas').evaluate(c=>c.toDataURL());
+    await desktop.keyboard.down('d');await desktop.waitForTimeout(350);await desktop.keyboard.up('d');
+    const after=await desktop.locator('canvas').evaluate(c=>c.toDataURL());assert.notEqual(before,after);
+    await desktop.keyboard.press('Digit3');await desktop.waitForFunction(()=>document.querySelector('[data-weapon=pistol]').getAttribute('aria-pressed')==='true');
+    await desktop.locator('#bots').click();await desktop.waitForFunction(()=>document.querySelector('#bots').textContent==='Spar: on');
+    await desktop.locator('#tune').click();assert.ok(await desktop.locator('#settings').isVisible());
+    await desktop.getByRole('slider',{name:'Walk speed',exact:true}).fill('285');assert.equal(await desktop.getByRole('slider',{name:'Walk speed',exact:true}).inputValue(),'285');
+    await desktop.locator('#defaults').click();assert.equal(await desktop.getByRole('slider',{name:'Walk speed',exact:true}).inputValue(),'220');
+    await desktop.locator('#close').click();await desktop.locator('#reset').click();
+    await desktop.waitForFunction(()=>document.querySelector('[data-weapon=fists]').getAttribute('aria-pressed')==='true');
+    const mobile=await browser.newPage({...devices['iPhone 13'],viewport:{width:844,height:390},screen:{width:844,height:390}});
+    mobile.on('pageerror',e=>errors.push(e.message));
+    await mobile.goto('http://127.0.0.1:8000/');
+    await mobile.waitForFunction(()=>document.querySelector('#canvas').width>300);
+    assert.ok(await mobile.locator('#move-stick').isVisible());
+    await mobile.locator('[data-weapon=pistol]').tap();await mobile.waitForFunction(()=>document.querySelector('[data-weapon=pistol]').getAttribute('aria-pressed')==='true');
+    await mobile.screenshot({path:'/tmp/sandbox-mobile.png'});
+    const l=await mobile.locator('#move-stick').boundingBox(),r=await mobile.locator('#aim-stick').boundingBox();
+    const left={id:1,x:l.x+l.width*.75,y:l.y+l.height*.5},right={id:2,x:r.x+r.width*.75,y:r.y+r.height*.4};
+    const client=await mobile.context().newCDPSession(mobile);
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[left]});
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[left,right]});
+    await mobile.waitForTimeout(200);
+    for(const id of ['move-stick','aim-stick']){
+      const transform=await mobile.locator('#'+id+' .knob').evaluate(k=>k.style.transform);
+      assert.ok(transform.includes('translate'),id+' is engaged');
+    }
+    await mobile.screenshot({path:'/tmp/sandbox-mobile-aim.png'});
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await mobile.waitForTimeout(100);
+    for(const id of ['move-stick','aim-stick'])assert.equal(await mobile.locator('#'+id+' .knob').evaluate(k=>k.style.transform),'');
+    await mobile.locator('[data-action=jump]').tap();await mobile.locator('[data-action=jump]').tap();
+    assert.equal(await mobile.evaluate(()=>window.getSelection().toString()),'');
+    assert.equal(await mobile.evaluate(()=>visualViewport.scale),1);
+    await mobile.locator('#tune').tap();assert.ok(await mobile.locator('#settings').isVisible());
+    await mobile.locator('#close').tap();assert.ok(!(await mobile.locator('#settings').isVisible()));
+    assert.deepEqual(errors,[]);
+    console.log('PASS: desktop rendering and keyboard, weapon hotbar, sparring, tuning/reset, mobile layout, simultaneous two-finger sticks, release, double tap, mobile menu; no page errors.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

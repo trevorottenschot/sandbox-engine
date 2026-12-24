@@ -1,0 +1,12 @@
+# Roadmap
+
+1. **Foundation 0.2:** modular code, dependable movement, original procedural character graphics, mobile input, tests.
+2. **Combat feel:** iPhone playtesting, attack windups, kicks, blocking, grapples, ragdoll/interactive objects, weapon balance.
+3. **World systems:** ladders, slopes, water, map/object schema, destructible terrain and editable level loading.
+4. **Items:** stackable inventory, equipment, item and recipe definitions, resource harvesting/crafting.
+5. **Creation tools:** map, item/weapon and character editors with import/export and immediate playtest.
+6. **Adventure:** enemy behaviors/pathfinding, procedural biomes, quests, survival and progression.
+7. **Networking:** host-authoritative simulation, state snapshots, input sequence numbers, local/co-op/competitive modes, security and latency testing.
+8. **Distribution:** evaluate native packaging or Godot migration only as needed; preserve portable data and simulation specifications.
+
+Each milestone should preserve playability on GitHub Pages and be tested on mobile. Avoid adding major systems until movement and combat feel right.
