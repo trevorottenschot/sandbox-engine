@@ -19,7 +19,7 @@ export function setupUI(root,game,input,actions){
       $('#'+k).style.width='calc('+Math.max(0,n)+'% - '+(n/100*2)+'px)';
       $('#'+k+'-value').textContent=Math.ceil(n)+(k==='health'?' HP':' ST');
     }
-    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.2 • bots idle';
+    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.2.1 • bots idle';
     $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';
     $('#bots').setAttribute('aria-pressed',w.botMode==='spar');
     root.querySelectorAll('[data-weapon]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.weapon===p.weapon));

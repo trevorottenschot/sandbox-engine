@@ -1,28 +1,94 @@
 import {slots} from '../data/config.js';
 export function stickVector(x,y,r,dead=.14){
-  const raw=Math.hypot(x,y)/r;
+  const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
   const magnitude=Math.min(1,(raw-dead)/(1-dead)),len=Math.hypot(x,y);
   return {x:x/len*magnitude,y:y/len*magnitude,magnitude};
 }
 export function createInput(root,canvas,worldPoint,getPlayer){
-  const keys=new Set(),edges=new Set(),held=new Set();
-  let move={x:0,y:0},right={x:0,y:0,magnitude:0},sprint=false,mouseAim=null,mousePoint=null,mouseAttack=false,selected='fists',queuedWeapon=null,paused=false;
+  const keys=new Set(),edges=new Set(),held=new Set(),clearContacts=[];
+  const neutral=()=>({x:0,y:0,magnitude:0});
+  let move=neutral(),right=neutral(),sprint=false,mouseAim=null,mousePoint=null,mouseAttack=false,selected='fists',queuedWeapon=null,paused=false;
   const $=s=>root.querySelector(s);
+  const nativeTouch='ontouchstart' in window || (typeof window.TouchEvent==='function'&&(window.navigator?.maxTouchPoints||0)>0);
+  const touchList=list=>Array.from(list||[]);
+  const prevent=e=>{if(e.cancelable!==false)e.preventDefault();};
   function pick(id){if(slots.includes(id)){selected=id;queuedWeapon=id;}}
-  function releaseAll(){
-    keys.clear();edges.clear();held.clear();move={x:0,y:0};right={x:0,y:0,magnitude:0};
-    mouseAttack=false;mouseAim=null;mousePoint=null;
-    root.querySelectorAll('.knob').forEach(k=>k.style.transform='');
+  // A contact belongs to one control, even if a finger moves outside it.
+  // iOS uses native touch identifiers; pointer capture remains the mouse/pen
+  // and non-TouchEvent fallback. Window listeners catch releases outside a control.
+  function bindContact(el,{start,move:change,end}){
+    let active=null;
+    function release(){
+      if(!active)return;
+      const previous=active;active=null;
+      if(previous.kind==='pointer'){
+        try{if(el.hasPointerCapture?.(previous.id))el.releasePointerCapture(previous.id);}catch{}
+      }
+      end?.();
+    }
+    function matchesPointer(e){return active?.kind==='pointer'&&active.id===e.pointerId;}
+    function pointerDown(e){
+      if(paused||(nativeTouch&&e.pointerType==='touch')||(e.pointerType==='mouse'&&e.button!==0))return;
+      if(active){if(!matchesPointer(e))return;release();}
+      prevent(e);active={kind:'pointer',id:e.pointerId};
+      try{el.setPointerCapture(e.pointerId);}catch{} // global fallback still works
+      start?.(e);change?.(e);
+    }
+    function pointerMove(e){
+      if(!matchesPointer(e)||paused)return;
+      if(e.pointerType==='mouse'&&e.buttons===0){release();return;}
+      change?.(e);
+    }
+    function pointerEnd(e){if(matchesPointer(e))release();}
+    el.addEventListener('pointerdown',pointerDown);
+    el.addEventListener('pointermove',pointerMove);
+    window.addEventListener('pointermove',pointerMove,true);
+    for(const event of ['pointerup','pointercancel']){
+      el.addEventListener(event,pointerEnd);window.addEventListener(event,pointerEnd,true);
+    }
+    el.addEventListener('lostpointercapture',pointerEnd);
+    if(nativeTouch){
+      function touchStart(e){
+        if(paused)return;
+        const t=touchList(e.changedTouches)[0];if(!t)return;
+        if(active){if(active.kind!=='touch'||active.id!==t.identifier)return;release();}
+        prevent(e);active={kind:'touch',id:t.identifier};start?.(t);change?.(t);
+      }
+      function reconcile(e){
+        if(active?.kind!=='touch')return;
+        if(e.touches&&!touchList(e.touches).some(t=>t.identifier===active.id))release();
+      }
+      function touchMove(e){
+        if(active?.kind!=='touch')return;
+        reconcile(e);if(!active)return;
+        const t=touchList(e.changedTouches).find(t=>t.identifier===active.id);
+        if(t){prevent(e);change?.(t);}
+      }
+      function touchEnd(e){
+        if(active?.kind!=='touch')return;
+        if(touchList(e.changedTouches).some(t=>t.identifier===active.id))release();
+        else reconcile(e);
+      }
+      el.addEventListener('touchstart',touchStart,{passive:false});
+      // Capture on the window so that Safari chrome, controls and other elements
+      // cannot swallow the release; surviving fingers retain their own controls.
+      window.addEventListener('touchstart',e=>{
+        reconcile(e);
+        if(active?.kind==='touch'&&touchList(e.changedTouches).some(t=>t.identifier===active.id))release();
+      },{capture:true,passive:true});
+      window.addEventListener('touchmove',touchMove,{capture:true,passive:false});
+      for(const event of ['touchend','touchcancel'])window.addEventListener(event,touchEnd,{capture:true,passive:true});
+    }
+    clearContacts.push(release);
+    return release;
   }
   function bindStick(el,cb){
-    let pointer=null,up=false,down=false;
+    let up=false,down=false,lastDown=0;
     const knob=el.querySelector('.knob');
     function change(e){
-      if(e.pointerId!==pointer||paused)return;
       const r=el.getBoundingClientRect(),v=stickVector(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,r.width*.37);
-      knob.style.transform='translate('+v.x*r.width*.28+'px,'+v.y*r.height*.28+'px)';
-      cb(v);
+      knob.style.transform='translate('+v.x*r.width*.28+'px,'+v.y*r.height*.28+'px)';cb(v);
       if(el.id==='move-stick'){
         if(v.y<-.65&&!up)edges.add('jump');
         if(v.y>.7&&!down&&Date.now()-lastDown<340)edges.add('drop');
@@ -30,12 +96,8 @@ export function createInput(root,canvas,worldPoint,getPlayer){
         up=v.y<-.65;down=v.y>.7;
       }
     }
-    let lastDown=0;
-    el.addEventListener('pointerdown',e=>{if(paused||pointer!==null)return;e.preventDefault();pointer=e.pointerId;el.setPointerCapture(pointer);change(e);});
-    el.addEventListener('pointermove',change);
-    function end(e){if(e.pointerId!==pointer)return;pointer=null;up=down=false;knob.style.transform='';cb({x:0,y:0,magnitude:0});}
-    for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,end);
-    return ()=>{pointer=null;up=down=false;knob.style.transform='';};
+    bindContact(el,{move:change,end:()=>{up=down=false;knob.style.transform='';cb(neutral());}});
+    return ()=>{lastDown=0;up=down=false;};
   }
   const clearMove=bindStick($('#move-stick'),v=>move=v),clearAim=bindStick($('#aim-stick'),v=>right=v);
   const actionKeys={Space:'jump',KeyK:'roll',KeyJ:'attack',KeyF:'attack',KeyR:'interact',ArrowUp:'jump',KeyW:'jump'};
@@ -51,46 +113,60 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   });
   window.addEventListener('keyup',e=>keys.delete(e.code));
   canvas.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch')return;
+    if(e.pointerType==='touch'||paused)return;
+    if(e.pointerType==='mouse'&&e.buttons===0)mouseAttack=false;
     mousePoint={x:e.clientX,y:e.clientY};
-    const p=getPlayer(),pt=worldPoint(e.clientX,e.clientY);
-    mouseAim=Math.atan2(pt.y-(p.y-34),pt.x-p.x);
   });
+  let mousePointer=null;
+  function releaseMouse(e){
+    if(e&&e.pointerId!==mousePointer)return;
+    const previous=mousePointer;mousePointer=null;mouseAttack=false;
+    try{if(previous!==null&&canvas.hasPointerCapture?.(previous))canvas.releasePointerCapture(previous);}catch{}
+  }
   canvas.addEventListener('pointerdown',e=>{
     if(e.pointerType==='touch'||paused||e.button!==0)return;
-    mousePoint={x:e.clientX,y:e.clientY};
-    const p=getPlayer(),pt=worldPoint(e.clientX,e.clientY);
-    mouseAim=Math.atan2(pt.y-(p.y-34),pt.x-p.x);mouseAttack=true;
-    canvas.setPointerCapture(e.pointerId);edges.add('attack');
+    mousePoint={x:e.clientX,y:e.clientY};mouseAttack=true;mousePointer=e.pointerId;
+    try{canvas.setPointerCapture(e.pointerId);}catch{}edges.add('attack');
   });
-  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>mouseAttack=false);
+  for(const event of ['pointerup','pointercancel']){
+    canvas.addEventListener(event,releaseMouse);window.addEventListener(event,releaseMouse,true);
+  }
+  canvas.addEventListener('lostpointercapture',releaseMouse);
   canvas.addEventListener('pointerleave',()=>{if(!mouseAttack){mouseAim=null;mousePoint=null;}});
   root.querySelectorAll('[data-action]').forEach(b=>{
-    let pointer=null;
-    b.addEventListener('pointerdown',e=>{
-      if(paused||pointer!==null)return;e.preventDefault();pointer=e.pointerId;b.setPointerCapture(pointer);
-      const a=b.dataset.action;
+    const a=b.dataset.action;
+    bindContact(b,{start:()=>{
       if(a==='run'){sprint=!sprint;b.setAttribute('aria-pressed',sprint);}
-      else {edges.add(a);held.add(a);}
-    });
-    const end=e=>{if(e.pointerId===pointer){pointer=null;held.delete(b.dataset.action);}};
-    for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,end);
+      else{edges.add(a);held.add(a);}
+    },end:()=>held.delete(a)});
   });
   root.querySelectorAll('[data-weapon]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.weapon)));
-  // Suppress browser gestures on gameplay, but keep the settings panel scrollable and sliders usable.
+  // Suppress browser gestures on gameplay, but keep settings and hotbar usable.
   for(const event of ['contextmenu','selectstart','dblclick','gesturestart','gesturechange','gestureend'])
-    root.addEventListener(event,e=>{if(!e.target.closest('#settings'))e.preventDefault();},{passive:false});
-  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings'))e.preventDefault();},{passive:false});
+    root.addEventListener(event,e=>{if(!e.target.closest('#settings'))prevent(e);},{passive:false});
+  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings'))prevent(e);},{passive:false});
   let touchTime=0,touchTarget=null;
   root.addEventListener('touchend',e=>{
     const now=Date.now(),target=e.target;
-    // Don't suppress clicks on hotbar or menu buttons. Pointer-driven gameplay controls don't need clicks.
-    if(!target.closest('#settings,#hotbar,#tools')&&now-touchTime<350&&target===touchTarget)e.preventDefault();
+    if(!target.closest('#settings,#hotbar,#tools')&&now-touchTime<350&&target===touchTarget)prevent(e);
     touchTime=now;touchTarget=target;
   },{passive:false});
-  const clear=()=>{releaseAll();clearMove();clearAim();};
-  window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+  function clear(){
+    for(const release of clearContacts)release();
+    releaseMouse();clearMove();clearAim();
+    keys.clear();edges.clear();held.clear();move=neutral();right=neutral();mousePoint=null;mouseAim=null;
+    root.querySelectorAll('.knob').forEach(k=>k.style.transform='');
+    touchTime=0;touchTarget=null;
+  }
+  for(const event of ['blur','pagehide','pageshow','orientationchange'])window.addEventListener(event,clear);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+  // Pointer-only fallback: a final native touch ending is also proof that no
+  // touch pointer should remain latched, even if Safari omitted pointerup.
+  if(!nativeTouch){
+    for(const event of ['touchend','touchcancel'])window.addEventListener(event,e=>{if(e.touches?.length===0)clear();},{capture:true,passive:true});
+  }
   return {
+    interrupt:clear,
     reset(){clear();sprint=false;$('#actions [data-action=run]').setAttribute('aria-pressed','false');pick('fists');},
     pause(value){paused=value;clear();},
     sample(){

@@ -1,16 +1,43 @@
 import {createGame,resetGame,step,STEP} from './simulation.js';
-import {createCamera,resizeCamera,updateCamera,screenToWorld} from './camera.js';
-import {createInput} from '../controls/input.js';
+import {createCamera,resizeCamera,cameraTarget,updateCamera,screenToWorld} from './camera.js?v=0.2.1';
+import {createInput} from '../controls/input.js?v=0.2.1';
 import {render} from '../render/renderer.js';
-import {setupUI} from '../ui/hud.js';
+import {setupUI} from '../ui/hud.js?v=0.2.1';
 const root=document.querySelector('#game'),canvas=document.querySelector('#canvas'),g=canvas.getContext('2d');
 const game=createGame(),camera=createCamera();
 const input=createInput(root,canvas,(x,y)=>screenToWorld(camera,canvas,x,y),()=>game.world.player);
-let paused=false,last=performance.now(),accumulator=0;
+let paused=false,last=performance.now(),accumulator=0,viewportWidth=0,viewportHeight=0;
 const ui=setupUI(root,game,input,{pause:v=>{paused=v;accumulator=0;},reset:()=>{resetGame(game);camera.x=0;}});
-const resize=()=>{resizeCamera(camera,canvas);render(g,game.world,camera);};
-window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);resize();
+function syncViewport(){
+  // Dynamic Safari toolbars and rotation can resize the visible viewport after
+  // the initial orientation event. Keep the root and backing store in sync.
+  const vv=window.visualViewport;
+  const width=Math.round(vv&&Math.abs(vv.scale-1)<.02?vv.width:window.innerWidth);
+  const height=Math.round(vv&&Math.abs(vv.scale-1)<.02?vv.height:window.innerHeight);
+  if(width>0&&height>0&&(width!==viewportWidth||height!==viewportHeight)){
+    if(viewportWidth&&((width>height)!==(viewportWidth>viewportHeight)||Math.abs(width-viewportWidth)>8)){
+      input.interrupt();accumulator=0;
+    }
+    viewportWidth=width;viewportHeight=height;
+    root.style.setProperty('--view-width',width+'px');root.style.setProperty('--view-height',height+'px');
+  }
+  const oldWidth=camera.cssWidth,oldHeight=camera.cssHeight;
+  if(resizeCamera(camera,canvas)){
+    const rotated=oldWidth>0&&((oldWidth>oldHeight)!==(camera.cssWidth>camera.cssHeight)||Math.abs(camera.cssWidth-oldWidth)>8);
+    if(rotated){input.interrupt();accumulator=0;}
+    camera.x=cameraTarget(camera,game.world);
+  }
+}
+const resize=()=>{syncViewport();render(g,game.world,camera);};
+window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
+const rotate=()=>{input.interrupt();accumulator=0;resize();};
+window.addEventListener('orientationchange',rotate);window.screen?.orientation?.addEventListener?.('change',rotate);
+if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(root);
+resize();
 function frame(now){
+  // A per-frame check catches delayed WebKit layout and backing-store changes
+  // even if Safari never produces another resize event.
+  syncViewport();
   const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
   if(!paused&&!document.hidden){
     accumulator+=dt;

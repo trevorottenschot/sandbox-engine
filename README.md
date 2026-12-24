@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.2
+# Sandbox Engine · v0.2.1
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -58,3 +58,7 @@ The root index and all module imports use relative paths, so the existing GitHub
 ## Current limitations
 
 The simulation is fixed-step but not network synchronized; multiplayer, controller support, inventory/crafting, resource gathering, full terrain destruction, and editors are later milestones. AI is simple local pursuit, not general pathfinding, and crates are breakable but not rigid bodies. Touch protections are designed for Safari, not guaranteed to suppress operating-system gestures outside the page. Test on physical iPhone Safari before declaring mobile controls final.
+
+### Mobile rotation and input recovery
+
+The game continuously matches Canvas backing dimensions to the actual rendered CSS box and visual viewport (including Safari's delayed rotation layout). Rotating, hiding the page or losing focus releases all held actions and joystick contacts. Native touch identifiers keep the two sticks independent on iPhone; pointer capture and window-level release listeners cover other devices.

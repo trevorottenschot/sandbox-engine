@@ -45,6 +45,13 @@ const assert=require('node:assert/strict');
     await mobile.locator('[data-action=jump]').tap();await mobile.locator('[data-action=jump]').tap();
     assert.equal(await mobile.evaluate(()=>window.getSelection().toString()),'');
     assert.equal(await mobile.evaluate(()=>visualViewport.scale),1);
+    // Simulate Safari's portrait/landscape viewport changes and assert that the
+    // displayed canvas and its backing store are proportional after each.
+    for(const size of [{width:390,height:844},{width:844,height:390}]){
+      await mobile.setViewportSize(size);
+      await mobile.waitForFunction(()=>{const c=document.querySelector('#canvas'),r=c.getBoundingClientRect();return Math.abs(c.width/c.height-r.width/r.height)<.005});
+      assert.equal(await mobile.locator('#move-stick .knob').evaluate(k=>k.style.transform),'');
+    }
     await mobile.locator('#tune').tap();assert.ok(await mobile.locator('#settings').isVisible());
     await mobile.locator('#close').tap();assert.ok(!(await mobile.locator('#settings').isVisible()));
     assert.deepEqual(errors,[]);

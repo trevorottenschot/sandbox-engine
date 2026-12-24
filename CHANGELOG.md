@@ -1,4 +1,11 @@
 # Changelog
+ 
+## 0.2.1 — Mobile rotation and touch reliability
+
+- Match the actual visible viewport and canvas backing buffer every animation frame, including delayed Safari rotation layout.
+- Use native touch identifiers on iPhone and independent pointer/global release fallbacks elsewhere. Clear active inputs when rotation, page interruption, or focus loss occurs.
+- Keep camera re-centering and on-screen control sizing synced to the new viewport.
+
 
 ## 0.2.0 — Engine foundation
 

@@ -2,8 +2,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#192f3e}
 body{position:fixed;inset:0}
-#game{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;touch-action:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#game{position:relative;width:var(--view-width,100%);height:var(--view-height,100%);overflow:hidden;isolation:isolate;touch-action:auto;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;max-width:none;max-height:none}
 button{font:inherit;color:#f2f7f7;border:1px solid #e6faff73;background:#203747d9;border-radius:9px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;min-height:34px}
 button:active,button[aria-pressed=true]{background:#365e6d;border-color:#f4d27f;box-shadow:inset 0 0 0 1px #f4d27f}
 button:focus-visible{outline:2px solid white;outline-offset:2px}
@@ -16,7 +16,7 @@ button:focus-visible{outline:2px solid white;outline-offset:2px}
 #hotbar button{width:53px;min-height:42px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
 #hotbar button span{font-size:16px;line-height:16px}
 #tools{position:absolute;right:var(--safe-r);top:var(--safe-t);display:flex;gap:4px}#tools button{padding:5px 9px;font-size:11px}
-#touch{position:absolute;inset:0;pointer-events:none;--stick:clamp(88px,29vh,122px);--action:clamp(40px,11vh,50px)}
+#touch{position:absolute;inset:0;pointer-events:none;--stick:clamp(88px,calc(var(--view-height,100vh)*.29),122px);--action:clamp(40px,calc(var(--view-height,100vh)*.11),50px)}
 .stick{position:absolute;width:var(--stick);height:var(--stick);background:#2037474f;border:2px solid #f5ffff8a;border-radius:50%;pointer-events:auto;touch-action:none;display:grid;place-items:center}
 .stick:before,.stick:after{content:'';position:absolute;background:#ffffff27;pointer-events:none}
 .stick:before{width:70%;height:1px}.stick:after{width:1px;height:70%}
