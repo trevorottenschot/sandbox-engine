@@ -13,5 +13,5 @@ export const trainingArena = {
   ],
   crates:[{x:530,y:430},{x:1050,y:430},{x:1630,y:365},{x:2130,y:430}],
   bots:[{x:680,y:430},{x:1450,y:430}],
-  dummies:[{x:290,y:430}]
+  dummies:[{x:145,y:430}]
 };

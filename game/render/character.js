@@ -1,11 +1,11 @@
-import {pose} from '../characters/animation.js';
-import {rounded,ellipse} from './shapes.js';
+import {pose} from '../characters/animation.js?v=0.3.0';
+import {rounded,ellipse} from './shapes.js?v=0.3.0';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time){
   const p=pose(a,time),[shirt,shade]=palette[a.type],skin=a.type==='dummy'?'#e8c98e':'#f8d9aa';
   if(a.ground)ellipse(g,a.x,a.y+1,25,5,'#34443b30');
-  g.save();g.translate(a.x,a.y);g.rotate(p.rot);g.scale(a.face,1);
+  g.save();g.translate(a.x,a.y+p.pivot);g.rotate(p.rot);g.translate(0,-p.pivot);g.scale(a.face,1);
   if(a.hp<=0)g.globalAlpha=.65;
   // Feet, rear hand, torso, head, leading hand.
   for(const [x,y] of p.feet){rounded(g,x-8,y-5,16,10,4,'#344c5b',outline);rounded(g,x-6,y-4,12,3,2,'#5e7783');}
@@ -13,7 +13,7 @@ export function drawActor(g,a,time){
   g.save();g.translate(0,p.bodyY);g.rotate(p.lean);rounded(g,-14,-8,28,25,7,a.flash>0?'#fff3df':shirt,outline);
   rounded(g,-10,6,20,8,3,shade);rounded(g,-9,-5,16,4,2,'#ffffff37');
   g.restore();
-  const headH=a.crouch||a.roll>0?28:37;
+  const headH=a.crouch||a.roll>0||a.dive?28:37;
   g.save();g.translate(0,p.headY);g.rotate(p.lean*.4);
   rounded(g,-22,0,44,headH,9,a.flash>0?'#fff9e8':skin,outline,2.3);
   rounded(g,-16,4,32,5,3,'#fff1d0b0');
@@ -25,15 +25,14 @@ export function drawActor(g,a,time){
     g.beginPath();g.moveTo(0,headH*.78);g.quadraticCurveTo(5,headH*.82,9,headH*.77);g.strokeStyle='#8c6552';g.lineWidth=1.5;g.stroke();
   }
   g.restore();
-  const [hx,hy]=p.hands[1], localAim=a.aim===null?0:(a.face===1?a.aim:Math.PI-a.aim);
-  const progress=a.attackDuration?1-a.attack/a.attackDuration:1;
-  const power=a.attack>0?Math.sin(progress*Math.PI):0;
-  if(a.weapon==='fists'){
-    const angle=localAim,dist=a.attack>0?18*power:0;
+  const [hx,hy]=p.hands[1],{localAim,power,progress}=p;
+  const weapon=a.attack>0?(a.attackKind==='punch'||a.attackKind==='kick'?'fists':a.attackKind):a.weapon;
+  if(weapon==='fists'){
+    const angle=localAim,dist=a.attackKind==='punch'&&a.attack>0?28*power:0;
     rounded(g,hx-6+Math.cos(angle)*dist,hy-6+Math.sin(angle)*dist,13,13,5,skin,outline);
   }else{
     g.save();g.translate(hx,hy);
-    if(a.weapon==='pistol'){
+    if(weapon==='pistol'){
       g.rotate(localAim);g.translate(-power*5,0);
       rounded(g,0,-8,30,11,3,'#526977',outline);
       rounded(g,5,-7,23,4,1,'#8b9da4');
@@ -46,9 +45,13 @@ export function drawActor(g,a,time){
     }
     rounded(g,-6,-6,12,12,5,skin,outline);g.restore();
   }
+  // Directional guard indicator, tucked between the hands.
+  if(a.blocking){
+    g.beginPath();g.arc(20,p.bodyY-4,24,-Math.PI*.55,Math.PI*.55);g.strokeStyle='#8cddf6';g.lineWidth=3;g.stroke();
+  }
   g.restore();
   if(a.type!=='player'){
-    const y=a.y-(a.crouch?48:79);
+    const y=a.y-(a.crouch||a.dive||a.roll>0?48:79);
     rounded(g,a.x-23,y,46,5,2,'#2037479c');
     rounded(g,a.x-22,y+1,44*a.hp/100,3,1,a.type==='dummy'?'#e1b96b':'#e36c65');
     if(a.type==='dummy'){g.fillStyle='#385360';g.font='600 10px system-ui';g.textAlign='center';g.fillText('DUMMY',a.x,y-4);}

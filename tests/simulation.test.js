@@ -31,14 +31,14 @@ test('sprint drains stamina and exhaustion prevents repeated flicker',()=>{
   assert.equal(p.exhausted,true);assert.ok(!p.run);tick(g,10,{move:1,run:true});assert.ok(!p.run);
 });
 test('simultaneous movement and directional pistol fire',()=>{
-  const g=createGame(),p=g.world.player,x=p.x;
+  const g=createGame(),p=g.world.player,x=p.x;g.world.dummies=[];
   tick(g,10,{move:1,aim:Math.PI,weapon:'pistol',attack:true});
   assert.ok(p.x>x);assert.equal(p.face,-1);assert.ok(g.world.shots.some(s=>s.vx<0));
 });
 test('melee only strikes in intended direction',()=>{
   const g=createGame(),w=g.world,p=w.player,d=w.dummies[0];p.x=d.x+40;p.aim=0;
-  attack(p,w,g.config);assert.equal(d.hp,100);p.cool=0;p.aim=Math.PI;
-  attack(p,w,g.config);assert.equal(d.hp,88);
+  attack(p,w,g.config);assert.equal(d.hp,100);updateCombat(w,g.config,.12);assert.equal(d.hp,100);p.cool=0;p.aim=Math.PI;
+  attack(p,w,g.config);assert.equal(d.hp,100);p.aim=0;updateCombat(w,g.config,.12);assert.equal(d.hp,88);
 });
 test('swept projectile hits crate rather than target behind it',()=>{
   const g=createGame(),w=g.world,b=w.bots[0],c=w.crates[0];
@@ -51,7 +51,7 @@ test('spar mode moves bots, idle mode does not; reset preserves tuning',()=>{
 });
 test('dummy can be restored nearby; use toggles bots elsewhere',()=>{
   const g=createGame(),p=g.world.player,d=g.world.dummies[0];d.hp=0;p.x=d.x-35;
-  step(g,{interact:true});assert.equal(d.hp,100);p.x=100;step(g,{interact:true});assert.equal(g.world.botMode,'spar');
+  step(g,{interact:true});assert.equal(d.hp,100);p.x=450;step(g,{interact:true});assert.equal(g.world.botMode,'spar');
 });
 test('stick deadzone and radial clamp preserve precise angles',()=>{
   assert.equal(stickVector(1,1,30).magnitude,0);

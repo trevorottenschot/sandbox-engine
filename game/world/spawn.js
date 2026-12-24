@@ -1,0 +1,45 @@
+import {createActor} from '../characters/actor.js?v=0.3.0';
+import {actors} from './world.js?v=0.3.0';
+import {slots} from '../data/config.js?v=0.3.0';
+export const spawnOptions=[
+  {id:'bot',label:'Training bot',detail:'Fights when Spar is on',icon:'BOT'},
+  {id:'dummy',label:'Practice dummy',detail:'Stationary target',icon:'DUMMY'},
+  {id:'crate',label:'Wooden crate',detail:'Breakable object',icon:'BOX'},
+  {id:'sword',label:'Sword pickup',detail:'Use to equip',icon:'SWORD'},
+  {id:'pistol',label:'Pistol pickup',detail:'Use to equip',icon:'GUN'}
+];
+function spot(w,kind){
+  const p=w.player,range=kind==='bot'||kind==='dummy'?40:24;
+  for(const direction of [p.face,-p.face])for(let i=0;i<10;i++){
+    const x=p.x+direction*(80+i*53);
+    if(x<range||x>w.level.width-range)continue;
+    const surfaces=w.platforms.filter(q=>x-range>=q.x&&x+range<=q.x+q.w&&q.y>=p.y-25).sort((a,b)=>a.y-b.y);
+    if(!surfaces.length)continue;
+    const y=surfaces[0].y;
+    const occupied=actors(w).some(a=>a.hp>0&&Math.abs(a.x-x)<range+22&&Math.abs(a.y-y)<64)
+      || w.crates.some(a=>a.hp>0&&Math.abs(a.x-x)<range+18&&Math.abs(a.y-y)<45)
+      || w.pickups.some(a=>Math.abs(a.x-x)<range+10&&Math.abs(a.y-y)<30);
+    if(!occupied)return {x,y,groundId:surfaces[0].id};
+  }
+  return null;
+}
+export function spawnEntity(w,kind){
+  if(!spawnOptions.some(o=>o.id===kind))return {ok:false,message:'Unknown object'};
+  const count=[...w.bots,...w.dummies,...w.crates,...w.pickups].filter(o=>o.spawned).length;
+  if(count>=24)return {ok:false,message:'Spawn limit reached. Clear spawned objects first.'};
+  const pos=spot(w,kind);if(!pos)return {ok:false,message:'Not enough space nearby'};
+  const id='spawn-'+w.nextEntityId++;
+  if(kind==='bot'||kind==='dummy'){
+    const a=createActor(id,pos.x,pos.y,kind);a.groundId=pos.groundId;a.face=-w.player.face;a.spawned=true;
+    (kind==='bot'?w.bots:w.dummies).push(a);
+  }else if(kind==='crate')w.crates.push({...pos,id,w:34,h:36,hp:3,spawned:true});
+  else if(slots.includes(kind))w.pickups.push({...pos,id,weapon:kind,spawned:true});
+  return {ok:true,message:spawnOptions.find(o=>o.id===kind).label+' spawned'};
+}
+export function clearSpawned(w){
+  for(const key of ['bots','dummies','crates','pickups'])w[key]=w[key].filter(a=>!a.spawned);
+  w.shots=w.shots.filter(s=>!s.owner.startsWith('spawn-'));
+}
+export function restoreTraining(w){
+  for(const a of actors(w)){a.hp=100;a.stamina=100;a.flash=.13;a.hitstun=0;a.impact=0;a.vx=a.vy=0;a.strike=null;a.attack=0;a.roll=0;a.dive=false;a.blocking=false;}
+}

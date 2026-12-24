@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.2.1
+# Sandbox Engine · v0.3.0
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -13,13 +13,14 @@ An original mobile-first 2D side-view combat playground built with standard HTML
 | Crouch | Hold left stick down | S / Down |
 | Drop through a floating platform | Down + jump, or two downward stick pushes | S + Space / Down + Space |
 | Sprint | Run toggle | Hold Shift |
-| Roll | Roll | K |
+| Roll / dive | Roll; enable Run or jump to change to Dive | K; Shift+K or L to dive |
+| Guard | Hold GUARD above left stick | Hold B |
 | Aim and attack | Right stick aims and attacks while displaced; Hit button attacks forward or toward current aim | Mouse aim, click/hold, or J/F |
 | Select weapon | Tap hotbar | 1/2/3 or E |
-| Interact | Use | R |
-| Reset / tune / spar | Top buttons | Top buttons |
+| Interact / equip pickup | Use | R |
+| Reset / tune / spar / spawn | Top buttons | Top buttons |
 
-Bots start idle so you can test movement safely. Turn on **Spar** when ready. Use near the training dummy restores its health; elsewhere it toggles sparring. The Run button is a toggle to free the second thumb for aiming. Settings pause the simulation and resume on Done. Reset preserves tuned values for this session; restore defaults resets tuning.
+Bots start idle so you can test movement safely. Turn on **Spar** when ready. Use equips a nearby weapon pickup, restores a nearby training dummy, or toggles sparring elsewhere. The Run button is a toggle to free the second thumb for aiming. Settings pause the simulation and resume on Done. Reset preserves tuned values for this session; restore defaults resets tuning.
 
 ## Development
 
@@ -57,8 +58,16 @@ The root index and all module imports use relative paths, so the existing GitHub
 
 ## Current limitations
 
-The simulation is fixed-step but not network synchronized; multiplayer, controller support, inventory/crafting, resource gathering, full terrain destruction, and editors are later milestones. AI is simple local pursuit, not general pathfinding, and crates are breakable but not rigid bodies. Touch protections are designed for Safari, not guaranteed to suppress operating-system gestures outside the page. Test on physical iPhone Safari before declaring mobile controls final.
+The simulation is fixed-step but not network synchronized; multiplayer, controller support, inventory/crafting, resource gathering, full terrain destruction, and editors are later milestones. AI is simple local pursuit, not general pathfinding, and crates are breakable but not rigid bodies. Knockback and defeats have procedural hit poses, not a full ragdoll simulation. Touch protections are designed for Safari, not guaranteed to suppress operating-system gestures outside the page. Test on physical iPhone Safari before declaring mobile controls final.
 
 ### Mobile rotation and input recovery
 
 The game continuously matches Canvas backing dimensions to the actual rendered CSS box and visual viewport (including Safari's delayed rotation layout). Rotating, hiding the page or losing focus releases all held actions and joystick contacts. Native touch identifiers keep the two sticks independent on iPhone; pointer capture and window-level release listeners cover other devices.
+
+## Combat playground v0.3
+- Unarmed attacks automatically kick in the air; ground punches and sword swings have a wind-up and locked direction. A hit can interrupt the wind-up.
+- Sprint + Roll, an aerial Roll, or keyboard L dives in the movement direction. A dive costs stamina and automatically finishes with a roll on landing. Contact tackles enemies once per dive without damaging them.
+- Living character bodies separate horizontally, and solid terrain limits separation. Training dummies are anchored; defeated characters are non-solid. The dummy starts behind the player so rightward movement is clear.
+- Guard reduces front-facing damage and knockback at a stamina cost. Rear attacks are not blocked.
+- Spawn opens a paused playground panel: place training bots, dummies, breakable crates, sword and pistol pickups nearby. Use equips pickups; the training hotbar still provides every weapon. Restore health/stamina or clear only spawned objects.
+- Ammo, reloading, rigid-body objects, advanced AI and physical ragdolls are planned rather than implemented.

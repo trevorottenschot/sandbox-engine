@@ -1,4 +1,13 @@
 # Changelog
+
+## 0.3.0 — Combat playground
+
+- Wall-safe actor body collisions, directional melee wind-ups, airborne kicks and interruptible attacks.
+- Stamina-based dives that land in rolls, non-damaging tackle knockback and hit reactions.
+- Front-facing hold-to-guard, combat feedback and new dive/tackle tuning.
+- Paused spawn menu with enemies, dummies, crates, pickups, restore and clear commands.
+- Mobile controls retained, with added GUARD and context-sensitive ROLL/DIVE.
+
  
 ## 0.2.1 — Mobile rotation and touch reliability
 

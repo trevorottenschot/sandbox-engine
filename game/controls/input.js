@@ -1,4 +1,4 @@
-import {slots} from '../data/config.js';
+import {slots} from '../data/config.js?v=0.3.0';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -100,10 +100,10 @@ export function createInput(root,canvas,worldPoint,getPlayer){
     return ()=>{lastDown=0;up=down=false;};
   }
   const clearMove=bindStick($('#move-stick'),v=>move=v),clearAim=bindStick($('#aim-stick'),v=>right=v);
-  const actionKeys={Space:'jump',KeyK:'roll',KeyJ:'attack',KeyF:'attack',KeyR:'interact',ArrowUp:'jump',KeyW:'jump'};
+  const actionKeys={Space:'jump',KeyK:'roll',KeyL:'dive',KeyJ:'attack',KeyF:'attack',KeyR:'interact',ArrowUp:'jump',KeyW:'jump'};
   window.addEventListener('keydown',e=>{
     if(paused||e.target.matches?.('input,textarea,select'))return;
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'ShiftLeft','ShiftRight','KeyE','Digit1','Digit2','Digit3'].includes(e.code))e.preventDefault();
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'ShiftLeft','ShiftRight','KeyB','KeyE','Digit1','Digit2','Digit3'].includes(e.code))e.preventDefault();
     keys.add(e.code);
     if(!e.repeat){
       if(actionKeys[e.code])edges.add(actionKeys[e.code]);
@@ -143,12 +143,12 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   root.querySelectorAll('[data-weapon]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.weapon)));
   // Suppress browser gestures on gameplay, but keep settings and hotbar usable.
   for(const event of ['contextmenu','selectstart','dblclick','gesturestart','gesturechange','gestureend'])
-    root.addEventListener(event,e=>{if(!e.target.closest('#settings'))prevent(e);},{passive:false});
-  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings'))prevent(e);},{passive:false});
+    root.addEventListener(event,e=>{if(!e.target.closest('#settings,#spawn-panel'))prevent(e);},{passive:false});
+  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings,#spawn-panel'))prevent(e);},{passive:false});
   let touchTime=0,touchTarget=null;
   root.addEventListener('touchend',e=>{
     const now=Date.now(),target=e.target;
-    if(!target.closest('#settings,#hotbar,#tools')&&now-touchTime<350&&target===touchTarget)prevent(e);
+    if(!target.closest('#settings,#spawn-panel,#hotbar,#tools')&&now-touchTime<350&&target===touchTarget)prevent(e);
     touchTime=now;touchTarget=target;
   },{passive:false});
   function clear(){
@@ -167,6 +167,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   }
   return {
     interrupt:clear,
+    syncWeapon(id){if(slots.includes(id)&&queuedWeapon===null)selected=id;},
     reset(){clear();sprint=false;$('#actions [data-action=run]').setAttribute('aria-pressed','false');pick('fists');},
     pause(value){paused=value;clear();},
     sample(){
@@ -175,7 +176,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
       const kb=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
       const out={move:move.x||kb,crouch:move.y>.6||keys.has('KeyS')||keys.has('ArrowDown'),
         run:sprint||keys.has('ShiftLeft')||keys.has('ShiftRight'),
-        jump:edges.has('jump'),drop:edges.has('drop'),roll:edges.has('roll'),interact:edges.has('interact'),
+        jump:edges.has('jump'),drop:edges.has('drop'),roll:edges.has('roll'),dive:edges.has('dive'),block:held.has('block')||keys.has('KeyB'),interact:edges.has('interact'),
         aim:right.magnitude>.12?Math.atan2(right.y,right.x):mouseAim,
         attack:right.magnitude>.3||mouseAttack||held.has('attack')||edges.has('attack')||keys.has('KeyJ')||keys.has('KeyF'),
         weapon:queuedWeapon};

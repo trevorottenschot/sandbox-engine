@@ -1,6 +1,7 @@
-import {defaults,tuning} from '../data/config.js';
+import {defaults,tuning} from '../data/config.js?v=0.3.0';
+import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.3.0';
 export function setupUI(root,game,input,actions){
-  const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders');
+  const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel');
   const controls=new Map();
   for(const [key,title,min,max,step] of tuning){
     const label=document.createElement('label'),name=document.createElement('span'),value=document.createElement('output'),slider=document.createElement('input');
@@ -8,20 +9,31 @@ export function setupUI(root,game,input,actions){
     value.textContent=slider.value;slider.oninput=()=>{game.config[key]=Number(slider.value);value.textContent=slider.value;};
     label.append(name,value,slider);sliders.append(label);controls.set(key,{slider,value});
   }
-  function open(value){settings.hidden=!value;input.pause(value);actions.pause(value);}
-  $('#tune').onclick=()=>open(true);$('#close').onclick=()=>open(false);
-  $('#reset').onclick=()=>{input.reset();actions.reset();};
+  function panel(which){settings.hidden=which!=='tune';spawnPanel.hidden=which!=='spawn';input.pause(!!which);actions.pause(!!which);}
+  $('#tune').onclick=()=>panel('tune');$('#close').onclick=()=>panel(null);
+  $('#spawn').onclick=()=>panel('spawn');$('#spawn-close').onclick=()=>panel(null);
+  $('#reset').onclick=()=>{panel(null);input.reset();actions.reset();};
   $('#bots').onclick=()=>{game.world.botMode=game.world.botMode==='spar'?'idle':'spar';};
   $('#defaults').onclick=()=>{Object.assign(game.config,defaults);for(const [k,c] of controls){c.slider.value=game.config[k];c.value.textContent=c.slider.value;}};
+  for(const option of spawnOptions){
+    const b=document.createElement('button'),name=document.createElement('strong'),detail=document.createElement('small');
+    name.textContent=option.label;detail.textContent=option.detail;b.append(name,detail);
+    b.onclick=()=>{$('#spawn-feedback').textContent=spawnEntity(game.world,option.id).message;};
+    $('#spawn-grid').append(b);
+  }
+  $('#heal').onclick=()=>{restoreTraining(game.world);$('#spawn-feedback').textContent='Actors restored';};
+  $('#clear-spawned').onclick=()=>{clearSpawned(game.world);$('#spawn-feedback').textContent='Spawned objects removed';};
   return ()=>{
-    const w=game.world,p=w.player;
+    const w=game.world,p=w.player;input.syncWeapon(p.weapon);
     for(const [k,n] of [['health',p.hp],['stamina',p.stamina]]){
       $('#'+k).style.width='calc('+Math.max(0,n)+'% - '+(n/100*2)+'px)';
       $('#'+k+'-value').textContent=Math.ceil(n)+(k==='health'?' HP':' ST');
     }
-    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.2.1 • bots idle';
-    $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';
-    $('#bots').setAttribute('aria-pressed',w.botMode==='spar');
+    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.3.0 • bots idle';
+    $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';$('#bots').setAttribute('aria-pressed',w.botMode==='spar');
+    const sprint=$('[data-action=run]').getAttribute('aria-pressed')==='true';
+    $('[data-action=roll]').textContent=sprint||!p.ground?'DIVE':'ROLL';
+    $('#guard').setAttribute('aria-pressed',p.blocking);
     root.querySelectorAll('[data-weapon]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.weapon===p.weapon));
   };
 }
