@@ -1,12 +1,12 @@
-import {actors} from '../world/world.js?v=0.6.0';
-import {heightOf,halfWidth} from '../characters/actor.js?v=0.6.0';
-import {horizontalPosition} from './collision.js?v=0.6.0';
+import {actors} from '../world/world.js?v=0.6.1';
+import {heightOf,halfWidth} from '../characters/actor.js?v=0.6.1';
+import {horizontalPosition} from './collision.js?v=0.6.1';
 export const bodySeparation=halfWidth*2+4;
 export function verticallyOverlap(a,b){
   return a.y>b.y-heightOf(b)+4&&b.y>a.y-heightOf(a)+4;
 }
 export function resolveBodies(w){
-  if(w.match?.mode==='race')return;
+  if(['race','crystals'].includes(w.match?.mode))return;
   const list=actors(w).filter(a=>a.hp>0&&!a.downed&&!a.carriedBy);
   // Multiple passes handle a player pressed against two bodies or a wall.
   // Defeated, carried and knocked-down bodies are non-solid; upright training dummies are anchored.

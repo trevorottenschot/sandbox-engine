@@ -1,19 +1,20 @@
-import {modes,teamColors} from './definitions.js?v=0.6.0';
-import {createGame,step,STEP} from '../engine/simulation.js?v=0.6.0';
-import {createActor} from '../characters/actor.js?v=0.6.0';
-import {syncEquipment} from '../items/inventory.js?v=0.6.0';
-import {propSurfaces} from '../world/objects.js?v=0.6.0';
-import {actors} from '../world/world.js?v=0.6.0';
-import {releaseCarry} from '../combat/tackle.js?v=0.6.0';
+import {modes,teamColors} from './definitions.js?v=0.6.1';
+import {createGame,step,STEP} from '../engine/simulation.js?v=0.6.1';
+import {createActor} from '../characters/actor.js?v=0.6.1';
+import {syncEquipment} from '../items/inventory.js?v=0.6.1';
+import {propSurfaces} from '../world/objects.js?v=0.6.1';
+import {actors} from '../world/world.js?v=0.6.1';
+import {releaseCarry} from '../combat/tackle.js?v=0.6.1';
+import {initCrystalRush,crystalTargets,chaseCommand,stepCrystals,captureChasePositions,spillCrystal,loopDelta} from './crystals.js?v=0.6.1';
 const copy=x=>JSON.parse(JSON.stringify(x));
 const entrantId=i=>i===0?'player':'p'+(i+1);
 export const defaultPlayers=(count=4)=>Array.from({length:count},(_,i)=>({name:i===0?'You':'Bot '+i,bot:i!==0}));
 const find=(w,id)=>actors(w).find(a=>a.id===id);
 function actorFor(def,e,index){
   const p=def.spawns[index],a=createActor(e.id,p.x,p.y,'player');
-  a.team=e.team;a.name=e.name;a.matchColor=e.color;a.invulnerable=1.1;a.speedBoost=0;
+  a.team=e.team;a.chase=def.id==='crystals';a.name=e.name;a.matchColor=e.color;a.invulnerable=1.1;a.speedBoost=0;
   // Matches use a fixed fair loadout; resources/building are not part of arcade rounds.
-  for(let i=0;i<a.inventory.slots.length;i++)if(i===2||i===3||i===6||i===7||i===8||def.id==='race')a.inventory.slots[i]=null;
+  for(let i=0;i<a.inventory.slots.length;i++)if(i===2||i===3||i===6||i===7||i===8||['race','crystals'].includes(def.id))a.inventory.slots[i]=null;
   if(def.id!=='race'&&a.inventory.slots[5])a.inventory.slots[5].count=2;
   syncEquipment(a,true);if(index%2)a.face=-1;
   return a;
@@ -21,10 +22,11 @@ function actorFor(def,e,index){
 export function createMatch(mode,players=defaultPlayers()){
   const def=Object.hasOwn(modes,mode)?modes[mode]:null;if(!def||!Array.isArray(players)||players.length<2||players.length>4)throw new Error('Choose a mode and 2–4 contestants');
   if(mode==='flags'&&players.length%2)throw new Error('Flag Raid needs balanced teams');
-  const game=createGame({},def.map),w=game.world;
+  const game=createGame(def.movement??{},def.map),w=game.world;
   const entrants=players.map((p,i)=>({id:entrantId(i),name:String(p.name??'Player '+(i+1)).slice(0,18),bot:!!p.bot,team:mode==='flags'?i%2:i,color:teamColors[mode==='flags'?i%2:i],score:0,lives:def.lives??0,respawn:0,eliminated:false,checkpoint:0,progress:0,boosted:[]}));
   w.player=actorFor(def,entrants[0],0);w.contestants=entrants.slice(1).map((e,i)=>actorFor(def,e,i+1));
   w.match={mode,name:def.name,status:'playing',timeLeft:def.time,entrants,teamScores:[0,0],winner:null,result:'',gems:copy(def.gems??[]).map((p,i)=>({...p,id:'gem-'+i,hidden:0})),flags:copy(def.flags??[]).map((p,i)=>({team:i,home:{...p},x:p.x,y:p.y,carrier:null,returnIn:0})),countdown:3};
+  if(mode==='crystals')initCrystalRush(w.match);
   return game;
 }
 function respawn(w,e,index,cfg){
@@ -53,11 +55,7 @@ function updateDeath(w,e,index,dt,cfg){
   if(a.hp>0||e.eliminated)return;
   if(e.respawn===0){
     if(m.mode==='brawl'&&--e.lives<=0){e.eliminated=true;return;}
-    if(m.mode==='crystals'){
-      const lost=Math.min(2,e.score);e.score-=lost;
-      // Temporarily return collected gems to the arena's fixed spawn nodes.
-      for(const g of m.gems.filter(g=>g.hidden>0).slice(0,lost))g.hidden=0;
-    }
+    if(m.mode==='crystals')spillCrystal(w,a,e,a.face);
     e.respawn=2;
   }else{
     e.respawn=Math.max(0,e.respawn-dt);
@@ -101,19 +99,28 @@ function updateRace(w,e,a){
 export function matchBotIntent(w,e){
   const a=find(w,e.id),m=w.match,def=modes[m.mode];if(!a||a.hp<=0)return {};
   const rivals=m.entrants.filter(p=>p.id!==e.id&&!p.eliminated&&(m.mode!=='flags'||p.team!==e.team)).map(p=>find(w,p.id)).filter(p=>p.hp>0);
-  const nearest=xs=>xs.sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];
+  const delta=x=>m.mode==='crystals'?loopDelta(a.x,x,w.level.width):x-a.x;
+  const nearest=xs=>xs.sort((p,q)=>Math.hypot(delta(p.x),p.y-a.y)-Math.hypot(delta(q.x),q.y-a.y))[0];
   const rival=nearest(rivals);let target=rival;
-  if(m.mode==='crystals')target=nearest(m.gems.filter(g=>g.hidden<=0))??rival;
+  if(m.mode==='crystals'){
+    target=nearest(crystalTargets(w))??rival;
+    // When the active crystal is distant, a nearby leading rival becomes a
+    // tactical target. Bots jump toward them and can slam from overhead.
+    const threat=nearest(rivals.filter(b=>m.entrants.find(p=>p.id===b.id)?.score>0));
+    if(threat&&Math.abs(delta(threat.x))<125&&Math.abs(threat.y-a.y)<145&&(!target||Math.abs(delta(target.x))>170))target=threat;
+  }
   if(m.mode==='flags')target=m.flags[1-e.team].carrier===a.id?m.flags[e.team].home:m.flags[e.team].carrier?find(w,m.flags[e.team].carrier):m.flags[1-e.team];
   if(m.mode==='race')target={x:def.finish,y:430};
   if(!target)return {};
-  const dx=target.x-a.x,dy=target.y-a.y,dir=Math.sign(dx),wall=[...w.platforms,...propSurfaces(w)].some(p=>p.kind==='solid'&&p.y<a.y-8&&p.y+p.h>=a.y&&dir*(p.x+p.w*.5-a.x)>0&&Math.abs((dir===1?p.x:p.x+p.w)-a.x)<72);
+  const dx=delta(target.x),dy=target.y-a.y,dir=Math.sign(dx),wall=[...w.platforms,...propSurfaces(w)].some(p=>p.kind==='solid'&&p.y<a.y-8&&p.y+p.h>=a.y&&dir*(p.x+p.w*.5-a.x)>0&&Math.abs((dir===1?p.x:p.x+p.w)-a.x)<72);
+  const chaseRival=m.mode==='crystals'&&rivals.includes(target);
   const nearby=rival&&Math.abs(rival.x-a.x)<83&&Math.abs(rival.y-a.y)<42;
   const ranged=m.mode==='brawl'&&rival&&Math.abs(rival.x-a.x)>105&&Math.abs(rival.x-a.x)<340&&Math.abs(rival.y-a.y)<100;
   const pistol=a.inventory.slots[1],shoot=!!(ranged&&pistol?.loaded>0),reload=!!(ranged&&pistol?.loaded===0);
   const aim=(nearby||shoot)?Math.atan2(rival.y-a.y,rival.x-a.x):null;
-  return {move:Math.abs(dx)>15?dir*(m.mode==='race'?(.86+(e.team%3)*.04):.8):0,
-    jump:a.ground&&(wall||dy<-48&&Math.abs(dx)<160||m.mode==='flags'&&nearby&&Math.abs(dx)>60),
+  return {move:Math.abs(dx)>15?dir*(m.mode==='race'||m.mode==='crystals'?(.86+(e.team%3)*.04):.8):0,
+    jump:a.ground&&(wall||chaseRival&&Math.abs(dx)<125||dy<-48&&Math.abs(dx)<(m.mode==='crystals'?205:160)||m.mode==='flags'&&nearby&&Math.abs(dx)>60),
+    dive:chaseRival&&!a.ground&&a.y<target.y-80&&Math.abs(dx)<26&&a.vy>=-100,
     attack:m.mode!=='race'&&!!nearby,aim,fire:shoot,aiming:shoot,reload,slot:m.mode==='brawl'?(shoot||reload?1:0):undefined};
 }
 export function stepMatch(game,inputs={},dt=STEP){
@@ -121,15 +128,13 @@ export function stepMatch(game,inputs={},dt=STEP){
   if(m.countdown>0){m.countdown=Math.max(0,m.countdown-dt);return;}
   const commands={};
   for(const e of m.entrants)commands[e.id]=e.eliminated?{}:e.bot?matchBotIntent(w,e):inputs[e.id]??{};
+  const previous=m.mode==='crystals'?captureChasePositions(w):null;
+  if(previous)for(const e of m.entrants)commands[e.id]=chaseCommand(find(w,e.id),commands[e.id]);
   step(game,commands.player,dt,commands);
   m.timeLeft=Math.max(0,m.timeLeft-dt);
   for(const [i,e] of m.entrants.entries())updateDeath(w,e,i,dt,game.config);
   if(m.mode==='crystals'){
-    for(const g of m.gems){
-      g.hidden=Math.max(0,g.hidden-dt);if(g.hidden>0)continue;
-      const e=m.entrants.find(e=>{const a=find(w,e.id);return a.hp>0&&!a.downed&&!a.carriedBy&&near(a,g,32);});
-      if(e){g.hidden=4;e.score++;if(e.score>=modes.crystals.limit){winner(w,e);return;}}
-    }
+    const win=stepCrystals(w,previous,dt,modes.crystals.limit);if(win){winner(w,win);return;}
   }else if(m.mode==='brawl'){
     const alive=m.entrants.filter(e=>!e.eliminated);if(alive.length<=1){winner(w,alive[0]);return;}
   }else if(m.mode==='flags')updateFlags(w,dt);

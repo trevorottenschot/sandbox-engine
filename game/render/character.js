@@ -1,7 +1,7 @@
-import {weapons} from '../data/items.js?v=0.6.0';
-import {drawItem} from './items.js?v=0.6.0';
-import {pose,eyeGeometry} from '../characters/animation.js?v=0.6.0';
-import {rounded,ellipse} from './shapes.js?v=0.6.0';
+import {weapons} from '../data/items.js?v=0.6.1';
+import {drawItem} from './items.js?v=0.6.1';
+import {pose,eyeGeometry} from '../characters/animation.js?v=0.6.1';
+import {rounded,ellipse} from './shapes.js?v=0.6.1';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time,building=false){
@@ -88,8 +88,8 @@ export function drawActor(g,a,time,building=false){
   g.restore();
   if(a.type!=='player'||a.name){
     const y=a.y-(a.crouch||a.dive||a.roll>0||a.downed||a.carriedBy?54:79);
-    rounded(g,a.x-23,y,46,5,2,'#2037479c');
-    rounded(g,a.x-22,y+1,44*a.hp/100,3,1,a.type==='dummy'?'#e1b96b':'#e36c65');
+    if(!a.chase){rounded(g,a.x-23,y,46,5,2,'#2037479c');
+    rounded(g,a.x-22,y+1,44*a.hp/100,3,1,a.type==='dummy'?'#e1b96b':'#e36c65');}
     if(a.type==='dummy'||a.name){g.fillStyle=a.name?'#f5fff3':'#385360';g.font='bold 10px system-ui';g.textAlign='center';if(a.name){g.lineWidth=3;g.strokeStyle='#263d49';g.strokeText(a.name,a.x,y-4);}g.fillText(a.name??'DUMMY',a.x,y-4);}
   }
 }

@@ -1,4 +1,4 @@
-import {rounded,ellipse} from './shapes.js?v=0.6.0';
+import {rounded,ellipse} from './shapes.js?v=0.6.1';
 const line='#283c49';
 export function drawItem(g,id){
   // Small original item silhouettes, centered on the local origin.

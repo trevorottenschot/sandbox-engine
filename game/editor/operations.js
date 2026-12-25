@@ -1,4 +1,4 @@
-import {GRID,MAP_LIMITS,normalizeLevel,copyLevel,entityKeys,entityKind,entityBox,overlap,supportAt} from '../world/levels.js?v=0.6.0';
+import {GRID,MAP_LIMITS,normalizeLevel,copyLevel,entityKeys,entityKind,entityBox,overlap,supportAt} from '../world/levels.js?v=0.6.1';
 export const editorTools=[
   ['pan','Pan'],['solid','Solid terrain'],['oneWay','Platform'],['ladder','Ladder'],['spawn','Player spawn'],
   ['crate','Crate'],['barrel','Barrel'],['tree','Tree'],['rock','Stone'],['bot','Bot'],['dummy','Dummy'],['erase','Erase']

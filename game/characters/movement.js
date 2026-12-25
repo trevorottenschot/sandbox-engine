@@ -1,8 +1,8 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.6.0';
-import {weapons,releaseAim} from '../data/items.js?v=0.6.0';
-import {tickKnockdown} from './actor.js?v=0.6.0';
-import {tryClimb} from './ladder.js?v=0.6.0';
-import {advanceGait} from './animation.js?v=0.6.0';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.6.1';
+import {weapons,releaseAim} from '../data/items.js?v=0.6.1';
+import {tickKnockdown} from './actor.js?v=0.6.1';
+import {tryClimb} from './ladder.js?v=0.6.1';
+import {advanceGait} from './animation.js?v=0.6.1';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -52,8 +52,8 @@ export function moveActor(a,input,world,cfg,dt){
   }
   // Ducking automatically guards; starting an attack or aiming lowers guard
   // temporarily so crouched combat is still available.
-  a.blocking=!!(a.crouch&&a.ground&&a.roll<=0&&!a.dive&&!a.downed&&a.attack<=0&&a.hitstun<=0&&a.stamina>=8&&a.hp>0&&!input.attack&&!input.fire&&!a.aiming);
-  a.run=false; // Sprint is disabled; retain the optional animation pose for future use.
+  a.blocking=!!(world.match?.mode!=='crystals'&&a.crouch&&a.ground&&a.roll<=0&&!a.dive&&!a.downed&&a.attack<=0&&a.hitstun<=0&&a.stamina>=8&&a.hp>0&&!input.attack&&!input.fire&&!a.aiming);
+  a.run=world.match?.mode==='crystals'&&Math.abs(dir)>.65&&!a.crouch; // Chase uses a brisk platforming gait; no sprint input.
   if(a.staminaDelay<=0&&a.roll<=0&&!a.dive&&!a.blocking)a.stamina+=cfg.staminaRegen*dt;
   a.stamina=clamp(a.stamina,0,100);
   const movementMultiplier=Math.min(a.crouch||a.blocking?cfg.crouchMultiplier:1,a.aiming?cfg.aimSpeedMultiplier:1);
@@ -84,5 +84,5 @@ export function moveActor(a,input,world,cfg,dt){
   if(!a.dive&&!a.downed&&a.roll<=0&&a.hitstun<=0&&!attackLocksFacing&&!aimLocksFacing&&Math.abs(a.vx)>8)
     a.face=Math.sign(a.vx);
   if(a.ground&&!a.dive&&!a.downed&&a.roll<=0&&a.hp>0)
-    a.walkCycle=advanceGait(a.walkCycle,a.x-oldX,a.run);
+    a.walkCycle=advanceGait(a.walkCycle,world.match?.mode==='crystals'&&Math.abs(a.x-oldX)>world.level.width/2?a.vx*dt:a.x-oldX,a.run);
 }

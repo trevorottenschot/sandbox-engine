@@ -1,4 +1,4 @@
-import {createInputBuffer} from './input-buffer.js?v=0.6.0';
+import {createInputBuffer} from './input-buffer.js?v=0.6.1';
 const post=async(url,data)=>{
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const result=await r.json().catch(()=>({error:'LAN host unavailable'}));if(!r.ok)throw new Error(result.error??'Network request failed');return result;

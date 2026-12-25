@@ -1,14 +1,14 @@
-import {defaults} from '../data/config.js?v=0.6.0';
-import {grenadeTrajectory} from '../combat/grenades.js?v=0.6.0';
-import {drawStructure,drawBuildPreview} from './building.js?v=0.6.0';
-import {drawEnvironment} from './environment.js?v=0.6.0';
-import {items,weapons} from '../data/items.js?v=0.6.0';
-import {drawItem} from './items.js?v=0.6.0';
-import {actors} from '../world/world.js?v=0.6.0';
-import {rounded,ellipse} from './shapes.js?v=0.6.0';
-import {heightOf} from '../characters/actor.js?v=0.6.0';
-import {drawMatchWorld,drawMatchActors} from './match.js?v=0.6.0';
-import {drawActor} from './character.js?v=0.6.0';
+import {defaults} from '../data/config.js?v=0.6.1';
+import {grenadeTrajectory} from '../combat/grenades.js?v=0.6.1';
+import {drawStructure,drawBuildPreview} from './building.js?v=0.6.1';
+import {drawEnvironment} from './environment.js?v=0.6.1';
+import {items,weapons} from '../data/items.js?v=0.6.1';
+import {drawItem} from './items.js?v=0.6.1';
+import {actors} from '../world/world.js?v=0.6.1';
+import {rounded,ellipse} from './shapes.js?v=0.6.1';
+import {heightOf} from '../characters/actor.js?v=0.6.1';
+import {drawMatchWorld,drawMatchActors} from './match.js?v=0.6.1';
+import {drawActor} from './character.js?v=0.6.1';
 function background(g,c,w){
   const sky=g.createLinearGradient(0,0,0,c.height);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,c.height);
@@ -40,11 +40,12 @@ function drawPickup(g,item,time){
   g.fillText(items[item.stack.id].label+(item.stack.count>1?' ×'+item.stack.count:''),item.x,item.y-31);
 }
 function terrain(g,w,c){
+  const chase=w.match?.mode==='crystals';
   for(const p of w.platforms){
     if(p.x+p.w<c.x-10||p.x>c.x+c.width+10||p.y+p.h<(c.y??0)-10||p.y>(c.y??0)+c.height+10)continue;
     if(p.built){drawStructure(g,p);continue;}
-    rounded(g,p.x,p.y,p.w,p.h,4,p.kind==='solid'?'#9a7758':'#ae8865','#725b48',1.5);
-    rounded(g,p.x,p.y,p.w,8,3,'#76a85a','#577c49',1.5);
+    rounded(g,p.x,p.y,p.w,p.h,4,chase?(p.kind==='solid'?'#758b87':'#8aa6a5'):(p.kind==='solid'?'#9a7758':'#ae8865'),chase?'#4e7071':'#725b48',1.5);
+    rounded(g,p.x,p.y,p.w,8,3,chase?'#82c9ae':'#76a85a',chase?'#4e9580':'#577c49',1.5);
     g.fillStyle='#74584632';
     for(let x=p.x+15;x<p.x+p.w-5;x+=37)g.fillRect(x,p.y+11,11,3);
   }

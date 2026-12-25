@@ -1,4 +1,4 @@
-import {rounded,ellipse} from './shapes.js?v=0.6.0';
+import {rounded,ellipse} from './shapes.js?v=0.6.1';
 const outline='#354b45';
 function label(g,text,x,y){
   g.textAlign='center';g.font='600 10px system-ui';g.fillStyle='#27454d';g.fillText(text,x,y);

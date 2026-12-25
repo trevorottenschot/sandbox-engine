@@ -1,4 +1,4 @@
-import {clamp} from '../physics/collision.js?v=0.6.0';
+import {clamp} from '../physics/collision.js?v=0.6.1';
 export function createCamera(){return {x:0,y:0,width:800,height:500,scale:1,pixelRatio:1,cssWidth:0,cssHeight:0};}
 export function resizeCamera(camera,canvas,dpr=Math.min(window.devicePixelRatio||1,2)){
   // Safari can deliver resize/orientation events *before* the canvas has its final
@@ -20,7 +20,9 @@ export function cameraTarget(c,w){
 }
 export function cameraTargetY(c,w){return clamp(w.player.y-c.height*.72,0,Math.max(0,w.level.height-c.height));}
 export function updateCamera(c,w,dt){
-  c.x+=(cameraTarget(c,w)-c.x)*Math.min(1,dt*9);
+  const target=cameraTarget(c,w);
+  if(w.match?.mode==='crystals'&&Math.abs(target-c.x)>Math.max(250,w.level.width-c.width-120))c.x=target;
+  else c.x+=(target-c.x)*Math.min(1,dt*9);
   c.y=(c.y??0)+(cameraTargetY(c,w)-(c.y??0))*Math.min(1,dt*9);
 }
 export function screenToWorld(c,canvas,x,y){

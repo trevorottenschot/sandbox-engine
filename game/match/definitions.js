@@ -1,21 +1,25 @@
 // Original arcade layouts authored in the same world-space format as the
 // level editor. Rules use separate objective data, not hardcoded map positions.
-import {normalizeLevel} from '../world/levels.js?v=0.6.0';
+import {normalizeLevel} from '../world/levels.js?v=0.6.1';
 const surface=(id,x,y,w,kind='oneWay',h=18)=>({id,x,y,w,h,kind});
 const floor=(w,y=430)=>surface('ground',0,y,w,'solid',100);
 const map=(id,name,width,platforms,spawns,props={})=>normalizeLevel({
   id,name,width,height:500,spawn:spawns[0],platforms,...props
 });
 const spawn=(x,y=430)=>({x,y});
-const crystalSpawns=[spawn(150),spawn(1650),spawn(520),spawn(1280)];
+const crystalSpawns=[spawn(170),spawn(1390,430),spawn(670,430),spawn(1810,430)];
 const arenaSpawns=[spawn(150),spawn(1450),spawn(520),spawn(1080)];
 const flagSpawns=[spawn(170),spawn(2030),spawn(310),spawn(1890)];
 const raceSpawns=[spawn(120),spawn(180),spawn(240),spawn(300)];
-const crystalMap=map('crystal-courtyard','Crystal Courtyard',1800,[
-  floor(1800),surface('left',250,326,260),surface('left-top',480,222,230),
-  surface('center',720,328,360),surface('right-top',1090,222,230),surface('right',1290,326,260),
-  surface('low-left',560,372,120,'solid',58),surface('low-right',1120,372,120,'solid',58)
-],crystalSpawns,{crates:[spawn(380),spawn(1420)]});
+// Original Skyroot Circuit: a continuous lower route and offset elevated
+// routes, reachable from the ground with the chase-specific jump profile.
+const crystalMap=map('skyroot-circuit','Skyroot Circuit',2000,[
+  floor(2000),surface('west-step',235,370,110,'solid',60),
+  surface('west-bridge',350,292,245),surface('west-ledge',605,350,155),
+  surface('canopy',775,268,280),surface('island',1115,358,130,'solid',72),
+  surface('east-ramp',1260,295,230),surface('east-high',1510,270,195),
+  surface('east-bridge',1725,350,145)
+],crystalSpawns);
 const arenaMap=map('foundry-yard','Foundry Yard',1600,[
   floor(1600),surface('west-deck',240,326,290),surface('west-high',460,225,180),
   surface('middle',645,350,310),surface('east-high',960,225,180),surface('east-deck',1070,326,290),
@@ -33,10 +37,10 @@ const raceMap=map('ridge-relay','Ridge Relay',raceWidth,[
   surface('deck-2',2200,316,260),surface('hurdle-5',2810,358,100,'solid',72),surface('hurdle-6',3450,380,80,'solid',50),
   surface('deck-3',3540,330,220),surface('hurdle-7',4070,348,125,'solid',82),surface('hurdle-8',4500,376,70,'solid',54)
 ],raceSpawns);
-const gems=[spawn(510,222),spawn(1310,222),spawn(320,326),spawn(1480,326),spawn(900,328),spawn(850),spawn(1050),spawn(200),spawn(1600)];
+const gems=[spawn(475,292),spawn(1600,270),spawn(920,268),spawn(130,430),spawn(1360,295),spawn(680,350),spawn(1850,350),spawn(1080,430),spawn(780,430)];
 // Objective coordinates are floor anchors. Rendered pickups float above them.
 export const modes=Object.freeze({
-  crystals:{id:'crystals',name:'Crystal Rush',description:'Collect glowing crystals. Defeated players lose part of their haul. First to 12 wins.',map:crystalMap,spawns:crystalSpawns,limit:12,time:120,gems},
+  crystals:{id:'crystals',name:'Crystal Rush',description:'Chase one crystal around a looping course. Land on rivals or slam to spill their crystals. First to six wins.',map:crystalMap,spawns:crystalSpawns,limit:6,time:120,gems,wrapX:true,movement:{speed:318,acceleration:2450,friction:2400,airControl:.88,jump:700,gravity:1450,diveSpeed:420,diveCost:0,rollCost:0,rollSpeed:345,rollDuration:.27,staminaRegen:45}},
   brawl:{id:'brawl',name:'Foundry Brawl',description:'Three lives per player. Fight with weapons and explosive props; last survivor wins.',map:arenaMap,spawns:arenaSpawns,lives:3,time:150},
   flags:{id:'flags',name:'Flag Raid',description:'Two teams. Bring the rival flag to your home base while your own flag is safe. First to three captures.',map:flagMap,spawns:flagSpawns,limit:3,time:180,flags:[spawn(115),spawn(2085)]},
   race:{id:'race',name:'Ridge Run',description:'Race across hurdles and boost pads. Reach every checkpoint and cross the finish first.',map:raceMap,spawns:raceSpawns,time:90,checkpoints:[850,1750,2750,3850],finish:4750,boosts:[470,1450,2520,3260,4270]}

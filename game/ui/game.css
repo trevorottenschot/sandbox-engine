@@ -161,3 +161,18 @@ button:disabled{opacity:.45;cursor:default}
 @media(max-width:500px){#mode-grid{grid-template-columns:1fr}#match-hud{top:58px;max-width:95%}}
 
 #game[data-race] #aim-stick{display:none}#game[data-race] #actions{height:var(--action)}
+
+/* Crystal Rush is intentionally a two-button, weaponless platform chase. */
+#game[data-crystals] #inventory-dock,#game[data-crystals] #aim-stick,#game[data-crystals] #hud .meter{display:none}
+#game[data-crystals] #actions{--chase-button:clamp(54px,calc(var(--view-height,100vh)*.18),76px);width:calc(2 * var(--chase-button) + 14px);height:var(--chase-button)}
+#game[data-crystals] #actions button{width:var(--chase-button);height:var(--chase-button);font-size:12px;font-weight:700}
+#game[data-crystals] #actions [data-action=jump]{background:#286c779e}
+#crystal-radar{position:relative;flex-basis:100%;width:100%;min-width:148px;height:14px;margin:2px 0 0;border:1px solid #9bb6bc;border-radius:20px;background:#112b38;box-shadow:inset 0 0 0 2px #385962}
+#crystal-radar i{position:absolute;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #e7ffff}
+#crystal-radar .local{width:10px;height:10px;border:2px solid white;z-index:2}
+#crystal-radar .target,#crystal-radar .spill{background:#ffd76b;transform:translate(-50%,-50%) rotate(45deg);border-radius:1px;z-index:3}
+#crystal-radar .target{width:9px;height:9px;box-shadow:0 0 6px #ffe48b}
+#crystal-radar .spill{width:5px;height:5px;opacity:.85}
+
+#practice-size{display:flex;align-items:center;gap:6px;font-size:11px}
+#practice-count{background:#142b38;border:1px solid #7896a0;border-radius:6px;padding:6px;color:white;font:inherit;touch-action:auto}

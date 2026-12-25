@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {builtInLevels,hollowTrail,newLevel,normalizeLevel,parseLevel,exportLevel,validatePlayable,copyLevel} from '../game/world/levels.js?v=0.6.0';
-import {applyEdit,resizeLevel,createHistory} from '../game/editor/operations.js?v=0.6.0';
-import {readMaps,saveMap,deleteMap,STORAGE_KEY} from '../game/editor/storage.js?v=0.6.0';
-import {createGame,loadLevel,resetGame,step} from '../game/engine/simulation.js?v=0.6.0';
-import {createCamera,cameraTargetY,screenToWorld,updateCamera} from '../game/engine/camera.js?v=0.6.0';
+import {builtInLevels,hollowTrail,newLevel,normalizeLevel,parseLevel,exportLevel,validatePlayable,copyLevel} from '../game/world/levels.js?v=0.6.1';
+import {applyEdit,resizeLevel,createHistory} from '../game/editor/operations.js?v=0.6.1';
+import {readMaps,saveMap,deleteMap,STORAGE_KEY} from '../game/editor/storage.js?v=0.6.1';
+import {createGame,loadLevel,resetGame,step} from '../game/engine/simulation.js?v=0.6.1';
+import {createCamera,cameraTargetY,screenToWorld,updateCamera} from '../game/engine/camera.js?v=0.6.1';
 const memory=()=>{const map=new Map();return {getItem:key=>map.get(key)??null,setItem:(key,v)=>map.set(key,v)};};
 test('built-in maps are valid portable data and retain their original identities',()=>{
   assert.equal(builtInLevels.length,2);

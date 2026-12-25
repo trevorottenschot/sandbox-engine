@@ -1,6 +1,6 @@
-import {createObject} from './objects.js?v=0.6.0';
-import {trainingArena} from '../data/arena.js?v=0.6.0';
-import {createActor} from '../characters/actor.js?v=0.6.0';
+import {createObject} from './objects.js?v=0.6.1';
+import {trainingArena} from '../data/arena.js?v=0.6.1';
+import {createActor} from '../characters/actor.js?v=0.6.1';
 export function createWorld(level=trainingArena) {
   level=JSON.parse(JSON.stringify(level));
   const actor=(id,pos,type)=>{
@@ -23,4 +23,4 @@ export function createWorld(level=trainingArena) {
 export const actors = w => [w.player,...(w.contestants??[]),...w.bots,...w.dummies];
 // Training bots retain the original player-vs-bot relationship. Arcade entrants
 // all use the same player actor type and may be rivals or teammates.
-export const canFight=(a,b,w)=>a!==b&&b.hp>0&&(w.match?(w.match.mode!=='race'&&(w.match.mode!=='flags'||a.team!==b.team)):(a.type==='player'?b.type!=='player':b.type==='player'));
+export const canFight=(a,b,w)=>a!==b&&b.hp>0&&(w.match?(!['race','crystals'].includes(w.match.mode)&&(w.match.mode!=='flags'||a.team!==b.team)):(a.type==='player'?b.type!=='player':b.type==='player'));

@@ -1,11 +1,11 @@
-import {setupArcade} from './arcade.js?v=0.6.0';
-import {setupLevelUI} from './levels.js?v=0.6.0';
-import {setupCrafting} from './crafting.js?v=0.6.0';
-import {beginBuild,cancelBuild} from '../building/placement.js?v=0.6.0';
-import {setupInventory} from './inventory.js?v=0.6.0';
-import {items,releaseAim} from '../data/items.js?v=0.6.0';
-import {defaults,tuning} from '../data/config.js?v=0.6.0';
-import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.6.0';
+import {setupArcade} from './arcade.js?v=0.6.1';
+import {setupLevelUI} from './levels.js?v=0.6.1';
+import {setupCrafting} from './crafting.js?v=0.6.1';
+import {beginBuild,cancelBuild} from '../building/placement.js?v=0.6.1';
+import {setupInventory} from './inventory.js?v=0.6.1';
+import {items,releaseAim} from '../data/items.js?v=0.6.1';
+import {defaults,tuning} from '../data/config.js?v=0.6.1';
+import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.6.1';
 export function setupUI(root,game,input,actions){
   const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel'),inventoryPanel=$('#inventory-panel'),craftPanel=$('#craft-panel'),mapsPanel=$('#maps-panel'),editorPanel=$('#level-editor'),arcadePanel=$('#arcade-panel');
   const inventory=setupInventory(root,game);
@@ -60,13 +60,13 @@ export function setupUI(root,game,input,actions){
       $('#'+k).style.width='calc('+Math.max(0,n)+'% - '+(n/100*2)+'px)';
       $('#'+k+'-value').textContent=Math.ceil(n)+(k==='health'?' HP':' ST');
     }
-    $('#status').textContent=w.match?'v0.6.0 · '+w.player.name:p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.6.0 · '+(w.level.name??'Training Grounds');
+    $('#status').textContent=w.match?'v0.6.1 · '+w.player.name:p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.6.1 · '+(w.level.name??'Training Grounds');
     $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';$('#bots').setAttribute('aria-pressed',w.botMode==='spar');
-    $('[data-action=dive]').textContent=p.crouch&&p.ground?'ROLL':'DIVE';
+    $('[data-action=dive]').textContent=w.match?.mode==='crystals'?(!p.ground?'SLAM':p.crouch?'ROLL':'BURST'):p.crouch&&p.ground?'ROLL':'DIVE';
     const firearm=items[p.weapon]?.kind==='ranged',activeTouchAim=firearm&&input.touchAiming()&&p.aiming&&!w.build;
     $('#gun-actions').hidden=!activeTouchAim;
     $('#aim-stick span').textContent=w.build?'TARGET':firearm?(p.aiming?'AIMING':'AIM'):releaseAim(p.weapon)?(p.aiming?'RELEASE':'THROW'):items[p.weapon]?.kind==='consumable'?'HEAL':items[p.weapon]?.kind==='melee'?'ATTACK':'USE';
-    $('#move-stick span').textContent=p.blocking?'GUARD':'MOVE';
+    $('#move-stick span').textContent=p.blocking&&w.match?.mode!=='crystals'?'GUARD':'MOVE';
 
   };
 }

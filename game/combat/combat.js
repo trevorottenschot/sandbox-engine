@@ -1,15 +1,15 @@
-import {items,weapons} from '../data/items.js?v=0.6.0';
-import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.6.0';
-import {collectNearby} from '../items/ground.js?v=0.6.0';
-import {allObjects,objectBox} from '../world/objects.js?v=0.6.0';
-import {damageObject,resolveBlasts} from './environment.js?v=0.6.0';
-export {damageObject} from './environment.js?v=0.6.0';
-import {throwGrenade,updateGrenades} from './grenades.js?v=0.6.0';
-import {heightOf} from '../characters/actor.js?v=0.6.0';
-import {segmentBox} from '../physics/collision.js?v=0.6.0';
-import {releaseCarry} from './tackle.js?v=0.6.0';
-export {resolveTackles} from './tackle.js?v=0.6.0';
-import {actors,canFight} from '../world/world.js?v=0.6.0';
+import {items,weapons} from '../data/items.js?v=0.6.1';
+import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.6.1';
+import {collectNearby} from '../items/ground.js?v=0.6.1';
+import {allObjects,objectBox} from '../world/objects.js?v=0.6.1';
+import {damageObject,resolveBlasts} from './environment.js?v=0.6.1';
+export {damageObject} from './environment.js?v=0.6.1';
+import {throwGrenade,updateGrenades} from './grenades.js?v=0.6.1';
+import {heightOf} from '../characters/actor.js?v=0.6.1';
+import {segmentBox} from '../physics/collision.js?v=0.6.1';
+import {releaseCarry} from './tackle.js?v=0.6.1';
+export {resolveTackles} from './tackle.js?v=0.6.1';
+import {actors,canFight} from '../world/world.js?v=0.6.1';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
 function effect(w,x,y,color,kind='impact',label=''){
   w.effects.push({x,y,t:kind==='text'?.65:.25,max:kind==='text'?.65:.25,color,kind,label});
@@ -18,7 +18,7 @@ function frontGuard(a,dir){
   return a.blocking&&a.stamina>=8&&a.face===-Math.sign(dir);
 }
 export function hitActor(a,damage,dir,cfg,w,{strength=1,stun=.23,launch=-140,tackle=false}={}){
-  if(a.hp<=0||a.invulnerable>0||w.match?.mode==='race')return false;
+  if(a.hp<=0||a.invulnerable>0||['race','crystals'].includes(w.match?.mode))return false;
   const blocked=frontGuard(a,dir);
   if(blocked){a.stamina=Math.max(0,a.stamina-(tackle?20:Math.max(8,damage*.75)));a.staminaDelay=.55;damage=Math.round(damage*.25);strength*=.28;stun*=.35;launch=0;}
   a.reload=0;a.burst=null;a.hp=Math.max(0,a.hp-damage);a.flash=.15;a.impact=blocked?.13:.28;a.hitDirection=dir||1;
@@ -78,7 +78,7 @@ export function startReload(a,w){
   a.reload=d.reload;a.attack=0;a.strike=null;a.aiming=false;return true;
 }
 export function attack(a,w,cfg){
-  if(w.match?.mode==='race'||incapacitated(a)||a.cool>0||a.blocking||a.reload>0||a.burst)return false;
+  if(['race','crystals'].includes(w.match?.mode)||incapacitated(a)||a.cool>0||a.blocking||a.reload>0||a.burst)return false;
   const def=items[a.weapon];if(!def||a.inventory&&activeStack(a)?.id!==a.weapon)return false;
   if(def.kind==='consumable'){
     if(a.hp>=100)return false;

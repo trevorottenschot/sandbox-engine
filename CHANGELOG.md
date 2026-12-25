@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 — Crystal Rush platform chase
+
+- Replaced the first crystal arena with the original Skyroot Circuit, featuring looping edge gates, lower and elevated routes, and a dedicated fast platforming movement profile.
+- Changed Crystal Rush to a weaponless chase: one relocating target, first to six, stomp knockback, airborne slam and recoverable bouncing crystals. Other arcade modes retain their loadouts and movement.
+- Added a live radar for contestants and collectibles, large Jump/Burst/Slam touch buttons, and a 2–4 player practice selector.
+- Updated objective-seeking bots and added regressions for target relocation, stomp recovery, wraparound and complete rounds.
+
 ## 0.6.0 — Arcade modes and LAN multiplayer
 
 - Added four original modes and levels: Crystal Rush, Foundry Brawl, Flag Raid and Ridge Run. Practice versus bots on GitHub Pages, or 2–4 human participants over a local network.

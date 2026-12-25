@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.6.0
+# Sandbox Engine · v0.6.1
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -10,10 +10,12 @@ The Arcade menu offers four original competitive modes. They share the movement,
 
 | Mode | Objective | First map |
 | --- | --- | --- |
-| Crystal Rush | Collect 12 glowing crystals before anyone else; knockout costs up to two crystals | Crystal Courtyard |
+| Crystal Rush | Race for a single relocating crystal; stomp or slam rivals to spill their haul; first to six | Skyroot Circuit |
 | Foundry Brawl | Three lives each; last survivor wins | Foundry Yard |
 | Flag Raid | Blue vs. Red, steal the enemy flag, carry it home while your own is safe; three captures wins | Twin Outposts |
 | Ridge Run | Pass four checkpoints, use boost pads and clear hurdles; first across the finish wins | Ridge Relay |
+
+**Crystal Rush / star chase (v0.6.1):** a weaponless platform chase on an original, looping 2,000-unit arena. Pick up the gold crystal, track the next target and rival positions on the radar, and use aerial stomps to dislodge one carried crystal. The loose crystal bounces and can be recovered by anyone after a short grace period (the previous owner waits a little longer). Start with a two-player duel against a bot, or select three or four contestants. On touch, move with the left stick, **JUMP** to vault onto platforms, and use **BURST** while moving on the ground or **SLAM** in the air; on keyboard, use A/D, Space and K/L. Down + jump drops through one-way platforms. Passing the marked loop gates re-enters at the opposite end. First to six or highest score at two minutes wins; ties are draws. The chase movement profile is separate from training combat.
 
 All four are playable as practice against bots on GitHub Pages. For human multiplayer (2–4 participants), run the free LAN server on a computer:
 

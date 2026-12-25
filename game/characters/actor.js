@@ -1,4 +1,4 @@
-import {createInventory} from '../items/inventory.js?v=0.6.0';
+import {createInventory} from '../items/inventory.js?v=0.6.1';
 export function createActor(id,x,y,type='player') {
   return {id,type,x,y,vx:0,vy:0,hp:100,stamina:100,face:1,ground:true,
     groundId:'ground',climbing:null,climbCycle:0,crouch:false,roll:0,rollDuration:0,rollDir:1,

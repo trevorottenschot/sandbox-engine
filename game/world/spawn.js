@@ -1,10 +1,10 @@
-import {createActor} from '../characters/actor.js?v=0.6.0';
-import {actors} from './world.js?v=0.6.0';
-import {objectTypes} from '../data/objects.js?v=0.6.0';
-import {createObject,allObjects} from './objects.js?v=0.6.0';
-import {items} from '../data/items.js?v=0.6.0';
-import {makeStack} from '../items/inventory.js?v=0.6.0';
-import {addPickup} from '../items/ground.js?v=0.6.0';
+import {createActor} from '../characters/actor.js?v=0.6.1';
+import {actors} from './world.js?v=0.6.1';
+import {objectTypes} from '../data/objects.js?v=0.6.1';
+import {createObject,allObjects} from './objects.js?v=0.6.1';
+import {items} from '../data/items.js?v=0.6.1';
+import {makeStack} from '../items/inventory.js?v=0.6.1';
+import {addPickup} from '../items/ground.js?v=0.6.1';
 export const spawnOptions=[
   {id:'bot',label:'Training bot',detail:'Fights when Spar is on',icon:'BOT'},
   {id:'dummy',label:'Practice dummy',detail:'Stationary target',icon:'DUMMY'},

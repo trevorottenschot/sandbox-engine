@@ -1,11 +1,11 @@
-import {createMatch,stepMatch,localPerspective,defaultPlayers} from '../match/match.js?v=0.6.0';
-import {createLanClient} from '../match/client.js?v=0.6.0';
-import {createGame,resetGame,loadLevel,step,STEP} from './simulation.js?v=0.6.0';
-import {createCamera,resizeCamera,cameraTarget,cameraTargetY,updateCamera,screenToWorld} from './camera.js?v=0.6.0';
-import {createInput} from '../controls/input.js?v=0.6.0';
-import {render} from '../render/renderer.js?v=0.6.0';
-import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.6.0';
-import {setupUI} from '../ui/hud.js?v=0.6.0';
+import {createMatch,stepMatch,localPerspective,defaultPlayers} from '../match/match.js?v=0.6.1';
+import {createLanClient} from '../match/client.js?v=0.6.1';
+import {createGame,resetGame,loadLevel,step,STEP} from './simulation.js?v=0.6.1';
+import {createCamera,resizeCamera,cameraTarget,cameraTargetY,updateCamera,screenToWorld} from './camera.js?v=0.6.1';
+import {createInput} from '../controls/input.js?v=0.6.1';
+import {render} from '../render/renderer.js?v=0.6.1';
+import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.6.1';
+import {setupUI} from '../ui/hud.js?v=0.6.1';
 const root=document.querySelector('#game'),canvas=document.querySelector('#canvas'),g=canvas.getContext('2d');
 // Opt-in desktop layout preview for development and playtesting touch controls.
 if(new URLSearchParams(location.search).get('touch')==='1')root.dataset.touchPreview='';
@@ -23,8 +23,8 @@ const lan=createLanClient({
   status:message=>arcadeEvents.status?.(message),
   closed:message=>{networkStarted=false;arcadeEvents.closed?.(message);}
 });
-function practice(mode,name){
-  practiceRoster=defaultPlayers();practiceRoster[0].name=String(name||'You').trim().slice(0,18)||'You';
+function practice(mode,name,count=4){
+  practiceRoster=defaultPlayers(count);practiceRoster[0].name=String(name||'You').trim().slice(0,18)||'You';
   Object.assign(game,createMatch(mode,practiceRoster));input.reset();snapCamera();
 }
 function training(){networkStarted=false;practiceRoster=null;Object.assign(game,createGame());input.reset();snapCamera();}

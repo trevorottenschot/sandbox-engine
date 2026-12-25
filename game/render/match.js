@@ -1,11 +1,11 @@
-import {modes} from '../match/definitions.js?v=0.6.0';
-import {rounded,ellipse} from './shapes.js?v=0.6.0';
+import {modes} from '../match/definitions.js?v=0.6.1';
+import {rounded,ellipse} from './shapes.js?v=0.6.1';
 const colors=['#438fc7','#d45d59'];
 function text(g,label,x,y,color='#eff9f4',size=11){
   g.font='bold '+size+'px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#233b48';g.strokeText(label,x,y);g.fillStyle=color;g.fillText(label,x,y);
 }
-function crystal(g,x,y,phase){
-  y-=24+Math.sin(phase)*5;ellipse(g,x,y,20,24,'#fff0a033');
+function crystal(g,x,y,phase,loose=false){
+  if(!loose)y-=24+Math.sin(phase)*5;ellipse(g,x,y,20,24,'#fff0a033');
   g.beginPath();g.moveTo(x,y-17);g.lineTo(x+13,y-4);g.lineTo(x+7,y+13);g.lineTo(x-7,y+13);g.lineTo(x-13,y-4);g.closePath();
   g.fillStyle='#ffdc6d';g.fill();g.strokeStyle='#805a35';g.lineWidth=2;g.stroke();
   g.beginPath();g.moveTo(x,y-17);g.lineTo(x+4,y-4);g.lineTo(x,y+13);g.lineTo(x-5,y-4);g.closePath();g.fillStyle='#fff1af';g.fill();
@@ -18,7 +18,20 @@ function flag(g,x,y,color,carried=false){
 export function drawMatchWorld(g,w){
   const m=w.match;if(!m)return;
   const def=modes[m.mode];
-  if(m.mode==='crystals')for(const gem of m.gems){if(gem.hidden<=0)crystal(g,gem.x,gem.y,w.time*3+gem.x*.01);}
+  if(m.mode==='crystals'){
+    // Original looping-course gates; the bright rings signal the wrap seam.
+    for(const [x,dir] of [[18,-1],[w.level.width-18,1]]){
+      rounded(g,x-14,311,28,119,13,'#204f6277','#bbf2ef',2);
+      for(let i=0;i<3;i++){const y=337+i*30;g.beginPath();g.moveTo(x-dir*6,y-6);g.lineTo(x+dir*5,y);g.lineTo(x-dir*6,y+6);g.lineWidth=3;g.strokeStyle='#d9fff2';g.stroke();}
+      text(g,'LOOP',x-dir*35,303,'#e1ffff');
+    }
+    const active=m.gems[m.crystal.active];
+    if(active){crystal(g,active.x,active.y,w.time*3+active.x*.01);text(g,'CHASE',active.x,active.y-57,'#fff3ad',10);}
+    for(const p of m.crystal.spills){if(p.ttl<2&&Math.floor(w.time*8)%2)continue;crystal(g,p.x,p.y,w.time*3,true);}
+    for(const a of [w.player,...w.contestants])if(a.crystalSlam){
+      g.strokeStyle='#f7ffffa8';g.lineWidth=2.5;for(const dx of [-14,0,14]){g.beginPath();g.moveTo(a.x+dx,a.y-5);g.lineTo(a.x+dx,a.y-30);g.stroke();}
+    }
+  }
   if(m.mode==='flags'){
     for(const f of m.flags){
       const color=colors[f.team];rounded(g,f.home.x-53,f.home.y-6,106,6,2,color);

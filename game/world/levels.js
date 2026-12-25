@@ -1,8 +1,8 @@
 // Versioned, portable map data. Runtime health, inventory, projectiles and
 // crafted structures are deliberately not part of a level definition.
-import {trainingArena} from '../data/arena.js?v=0.6.0';
-import {objectTypes} from '../data/objects.js?v=0.6.0';
-import {halfWidth} from '../characters/actor.js?v=0.6.0';
+import {trainingArena} from '../data/arena.js?v=0.6.1';
+import {objectTypes} from '../data/objects.js?v=0.6.1';
+import {halfWidth} from '../characters/actor.js?v=0.6.1';
 export const MAP_VERSION=1, GRID=16, MAP_LIMITS=Object.freeze({minWidth:640,maxWidth:12000,minHeight:500,maxHeight:2400,platforms:256,ladders:64,entities:120,bytes:250000,saved:20});
 export const copyLevel=level=>JSON.parse(JSON.stringify(level));
 const number=(v,min,max,label)=>{

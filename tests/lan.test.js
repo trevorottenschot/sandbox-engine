@@ -40,3 +40,29 @@ test('LAN host serves browser and synchronizes two independent client inputs and
     assert.equal((await post(url+'/leave',{token:p1.token})).status,200);assert.equal(host.rooms.size,0);
   }finally{abort1.abort();abort2.abort();await host.stop();}
 });
+
+test('LAN Crystal Rush shares the relocating target and score in snapshots',{timeout:10000},async()=>{
+  const host=createLanServer();host.server.listen(0,'127.0.0.1');await once(host.server,'listening');
+  const root='http://127.0.0.1:'+host.server.address().port,abort=new AbortController();
+  const post=async(path,data)=>{const r=await fetch(root+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return r.json();};
+  try{
+    const h=await post('/api/rooms',{mode:'crystals',name:'Host',fill:false});
+    const p=await post('/api/rooms/join',{code:h.code,name:'Guest'}),url='/api/rooms/'+h.code;
+    const stream=await fetch(root+url+'/events?token='+p.token,{signal:abort.signal});
+    await post(url+'/start',{token:h.token});
+    const w=host.rooms.get(h.code).game.world;w.match.countdown=0;
+    const target=w.match.gems[w.match.crystal.active],a=w.contestants[0];
+    a.x=target.x;a.y=target.y;a.vy=0;
+    const reader=stream.body.getReader(),decoder=new TextDecoder();let data='',found=false;
+    for(let i=0;i<100&&!found;i++){
+      const chunk=await reader.read();if(chunk.done)break;data+=decoder.decode(chunk.value,{stream:true});
+      const frames=data.split('\n\n');data=frames.pop();
+      for(const frame of frames){
+        const m=frame.match(/event: snapshot\ndata: (.+)/);if(!m)continue;
+        const state=JSON.parse(m[1]).world;
+        if(state.match.entrants[1].score===1){assert.equal(state.match.crystal.active,-1);assert.equal(state.contestants[0].weapon,null);found=true;break;}
+      }
+    }
+    reader.releaseLock();assert.ok(found,'remote client receives host-authoritative score and target cooldown');
+  }finally{abort.abort();await host.stop();}
+});

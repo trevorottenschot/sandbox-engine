@@ -1,6 +1,6 @@
-import {propSurfaces} from '../world/objects.js?v=0.6.0';
-import {pushProp} from './props.js?v=0.6.0';
-import {heightOf,halfWidth} from '../characters/actor.js?v=0.6.0';
+import {propSurfaces} from '../world/objects.js?v=0.6.1';
+import {pushProp} from './props.js?v=0.6.1';
+import {heightOf,halfWidth} from '../characters/actor.js?v=0.6.1';
 export const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 export const approach=(v,target,delta)=>v<target?Math.min(v+delta,target):Math.max(v-delta,target);
 const overlap=(a,b,c,d)=>a<d-0.01&&b>c+0.01;
@@ -10,7 +10,8 @@ export function canStand(a,world) {
 }
 export function horizontalPosition(a,world,delta,allowPush=false) {
   const h=heightOf(a),oldX=a.x;
-  let nx=clamp(oldX+delta,halfWidth,world.level.width-halfWidth);
+  const loop=world.match?.mode==='crystals';
+  let nx=loop?oldX+delta:clamp(oldX+delta,halfWidth,world.level.width-halfWidth);
   for(const p of [...world.platforms,...propSurfaces(world)].sort((a,b)=>delta>0?a.x-b.x:(b.x+b.w)-(a.x+a.w))){
     if(p.kind!=='solid'||!overlap(a.y-h,a.y,p.y,p.y+p.h))continue;
     if(delta>0&&oldX+halfWidth<=p.x+.01&&nx+halfWidth>=p.x){
@@ -26,7 +27,7 @@ export function moveAndCollide(a,world,dt) {
   const target=a.x+a.vx*dt,nx=horizontalPosition(a,world,a.vx*dt,true);
   if(Math.abs(nx-target)>.01)a.vx=(nx-a.x)/dt;
   const ps=[...world.platforms,...propSurfaces(world)];
-  a.x=nx; let ny=oldY+a.vy*dt; a.ground=false;a.groundId=null;
+  a.x=world.match?.mode==='crystals'?((nx%world.level.width)+world.level.width)%world.level.width:nx; let ny=oldY+a.vy*dt; a.ground=false;a.groundId=null;
   if(a.vy>=0){
     let landing=null;
     for(const p of ps){

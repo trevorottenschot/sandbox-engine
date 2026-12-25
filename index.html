@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#192f3e">
-  <title>Sandbox Engine — Training Grounds v0.6.0</title>
-  <link rel="stylesheet" href="./game/ui/game.css?v=0.6.0">
+  <title>Sandbox Engine — Training Grounds v0.6.1</title>
+  <link rel="stylesheet" href="./game/ui/game.css?v=0.6.1">
 </head>
 <body>
   <main id="game" aria-label="Sandbox Engine training playground">
@@ -23,7 +23,7 @@
       </nav>
     </div>
     <div id="tools"><button id="bots">Spar: off</button><button id="reset">Reset</button><button id="tune">Tune</button><button id="spawn">Spawn</button><button id="craft">Craft</button><button id="maps">Maps</button><button id="arcade">Arcade</button></div>
-    <div id="match-hud" aria-live="off" hidden><strong id="match-title"></strong><span id="match-timer"></span><div id="match-scores"></div><strong id="match-result" hidden></strong></div>
+    <div id="match-hud" aria-live="off" hidden><strong id="match-title"></strong><span id="match-timer"></span><div id="match-scores"></div><div id="crystal-radar" hidden aria-label="Loop radar"></div><strong id="match-result" hidden></strong></div>
     <div id="build-mode" hidden><div id="build-status" role="status"></div><div class="build-actions"><button id="place-piece">Place</button><button id="cancel-build">Cancel</button></div></div>
     <div id="touch" aria-label="Touch controls">
       <div id="gun-actions" hidden aria-label="Gun controls">
@@ -69,7 +69,7 @@
       <div id="arcade-setup">
         <div id="mode-grid" aria-label="Game modes"></div>
         <div class="arcade-form"><label>Player name <input id="arcade-name" maxlength="18" value="Player" autocomplete="off"></label><label><input type="checkbox" id="arcade-fill" checked> Fill empty slots with bots</label></div>
-        <div class="arcade-actions"><button id="arcade-practice">Practice vs bots</button><button id="arcade-host">Host LAN room</button></div>
+        <div class="arcade-actions"><label id="practice-size">Chase players <select id="practice-count"><option value="2">2 (duel)</option><option value="3">3</option><option value="4">4</option></select></label><button id="arcade-practice">Practice vs bots</button><button id="arcade-host">Host LAN room</button></div>
         <div class="arcade-join"><label>Room code <input id="arcade-code" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters"></label><button id="arcade-join">Join room</button></div>
         <div id="lan-hint"></div>
       </div>
@@ -104,6 +104,6 @@
     <div id="error" role="alert" hidden></div>
   </main>
   <script>window.addEventListener('error',function(e){var el=document.getElementById('error');el.hidden=false;el.textContent='Game error: '+(e.message||'Unable to load the game. Refresh and try again.');});</script>
-  <script type="module" src="./game/engine/main.js?v=0.6.0"></script>
+  <script type="module" src="./game/engine/main.js?v=0.6.1"></script>
 </body>
 </html>
