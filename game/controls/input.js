@@ -1,11 +1,11 @@
-import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.4.1';
+import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.4.2';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
   const magnitude=Math.min(1,(raw-dead)/(1-dead)),len=Math.hypot(x,y);
   return {x:x/len*magnitude,y:y/len*magnitude,magnitude};
 }
-export function createInput(root,canvas,worldPoint,getPlayer){
+export function createInput(root,canvas,worldPoint,getPlayer,building={active:()=>false,target:()=>{}}){
   const keys=new Set(),edges=new Set(),held=new Set(),clearContacts=[];
   const neutral=()=>({x:0,y:0,magnitude:0});
   let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,selected=starterItems[0],selectedSlot=0,queuedSlot=null,queuedWeapon=null,paused=false;
@@ -126,6 +126,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   const clearAim=bindStick($('#aim-stick'),v=>{
     right=v;
     if(!stickAttack)return;
+    if(building.active()){if(v.magnitude>.18){stickAttack.dragged=true;building.direction?.(v);}return;}
     if(v.magnitude>.30){
       if(!stickAttack.dragged&&!isGun())edges.add('attack');
       stickAttack.dragged=true;
@@ -134,7 +135,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
     }else if(stickAttack.dragged&&v.magnitude>.12){stickAttack.angle=Math.atan2(v.y,v.x);if(!isGun())meleeAim=stickAttack.angle;}
   },()=>{stickAttack={dragged:false,angle:0,start:Date.now()};},completed=>{
     if(completed&&stickAttack){
-      if(stickAttack.dragged&&isGun())fireAim=stickAttack.angle;
+      if(stickAttack.dragged&&isGun()&&!building.active())fireAim=stickAttack.angle;
       else if(!stickAttack.dragged&&Date.now()-stickAttack.start<400)edges.add('interact');
     }
     if(!completed){edges.delete('attack');meleeAim=null;}
@@ -157,7 +158,9 @@ export function createInput(root,canvas,worldPoint,getPlayer){
     if(attackKeys.delete(e.code)&&attackKeys.size===0&&isGun()&&!paused)fireAim=pointAim();
   });
   canvas.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch'||paused)return;
+    if(paused)return;
+    if(building.active())return; // Click/tap locks the target while moving to Place.
+    if(e.pointerType==='touch')return;
     if(e.pointerType==='mouse'&&e.buttons===0&&mouseAttack)releaseMouse();
     mousePoint={x:e.clientX,y:e.clientY};
   });
@@ -171,10 +174,16 @@ export function createInput(root,canvas,worldPoint,getPlayer){
     try{if(previous!==null&&canvas.hasPointerCapture?.(previous))canvas.releasePointerCapture(previous);}catch{}
   }
   canvas.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='touch'||paused||e.button!==0)return;
+    if(paused)return;
+    if(building.active()){if(e.pointerType==='touch'&&nativeTouch)return;if(e.button===0||e.pointerType==='touch'){prevent(e);building.target(worldPoint(e.clientX,e.clientY));}return;}
+    if(e.pointerType==='touch'||e.button!==0)return;
     mousePoint={x:e.clientX,y:e.clientY};mouseAttack=true;mousePointer=e.pointerId;
     try{canvas.setPointerCapture(e.pointerId);}catch{}if(!isGun())edges.add('attack');
   });
+  if(nativeTouch)canvas.addEventListener('touchstart',e=>{
+    if(paused||!building.active())return;
+    const t=touchList(e.changedTouches)[0];if(t){prevent(e);building.target(worldPoint(t.clientX,t.clientY));}
+  },{passive:false});
   for(const event of ['pointerup','pointercancel']){
     canvas.addEventListener(event,releaseMouse);window.addEventListener(event,releaseMouse,true);
   }
@@ -189,12 +198,12 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   root.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.slot!==undefined)pickSlot(Number(b.dataset.slot));else pick(b.dataset.weapon);}));
   // Suppress browser gestures on gameplay, but keep settings and hotbar usable.
   for(const event of ['contextmenu','selectstart','dblclick','gesturestart','gesturechange','gestureend'])
-    root.addEventListener(event,e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel'))prevent(e);},{passive:false});
-  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel'))prevent(e);},{passive:false});
+    root.addEventListener(event,e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel'))prevent(e);},{passive:false});
+  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel'))prevent(e);},{passive:false});
   let touchTime=0,touchTarget=null;
   root.addEventListener('touchend',e=>{
     const now=Date.now(),target=e.target;
-    if(!target.closest('#settings,#spawn-panel,#inventory-panel,#hotbar,#tools')&&now-touchTime<350&&target===touchTarget)prevent(e);
+    if(!target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel,#hotbar,#tools,#build-mode')&&now-touchTime<350&&target===touchTarget)prevent(e);
     touchTime=now;touchTarget=target;
   },{passive:false});
   function clear(){
@@ -213,6 +222,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   }
   return {
     interrupt:clear,
+    requestPlace(){if(!paused&&building.active())edges.add('place');},
     syncSelection(a){if(queuedSlot===null&&queuedWeapon===null&&(a.weapon!==selected||a.inventory.selected!==selectedSlot)){cancelAttacks();selected=a.weapon;selectedSlot=a.inventory.selected;}},
     reset(){clear();selected=starterItems[0];selectedSlot=0;},
     pause(value){paused=value;clear();},
@@ -223,11 +233,12 @@ export function createInput(root,canvas,worldPoint,getPlayer){
       const heldAttack=!!(stickAttack?.dragged&&(gun||right.magnitude>.30)||mouseAttack||attackKeys.size);
       const aim=stickAttack?.dragged?stickAttack.angle:pointAim();
       const out={move:move.x||kb,crouch:move.y>.6||keys.has('KeyS')||keys.has('ArrowDown'),
-        jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),interact:edges.has('interact'),reload:edges.has('reload'),dropItem:edges.has('dropItem'),
+        place:edges.has('place'),jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),interact:edges.has('interact'),reload:edges.has('reload'),dropItem:edges.has('dropItem'),
         aim:(gun&&fireAim!==null)?fireAim:(items[selected]?.kind==='melee'&&(heldAttack||edges.has('attack'))?(meleeAim??aim):heldAttack&&gun?aim:null),
         aiming:gun&&heldAttack,fire:gun&&fireAim!==null,
         attack:!gun&&(edges.has('attack')||items[selected]?.kind==='melee'&&heldAttack),
         slot:queuedSlot,weapon:queuedWeapon};
+      if(building.active()){out.aim=null;out.aiming=out.fire=out.attack=out.reload=false;}
       fireAim=null;meleeAim=null;
       edges.clear();queuedSlot=null;queuedWeapon=null;return out;
     }

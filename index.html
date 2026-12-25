@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#192f3e">
-  <title>Sandbox Engine — Training Grounds v0.4.1</title>
-  <link rel="stylesheet" href="./game/ui/game.css?v=0.4.1">
+  <title>Sandbox Engine — Training Grounds v0.4.2</title>
+  <link rel="stylesheet" href="./game/ui/game.css?v=0.4.2">
 </head>
 <body>
   <main id="game" aria-label="Sandbox Engine training playground">
@@ -22,7 +22,8 @@
         <button id="bag" aria-label="Open inventory"><span>▦</span>Bag</button>
       </nav>
     </div>
-    <div id="tools"><button id="bots">Spar: off</button><button id="reset">Reset</button><button id="tune">Tune</button><button id="spawn">Spawn</button></div>
+    <div id="tools"><button id="bots">Spar: off</button><button id="reset">Reset</button><button id="tune">Tune</button><button id="spawn">Spawn</button><button id="craft">Craft</button></div>
+    <div id="build-mode" hidden><div id="build-status" role="status"></div><div class="build-actions"><button id="place-piece">Place</button><button id="cancel-build">Cancel</button></div></div>
     <div id="touch" aria-label="Touch controls">
       <div id="move-stick" class="stick" aria-label="Movement joystick"><div class="knob"></div><span>MOVE</span></div>
       <div id="actions">
@@ -52,9 +53,15 @@
       <div id="inventory-detail" role="status">Select an item.</div>
       <div class="spawn-footer"><button id="drop-one" disabled>Drop one</button><button id="drop-stack" disabled>Drop stack</button></div>
     </section>
+    <section id="craft-panel" aria-label="Crafting and building" hidden>
+      <div class="panel-head"><h1>Craft &amp; build</h1><button id="craft-close">Done</button></div>
+      <div id="craft-materials"></div>
+      <div id="recipe-list"></div>
+      <div id="craft-feedback" role="status">Craft pieces, then choose Build to place them.</div>
+    </section>
     <div id="error" role="alert" hidden></div>
   </main>
   <script>window.addEventListener('error',function(e){var el=document.getElementById('error');el.hidden=false;el.textContent='Game error: '+(e.message||'Unable to load the game. Refresh and try again.');});</script>
-  <script type="module" src="./game/engine/main.js?v=0.4.1"></script>
+  <script type="module" src="./game/engine/main.js?v=0.4.2"></script>
 </body>
 </html>

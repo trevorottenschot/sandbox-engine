@@ -1,4 +1,4 @@
-import {rounded,ellipse} from './shapes.js?v=0.4.1';
+import {rounded,ellipse} from './shapes.js?v=0.4.2';
 const line='#283c49';
 export function drawItem(g,id){
   // Small original item silhouettes, centered on the local origin.
@@ -20,6 +20,11 @@ export function drawItem(g,id){
     for(const offset of [-6,5]){rounded(g,-12,offset,24,9,4,'#9f7049',line,1.3);ellipse(g,9,offset+4,4,4,'#d8b786');}
   }else if(id==='stone'){
     g.beginPath();g.moveTo(-12,5);g.lineTo(-9,-6);g.lineTo(2,-11);g.lineTo(12,-4);g.lineTo(14,6);g.lineTo(3,11);g.closePath();g.fillStyle='#889da4';g.fill();g.strokeStyle=line;g.lineWidth=1.5;g.stroke();
+  }else if(id.endsWith('_platform')||id.endsWith('_wall')){
+    const wood=id.startsWith('wood'),wall=id.endsWith('_wall');
+    const w=wall?14:26,h=wall?26:8;
+    rounded(g,-w/2,-h/2,w,h,2,wood?'#bd8b58':'#8a9da5',line,1.2);
+    for(let y=-h/2+6;y<h/2;y+=6){g.strokeStyle=line;g.lineWidth=1;g.beginPath();g.moveTo(-w/2,y);g.lineTo(w/2,y);g.stroke();}
   }else if(id==='ammo'){
     for(const x of [-7,0,7]){rounded(g,x-3,-8,6,17,2,'#e5c46d',line,1);rounded(g,x-2,-10,4,6,1,'#d9dce0',line,1);}
   }

@@ -1,7 +1,7 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.4.1';
-import {weapons,releaseAim} from '../data/items.js?v=0.4.1';
-import {tickKnockdown} from './actor.js?v=0.4.1';
-import {advanceGait} from './animation.js?v=0.4.1';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.4.2';
+import {weapons,releaseAim} from '../data/items.js?v=0.4.2';
+import {tickKnockdown} from './actor.js?v=0.4.2';
+import {advanceGait} from './animation.js?v=0.4.2';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -13,7 +13,7 @@ function startDive(a,cfg,dir){
   a.vy=a.ground?-205:Math.max(a.vy,145);a.ground=false;a.groundId=null;a.coyote=0;
 }
 export function moveActor(a,input,world,cfg,dt){
-  for(const key of ['cool','attack','roll','drop','hitstun','flash','impact','staminaDelay','jumpBuffer','coyote'])
+  for(const key of ['cool','attack','roll','drop','hitstun','flash','impact','staminaDelay','jumpBuffer','coyote','landing'])
     a[key]=Math.max(0,a[key]-dt);
   tickKnockdown(a,dt);
   a.tackleActive=false;a.diveLanded=false;
@@ -65,10 +65,17 @@ export function moveActor(a,input,world,cfg,dt){
     const rate=(dir?cfg.acceleration:cfg.friction)*(a.ground?1:cfg.airControl);
     a.vx=approach(a.vx,target,rate*dt);
   }else a.vx=approach(a.vx,0,120*dt);
-  const oldX=a.x;
+  const oldX=a.x,wasGround=a.ground;
   // Slightly softer gravity lengthens dives without altering ordinary jumps.
   a.vy+=cfg.gravity*(a.dive?cfg.diveGravityMultiplier:1)*dt;
+  const landingSpeed=a.vy;
   moveAndCollide(a,world,dt);
+  if(!wasGround&&a.ground&&landingSpeed>170&&!a.dive&&!a.downed&&a.roll<=0&&a.hp>0)a.landing=.16;
+  // Visual turn blend, separate from physics and combat facing. Stop always
+  // returns to the original front-facing idle expression.
+  const urgency=Math.min(1,Math.abs(a.vx)/75);
+  const turnTarget=a.type==='dummy'||a.hp<=0||a.downed||a.carriedBy?0:Math.max(urgency,(a.aiming||a.attack>0||!a.ground)? .95:0);
+  a.profile=approach(a.profile??0,turnTarget,dt*(turnTarget>(a.profile??0)?13:8));
   // A successful dive always ends in a ground roll without charging stamina twice.
   if(a.dive&&a.ground){a.dive=false;a.diveLanded=true;startRoll(a,cfg,a.diveDir,true);}
   if(a.y>world.level.height+150){a.x=world.level.spawn.x;a.y=world.level.spawn.y;a.vx=a.vy=0;a.dive=false;a.roll=0;a.downed=false;a.downTime=0;a.downElapsed=0;}

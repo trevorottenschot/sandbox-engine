@@ -1,8 +1,8 @@
-import {items} from '../data/items.js?v=0.4.1';
-import {segmentBox} from '../physics/collision.js?v=0.4.1';
-import {heightOf} from '../characters/actor.js?v=0.4.1';
-import {propSurfaces} from '../world/objects.js?v=0.4.1';
-import {queueBlast} from './environment.js?v=0.4.1';
+import {items} from '../data/items.js?v=0.4.2';
+import {segmentBox} from '../physics/collision.js?v=0.4.2';
+import {heightOf} from '../characters/actor.js?v=0.4.2';
+import {propSurfaces} from '../world/objects.js?v=0.4.2';
+import {queueBlast} from './environment.js?v=0.4.2';
 const radius=6;
 export function throwGrenade(a,w,angle){
   const d=items.grenade,dx=Math.cos(angle),dy=Math.sin(angle);

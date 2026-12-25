@@ -164,3 +164,25 @@ test('desktop mouse and keyboard aim on hold and fire once on release',()=>{
     win.fire('pointercancel',{pointerId:8});assert.equal(input.sample().fire,false);
   }finally{h.cleanup();}
 });
+
+test('building locks tap target and suppresses mouse/keyboard combat until canceled',()=>{
+  const left=new Element('move-stick'),right=new Element('aim-stick'),canvas=new Element(),root=new Element(),win=new Element(),doc=new Element();
+  const target=[];
+  root.querySelector=s=>s==='#move-stick'?left:right;
+  root.querySelectorAll=s=>s==='.knob'?[left.knob,right.knob]:[];
+  globalThis.window=win;globalThis.document=doc;
+  let active=true;
+  try{
+    const input=createInput(root,canvas,(x,y)=>({x,y}),()=>({x:0,y:0,face:1}),{active:()=>active,target:pt=>target.push(pt)});
+    canvas.fire('pointerdown',{pointerType:'mouse',button:0,pointerId:1,clientX:70,clientY:20});
+    canvas.fire('pointermove',{pointerType:'mouse',button:0,pointerId:1,clientX:30,clientY:60});
+    canvas.fire('pointerup',{pointerType:'mouse',button:0,pointerId:1});
+    win.fire('keydown',{code:'KeyJ'});input.requestPlace();
+    const state=input.sample();
+    assert.deepEqual(target,[{x:70,y:20}]);assert.equal(state.attack,false);assert.equal(state.fire,false);assert.equal(state.place,true);
+    assert.equal(input.sample().place,false);
+    input.interrupt();active=false;
+    canvas.fire('pointerdown',{pointerType:'mouse',button:0,pointerId:2,clientX:10,clientY:20});
+    assert.equal(input.sample().attack,true);
+  }finally{delete globalThis.window;delete globalThis.document;}
+});

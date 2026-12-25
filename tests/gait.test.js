@@ -40,3 +40,23 @@ test('walking and running now have short low-amplitude footfalls',()=>{
   assert.ok(walk.reach<=12&&walk.lift<=4.5);
   assert.ok(run.reach<=17&&run.lift<=7);
 });
+test('movement blends toward a side-facing pose and smoothly restores original front idle',()=>{
+  const game=createGame(),p=game.world.player;game.world.bots=[];game.world.dummies=[];
+  assert.equal(pose(p,0).profile,0);
+  for(let i=0;i<15;i++)step(game,{move:1});
+  assert.equal(p.face,1);assert.ok(pose(p,game.world.time).profile>.95);
+  for(let i=0;i<25;i++)step(game,{move:-1});
+  assert.equal(p.face,-1);assert.ok(pose(p,game.world.time).profile>.95);
+  for(let i=0;i<30;i++)step(game,{});
+  assert.equal(pose(p,game.world.time).profile,0);
+});
+test('jump ascent, apex and landing generate distinct shapes without modifying physics',()=>{
+  const g=createGame(),p=g.world.player;g.world.bots=[];g.world.dummies=[];
+  step(g,{jump:true});const rising=pose(p,g.world.time);
+  assert.ok(rising.stretch>0&&rising.feet[1][1]<-14);
+  let falling;
+  for(let i=0;i<100&&!p.ground;i++){step(g,{});if(p.vy>220&&!p.ground)falling=pose(p,g.world.time);}
+  assert.ok(falling);assert.ok(falling.stretch<rising.stretch);assert.ok(p.ground);
+  const landed=pose(p,g.world.time);assert.ok(landed.squash>.8);
+  for(let i=0;i<20;i++)step(g,{});assert.equal(pose(p,g.world.time).squash,0);
+});

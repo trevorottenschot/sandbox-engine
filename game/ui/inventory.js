@@ -1,6 +1,6 @@
-import {items,HOTBAR_SIZE} from '../data/items.js?v=0.4.1';
-import {activeStack,countItem,swapSlots} from '../items/inventory.js?v=0.4.1';
-import {dropSlot} from '../items/ground.js?v=0.4.1';
+import {items,HOTBAR_SIZE} from '../data/items.js?v=0.4.2';
+import {activeStack,countItem,swapSlots} from '../items/inventory.js?v=0.4.2';
+import {dropSlot} from '../items/ground.js?v=0.4.2';
 const txt=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
 function fillButton(button,stack,index,selected){
   const d=items[stack?.id],name=d?.label??'Empty';

@@ -9,7 +9,11 @@ export const items=Object.freeze({
   potion:{label:'Health potion',icon:'♥',kind:'consumable',maxStack:20,heal:35,cooldown:.45},
   wood:{label:'Wood',icon:'▤',kind:'material',maxStack:99},
   stone:{label:'Stone',icon:'◆',kind:'material',maxStack:99},
-  ammo:{label:'Ammo',icon:'▥',kind:'ammo',maxStack:99}
+  ammo:{label:'Ammo',icon:'▥',kind:'ammo',maxStack:99},
+  wood_platform:{label:'Wood platform',icon:'═',kind:'building',maxStack:99},
+  wood_wall:{label:'Wood wall',icon:'▥',kind:'building',maxStack:99},
+  stone_platform:{label:'Stone platform',icon:'▰',kind:'building',maxStack:99},
+  stone_wall:{label:'Stone wall',icon:'▦',kind:'building',maxStack:99}
 });
 export const weapons=Object.freeze(Object.fromEntries(Object.entries(items).filter(([,x])=>['melee','ranged','throwable'].includes(x.kind))));
 export const HOTBAR_SIZE=6,INVENTORY_SIZE=18;

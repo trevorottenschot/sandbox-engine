@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.4.1
+# Sandbox Engine · v0.4.2
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -21,9 +21,10 @@ An original mobile-first 2D side-view combat playground built with standard HTML
 | Reload | Reload button above hotbar | X |
 | Health potion | Move potion to hotbar, select, deflect right stick | Select, click or J/F |
 | Interact / collect pickup | Quick tap center of right stick | R |
+| Craft and build | Tap Craft → Craft piece → Build | B opens menu; click world to target, Enter or Place to confirm; Esc cancels |
 | Reset / tune / spar / spawn | Top buttons | Top buttons |
 
-Bots start idle so you can test movement safely. Turn on **Spar** when ready. A quick center tap collects a nearby item pickup or restores a nearby training dummy (same as R). With nothing nearby it does nothing. Only the Spar button toggles sparring, and only the Spawn button opens the spawn menu. Aiming a gun or grenade caps movement at 25% of normal speed by default; Tune can adjust it. Sprint is disabled. Canceling a touch, switching weapons, opening a panel, rotating or losing focus cancels aim without a shot. Inventory, Spawn and Tune pause the simulation and resume on Done. Reset restores the arena and starter inventory but preserves tuned values for this session; restore defaults resets tuning.
+Bots start idle so you can test movement safely. Turn on **Spar** when ready. A quick center tap collects a nearby item pickup or restores a nearby training dummy (same as R). With nothing nearby it does nothing. Only the Spar button toggles sparring, and only the Spawn button opens the spawn menu. Aiming a gun or grenade caps movement at 25% of normal speed by default; Tune can adjust it. Sprint is disabled. Canceling a touch, switching weapons, opening a panel, rotating or losing focus cancels aim without a shot. Inventory, Craft, Spawn and Tune pause the simulation and resume on Done. Reset restores the arena and starter inventory but preserves tuned values for this session; restore defaults resets tuning.
 
 ## Inventory and item foundation
 
@@ -40,6 +41,23 @@ Bots start idle so you can test movement safely. Turn on **Spar** when ready. A 
 - Crates have three durability points; when destroyed, they drop two wood. Axes remove two points per hit. Barrels detonate when damaged, with radial damage and impulses, and may trigger adjacent barrels. Solid terrain blocks blasts; sufficiently hard impacts can detonate a barrel.
 - Trees and stone deposits are nonblocking resource nodes rather than destructible terrain. Equip the axe for a tree or pickaxe for stone, approach and aim the right joystick at it. Four hits deplete the node, dropping six wood or five stone. Tap Use near the drop to collect it. Other weapons cannot harvest nodes.
 - The arena includes examples of each object type; Spawn adds more. Reset restores the original objects and resources; Clear spawned removes only spawned objects and pickups.
+
+## Crafting and building
+
+Open **Craft** (B on keyboard). Each recipe shows its cost and how many pieces are in your bag. Crafting is atomic: invalid recipes, insufficient materials, or no room for the output never consume ingredients. Then select **Build**, tap/click a spot in the world or deflect the right joystick to move the snapped preview, and press **Place** (Enter on keyboard). Green means the placement is valid; red shows why it is blocked. Cancel or Escape returns to normal combat. You can move/jump while building, but combat is suppressed until leaving build mode.
+
+| Piece | Cost | Collision |
+| --- | --- | --- |
+| Wood platform | 2 wood | One-way; jump through from below |
+| Wood wall | 3 wood | Solid |
+| Stone platform | 2 stone | One-way |
+| Stone wall | 3 stone | Solid |
+
+Placement snaps to a 16-unit grid relative to the arena floor, requires a nearby target and clear space, and consumes one crafted item only on success. Pieces are ordinary platform surfaces, so actors, projectiles, props, grenades and pickups interact with them through the existing systems. This is a creative construction foundation: both walls and platforms may float, with structural support, dismantling, destruction and saving planned later. Reset removes all placed structures and returns starter materials.
+
+## Procedural character animation
+
+The original resting face and independently rendered body parts remain. A smoothly blended side profile moves the eyes and mouth toward the direction of travel or locked combat aim, narrows the head/torso, layers the far hand and shoe, and adds forward lean, arm swing and toe motion. Jumping transitions from a tucked ascending pose through the apex to extended landing feet, followed by a brief visual squash and dust puffs; movement physics and combat hit frames are unchanged. Existing dive, roll, crouch, knockdown and weapon-grip behavior are retained.
 
 ## Development
 
@@ -59,6 +77,7 @@ No npm installation is required for the game or simulation tests. Node 18+ and P
 - `game/engine/main.js`: browser orchestration only; fixed 60 Hz simulation steps, rendering and camera.
 - `game/engine/simulation.js`: pure game-state construction, reset and stepping; inputs are plain command objects.
 - `game/data/config.js`: numeric physics settings.
+- `game/data/recipes.js`, `game/building/`: portable recipes, transactional crafting, snapped placement geometry and validation.
 - `game/data/objects.js`: reusable object definitions, durability, mass, loot and matching harvesting tools.
 - `game/world/objects.js`: object state and collision-surface queries.
 - `game/physics/props.js`: swept prop movement, terrain collisions, stacking, riders, pushing and impact feedback.
@@ -77,6 +96,7 @@ No npm installation is required for the game or simulation tests. Node 18+ and P
 - `game/controls/input.js`: keyboard, mouse and multitouch intent sampling.
 - `game/render/`: Canvas rendering only; character visuals separated from simulation.
 - `game/ui/hud.js`: live tuning and playground controls.
+- `game/ui/crafting.js`: recipe menu and placement controls.
 - `game/ui/inventory.js`: hotbar, ammo readout, bag screen, swapping and dropping.
 
 To adjust movement, edit defaults/tuning or use the panel. To add an item, define it in the item catalog; implement a new use behavior or renderer only if its type requires it. The hotbar reads the selected inventory slot. To alter the arena, edit its platform and spawn arrays; solid terrain collides on all sides, one-way platforms allow jumping through and dropping down. To replace the art, update the renderer and pose layers, not collision state.

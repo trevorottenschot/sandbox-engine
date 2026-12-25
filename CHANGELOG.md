@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2 — Crafting, building and expressive movement
+
+- Added configurable wood/stone platform and wall recipes with atomic material consumption and inventory output.
+- Added the Craft menu, explicit tap/click target and confirm flow, green/red snapped previews, reach/occupancy checks and solid/one-way surface placement.
+- Added original side-facing movement poses, slimmer torso and shifted facial features, arm/foot motion, jump ascent/descent, landing squash and dust. Resting pose and combat timings remain unchanged.
+- Build mode suppresses combat and resets cleanly; floating pieces are allowed for now. Saving, dismantling, support and destruction remain future work.
+
 ## 0.4.1 — Interactive environment and harvesting
 
 - Crates and explosive barrels have mass-scaled impulses, gravity, friction, swept terrain/prop collisions, standing support, stack collisions, and damaging high-speed impacts.

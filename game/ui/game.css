@@ -75,3 +75,25 @@ button:disabled{opacity:.45;cursor:default}
 @media (orientation:portrait) and (pointer:coarse){#inventory-dock{bottom:calc(var(--safe-b) + 150px);width:max-content}#hotbar button{width:clamp(33px,12vw,46px)}#orientation{bottom:calc(var(--safe-b) + 120px)}}
 
 #spawn-panel button,#inventory-panel button,#settings button{touch-action:pan-y}
+
+/* Craft menu: use a compact list with separate transaction and placement
+   actions; no purchase or placement occurs by tapping the row itself. */
+#craft-panel{position:absolute;z-index:4;inset:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);margin:auto;width:min(560px,100%);height:max-content;max-height:calc(100% - var(--safe-t) - var(--safe-b));overflow:auto;padding:12px;background:#203747f7;border:1px solid #c7e2e575;border-radius:14px;touch-action:pan-y;overscroll-behavior:contain;color:#f0f6f6}
+#craft-panel button{touch-action:pan-y}
+#craft-materials{color:#f3da9b;font-size:13px;margin:8px 0}
+#recipe-list{display:grid;gap:6px}
+.recipe{display:flex;gap:6px;align-items:center;padding:8px;background:#365564;border-radius:8px}
+.recipe-info{flex:1;min-width:0;display:grid;gap:2px}
+.recipe-info strong{font-size:13px}
+.recipe-info small{font-size:10px;color:#d0e3e5;font-weight:500}
+.recipe button{padding:5px 9px;min-width:54px;min-height:36px;font-size:12px}
+#craft-feedback{font-size:11px;color:#f3da9b;margin-top:8px;min-height:16px}
+#build-mode{position:absolute;z-index:3;top:calc(var(--safe-t) + 42px);left:50%;transform:translateX(-50%);width:max-content;background:#203747ed;color:#fff;border:1px solid #e5f8f477;border-radius:8px;padding:5px;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:min(390px,calc(100% - var(--safe-l) - var(--safe-r)))}
+#build-status{font-size:10px;text-align:center;line-height:1.2}
+.build-actions{display:flex;gap:6px}
+.build-actions button{min-height:30px;padding:3px 15px;font-size:11px}
+#place-piece:not(:disabled){background:#396d58;border-color:#bce7c7}
+@media (max-height:410px) and (orientation:landscape){#craft-panel{padding:8px}#recipe-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.recipe{padding:6px;flex-wrap:wrap}.recipe-info{flex-basis:100%}.recipe button{flex:1;min-height:30px}}
+@media (orientation:portrait) and (pointer:coarse){#tools{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 2*var(--safe-l))}}
+
+@media (orientation:portrait) and (pointer:coarse){#build-mode{top:108px}}
