@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#192f3e">
-  <title>Sandbox Engine — Training Grounds v0.4.6</title>
-  <link rel="stylesheet" href="./game/ui/game.css?v=0.4.6">
+  <title>Sandbox Engine — Training Grounds v0.5.0</title>
+  <link rel="stylesheet" href="./game/ui/game.css?v=0.5.0">
 </head>
 <body>
   <main id="game" aria-label="Sandbox Engine training playground">
@@ -22,7 +22,7 @@
         <button id="bag" aria-label="Open inventory"><span>▦</span>Bag</button>
       </nav>
     </div>
-    <div id="tools"><button id="bots">Spar: off</button><button id="reset">Reset</button><button id="tune">Tune</button><button id="spawn">Spawn</button><button id="craft">Craft</button></div>
+    <div id="tools"><button id="bots">Spar: off</button><button id="reset">Reset</button><button id="tune">Tune</button><button id="spawn">Spawn</button><button id="craft">Craft</button><button id="maps">Maps</button></div>
     <div id="build-mode" hidden><div id="build-status" role="status"></div><div class="build-actions"><button id="place-piece">Place</button><button id="cancel-build">Cancel</button></div></div>
     <div id="touch" aria-label="Touch controls">
       <div id="gun-actions" hidden aria-label="Gun controls">
@@ -63,9 +63,30 @@
       <div id="recipe-list"></div>
       <div id="craft-feedback" role="status">Craft pieces, then choose Build to place them.</div>
     </section>
+    <section id="maps-panel" aria-label="Map selection" hidden>
+      <div class="panel-head"><h1>Maps</h1><button id="maps-close">Done</button></div>
+      <div class="map-actions"><button id="new-map">+ New map</button><button id="resume-edit" hidden>Resume editor</button></div>
+      <div id="map-list"></div>
+      <details><summary>Import / export map JSON</summary>
+        <textarea id="map-json" aria-label="Map JSON" placeholder="Paste a map JSON file here to import it." rows="4"></textarea>
+        <div class="map-actions"><button id="map-import">Import to editor</button><button id="map-copy">Copy JSON</button></div>
+      </details>
+      <div id="map-feedback" role="status"></div>
+    </section>
+    <section id="level-editor" aria-label="Level editor" hidden>
+      <header class="editor-header">
+        <div class="editor-row"><button id="editor-back">Maps</button><input id="editor-name" maxlength="60" aria-label="Map name"><button id="editor-save">Save</button><button id="editor-play">Playtest</button><button id="editor-export">Export</button></div>
+        <div class="editor-row"><label>W <input id="editor-width" type="number" min="640" max="12000" step="16" aria-label="Map width"></label><label>H <input id="editor-height" type="number" min="500" max="2400" step="16" aria-label="Map height"></label><button id="editor-resize">Resize</button><button id="editor-undo">Undo</button><button id="editor-redo">Redo</button></div>
+      </header>
+      <div class="editor-body">
+        <nav id="editor-palette" aria-label="Placement tools"></nav>
+        <div class="editor-viewport"><canvas id="editor-canvas" aria-label="Map editing viewport"></canvas><div id="editor-coords"></div></div>
+      </div>
+      <footer class="editor-footer"><div class="editor-nav"><button data-pan="-1,0" aria-label="Pan left">←</button><button data-pan="0,-1" aria-label="Pan up">↑</button><button data-pan="0,1" aria-label="Pan down">↓</button><button data-pan="1,0" aria-label="Pan right">→</button><button id="editor-minus" aria-label="Zoom out">−</button><button id="editor-plus" aria-label="Zoom in">+</button></div><div id="editor-feedback" role="status"></div></footer>
+    </section>
     <div id="error" role="alert" hidden></div>
   </main>
   <script>window.addEventListener('error',function(e){var el=document.getElementById('error');el.hidden=false;el.textContent='Game error: '+(e.message||'Unable to load the game. Refresh and try again.');});</script>
-  <script type="module" src="./game/engine/main.js?v=0.4.6"></script>
+  <script type="module" src="./game/engine/main.js?v=0.5.0"></script>
 </body>
 </html>

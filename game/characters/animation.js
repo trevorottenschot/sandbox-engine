@@ -1,4 +1,4 @@
-import {weapons} from '../data/items.js?v=0.4.6';
+import {weapons} from '../data/items.js?v=0.5.0';
 // Independent local body transforms. Simulation owns hit timing, poses only visualize it.
 const TAU=Math.PI*2;
 export function gaitParameters(running){
@@ -111,6 +111,7 @@ export function pose(a,time){
     feet=[[-9,-5],[9,-5]];hands=[[-16,-22],[16,-22]];
     rot=a.downDirection*Math.PI*.5*ease;
   }
+  if(a.climbing){const r=Math.sin(a.climbCycle??0);headX=bodyX=lean=0;headY=-61;bodyY=-29;feet=[[-9,-5-5*r],[9,-5+5*r]];hands=[[-15,-40+10*r],[15,-40-10*r]];shoeTilt=[0,0];}
   if(a.dive||a.roll>0||a.downed||a.carriedBy||a.hp<=0){profile=0;shoeTilt=[0,0];squash=0;stretch=0;}
   if(a.hp<=0){headX=bodyX=0;headY=-56;bodyY=-29;rot=-Math.PI/2*a.hitDirection;pivot=-26;}
   return {headX,bodyX,headY,bodyY,lean,feet,hands,rot,pivot,localAim,gunFlip,power,progress,profile,squash,stretch,shoeTilt};

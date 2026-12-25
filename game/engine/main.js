@@ -1,16 +1,17 @@
-import {createGame,resetGame,step,STEP} from './simulation.js?v=0.4.6';
-import {createCamera,resizeCamera,cameraTarget,updateCamera,screenToWorld} from './camera.js?v=0.4.6';
-import {createInput} from '../controls/input.js?v=0.4.6';
-import {render} from '../render/renderer.js?v=0.4.6';
-import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.4.6';
-import {setupUI} from '../ui/hud.js?v=0.4.6';
+import {createGame,resetGame,loadLevel,step,STEP} from './simulation.js?v=0.5.0';
+import {createCamera,resizeCamera,cameraTarget,cameraTargetY,updateCamera,screenToWorld} from './camera.js?v=0.5.0';
+import {createInput} from '../controls/input.js?v=0.5.0';
+import {render} from '../render/renderer.js?v=0.5.0';
+import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.5.0';
+import {setupUI} from '../ui/hud.js?v=0.5.0';
 const root=document.querySelector('#game'),canvas=document.querySelector('#canvas'),g=canvas.getContext('2d');
 // Opt-in desktop layout preview for development and playtesting touch controls.
 if(new URLSearchParams(location.search).get('touch')==='1')root.dataset.touchPreview='';
 const game=createGame(),camera=createCamera();
 const input=createInput(root,canvas,(x,y)=>screenToWorld(camera,canvas,x,y),()=>game.world.player,{active:()=>!!game.world.build,target:pt=>setBuildTarget(game.world,pt),direction:v=>setBuildDirection(game.world,v)});
 let paused=false,last=performance.now(),accumulator=0,viewportWidth=0,viewportHeight=0;
-const ui=setupUI(root,game,input,{pause:v=>{paused=v;accumulator=0;},reset:()=>{resetGame(game);camera.x=0;}});
+const ui=setupUI(root,game,input,{pause:v=>{paused=v;accumulator=0;},reset:()=>{resetGame(game);snapCamera();},load:level=>{loadLevel(game,level);snapCamera();}});
+function snapCamera(){camera.x=cameraTarget(camera,game.world);camera.y=cameraTargetY(camera,game.world);}
 function syncViewport(){
   // Dynamic Safari toolbars and rotation can resize the visible viewport after
   // the initial orientation event. Keep the root and backing store in sync.
@@ -28,7 +29,7 @@ function syncViewport(){
   if(resizeCamera(camera,canvas)){
     const rotated=oldWidth>0&&((oldWidth>oldHeight)!==(camera.cssWidth>camera.cssHeight)||Math.abs(camera.cssWidth-oldWidth)>8);
     if(rotated){input.interrupt();accumulator=0;}
-    camera.x=cameraTarget(camera,game.world);
+    snapCamera();
   }
 }
 const resize=()=>{syncViewport();render(g,game.world,camera,game.config);};

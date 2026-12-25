@@ -1,7 +1,7 @@
-import {weapons} from '../data/items.js?v=0.4.6';
-import {drawItem} from './items.js?v=0.4.6';
-import {pose,eyeGeometry} from '../characters/animation.js?v=0.4.6';
-import {rounded,ellipse} from './shapes.js?v=0.4.6';
+import {weapons} from '../data/items.js?v=0.5.0';
+import {drawItem} from './items.js?v=0.5.0';
+import {pose,eyeGeometry} from '../characters/animation.js?v=0.5.0';
+import {rounded,ellipse} from './shapes.js?v=0.5.0';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time,building=false){
@@ -45,7 +45,7 @@ export function drawActor(g,a,time,building=false){
   const [hx,hy]=p.hands[1],{localAim,gunFlip,power}=p;
   // Tuck weapons away while diving, rolling, carrying/being carried or
   // incapacitated. Empty hands here are visual only, never a weapon slot.
-  const weapon=building||a.dive||a.roll>0||a.downed||a.carriedBy||a.hp<=0?null:(a.attack>0?a.attackKind:a.weapon);
+  const weapon=building||a.climbing||a.dive||a.roll>0||a.downed||a.carriedBy||a.hp<=0?null:(a.attack>0?a.attackKind:a.weapon);
   if(!weapon){
     rounded(g,hx-6,hy-6,13,13,5,skin,outline);
   }else{

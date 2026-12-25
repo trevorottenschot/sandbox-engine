@@ -1,9 +1,9 @@
-import {SIM_STEP} from '../data/config.js?v=0.4.6';
-import {items} from '../data/items.js?v=0.4.6';
-import {segmentBox} from '../physics/collision.js?v=0.4.6';
-import {heightOf} from '../characters/actor.js?v=0.4.6';
-import {propSurfaces} from '../world/objects.js?v=0.4.6';
-import {queueBlast} from './environment.js?v=0.4.6';
+import {SIM_STEP} from '../data/config.js?v=0.5.0';
+import {items} from '../data/items.js?v=0.5.0';
+import {segmentBox} from '../physics/collision.js?v=0.5.0';
+import {heightOf} from '../characters/actor.js?v=0.5.0';
+import {propSurfaces} from '../world/objects.js?v=0.5.0';
+import {queueBlast} from './environment.js?v=0.5.0';
 const radius=6;
 function grenadeLaunch(a,angle){
   const d=items.grenade,dx=Math.cos(angle),dy=Math.sin(angle);

@@ -1,15 +1,22 @@
-import {createObject} from './objects.js?v=0.4.6';
-import {trainingArena} from '../data/arena.js?v=0.4.6';
-import {createActor} from '../characters/actor.js?v=0.4.6';
+import {createObject} from './objects.js?v=0.5.0';
+import {trainingArena} from '../data/arena.js?v=0.5.0';
+import {createActor} from '../characters/actor.js?v=0.5.0';
 export function createWorld(level=trainingArena) {
+  level=JSON.parse(JSON.stringify(level));
+  const actor=(id,pos,type)=>{
+    const a=createActor(id,pos.x,pos.y,type);
+    const ground=level.platforms.find(p=>Math.abs(p.y-pos.y)<.05&&pos.x+16>p.x&&pos.x-16<p.x+p.w);
+    a.ground=!!ground;a.groundId=ground?.id??null;a.coyote=ground ? .09 : 0;
+    return a;
+  };
   return {
-    level, platforms:level.platforms.map(p=>({...p})),
+    level, ladders:(level.ladders??[]).map(p=>({...p})), platforms:level.platforms.map(p=>({...p})),
     crates:(level.crates??[]).map((c,i)=>createObject('crate','crate-'+i,c.x,c.y,c)),
     barrels:(level.barrels??[]).map((c,i)=>createObject('barrel','barrel-'+i,c.x,c.y,c)),
     resources:(level.resources??[]).map((c,i)=>createObject(c.type,'resource-'+i,c.x,c.y,c)),
-    player:createActor('player',level.spawn.x,level.spawn.y),
-    bots:level.bots.map((b,i)=>createActor('bot-'+i,b.x,b.y,'bot')),
-    dummies:level.dummies.map((b,i)=>createActor('dummy-'+i,b.x,b.y,'dummy')),
+    player:actor('player',level.spawn,'player'),
+    bots:(level.bots??[]).map((b,i)=>actor('bot-'+i,b,'bot')),
+    dummies:(level.dummies??[]).map((b,i)=>actor('dummy-'+i,b,'dummy')),
     build:null, shots:[], grenades:[], blasts:[], effects:[], pickups:[], nextEntityId:1, botMode:'idle', time:0
   };
 }

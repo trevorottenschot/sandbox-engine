@@ -1,10 +1,10 @@
-import {createActor} from '../characters/actor.js?v=0.4.6';
-import {actors} from './world.js?v=0.4.6';
-import {objectTypes} from '../data/objects.js?v=0.4.6';
-import {createObject,allObjects} from './objects.js?v=0.4.6';
-import {items} from '../data/items.js?v=0.4.6';
-import {makeStack} from '../items/inventory.js?v=0.4.6';
-import {addPickup} from '../items/ground.js?v=0.4.6';
+import {createActor} from '../characters/actor.js?v=0.5.0';
+import {actors} from './world.js?v=0.5.0';
+import {objectTypes} from '../data/objects.js?v=0.5.0';
+import {createObject,allObjects} from './objects.js?v=0.5.0';
+import {items} from '../data/items.js?v=0.5.0';
+import {makeStack} from '../items/inventory.js?v=0.5.0';
+import {addPickup} from '../items/ground.js?v=0.5.0';
 export const spawnOptions=[
   {id:'bot',label:'Training bot',detail:'Fights when Spar is on',icon:'BOT'},
   {id:'dummy',label:'Practice dummy',detail:'Stationary target',icon:'DUMMY'},
@@ -47,5 +47,5 @@ export function clearSpawned(w){
   w.shots=w.shots.filter(s=>!s.owner.startsWith('spawn-'));
 }
 export function restoreTraining(w){
-  for(const a of actors(w)){a.hp=100;a.stamina=100;a.flash=.13;a.hitstun=0;a.impact=0;a.vx=a.vy=0;a.strike=null;a.attack=0;a.reload=0;a.burst=null;a.roll=0;a.dive=false;a.blocking=false;a.aiming=false;a.downed=false;a.downTime=0;a.downElapsed=0;a.carriedBy=null;a.carryTarget=null;a.carryGuarded=false;}
+  for(const a of actors(w)){a.hp=100;a.stamina=100;a.flash=.13;a.hitstun=0;a.impact=0;a.vx=a.vy=0;a.climbing=null;a.strike=null;a.attack=0;a.reload=0;a.burst=null;a.roll=0;a.dive=false;a.blocking=false;a.aiming=false;a.downed=false;a.downTime=0;a.downElapsed=0;a.carriedBy=null;a.carryTarget=null;a.carryGuarded=false;}
 }

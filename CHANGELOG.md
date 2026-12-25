@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — Level editor and map playground
+
+- Added a Maps menu, original Training Grounds, and Hollow Trail with vertical exploration and ladders. Reset restores the current map.
+- Added touch-friendly editor for solid terrain, one-way platforms, ladders, player spawn, props, resources and training actors. Grid placement, map resizing, pan/zoom, erase, undo/redo and immediate playtest.
+- Added portable validated map JSON, local saves, import/export, deletion, and unsaved-draft protection. Built-in maps are immutable; runtime changes are not persisted.
+- Added vertical camera tracking, ladder movement and climb poses. Existing combat, aiming, crafting, and inventory behavior remain intact.
+- Added map/editor, storage, ladder, reset and camera regression tests.
+
 ## 0.4.6 — Release to fire, Cancel to safely lower
 
 - Mobile firearms fire on normal joystick release and immediately restore normal movement. Fire remains available for shots while aiming; Cancel clears the contact so lifting it cannot shoot. Normal weapon cooldowns and burst rules still apply.

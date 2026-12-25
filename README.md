@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.4.6
+# Sandbox Engine · v0.5.0
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -25,7 +25,7 @@ An original mobile-first 2D side-view combat playground built with standard HTML
 | Craft and build | Tap Craft → Craft piece → Build | B opens menu; click world to target, Enter or Place to confirm; Esc cancels |
 | Reset / tune / spar / spawn | Top buttons | Top buttons |
 
-Bots start idle so you can test movement safely. Turn on **Spar** when ready. A quick center tap collects a nearby item pickup or restores a nearby training dummy (same as R). With nothing nearby it does nothing. Only the Spar button toggles sparring, and only the Spawn button opens the spawn menu. Aiming a gun or grenade caps movement at 25% of normal speed by default; Tune can adjust it. Sprint is disabled. For mobile firearms, aim is active only while holding the right joystick. Releasing it fires once (or starts a rifle burst), lowers the gun and restores normal movement speed. Fire also shoots while the aim stick is held, subject to normal weapon cooldowns; pressing Cancel first ends aim and prevents the release shot. Both buttons sit above the left stick; the movement stick remains independent. Reloading, diving, rolling, getting stunned, canceling an aiming touch, switching weapons, opening a panel, rotating or losing focus cancels aim without an extra shot. Inventory, Craft, Spawn and Tune pause the simulation and resume on Done. Reset restores the arena and starter inventory but preserves tuned values for this session; restore defaults resets tuning.
+Bots start idle so you can test movement safely. Turn on **Spar** when ready. A quick center tap collects a nearby item pickup or restores a nearby training dummy (same as R). With nothing nearby it does nothing. Only the Spar button toggles sparring, and only the Spawn button opens the spawn menu. Aiming a gun or grenade caps movement at 25% of normal speed by default; Tune can adjust it. Sprint is disabled. For mobile firearms, aim is active only while holding the right joystick. Releasing it fires once (or starts a rifle burst), lowers the gun and restores normal movement speed. Fire also shoots while the aim stick is held, subject to normal weapon cooldowns; pressing Cancel first ends aim and prevents the release shot. Both buttons sit above the left stick; the movement stick remains independent. Reloading, diving, rolling, getting stunned, canceling an aiming touch, switching weapons, opening a panel, rotating or losing focus cancels aim without an extra shot. Inventory, Craft, Spawn, Maps and Tune pause the simulation and resume on Done. Reset restores the active map and starter inventory but preserves tuned values for this session; restore defaults resets tuning.
 
 ## Inventory and item foundation
 
@@ -34,7 +34,7 @@ Bots start idle so you can test movement safely. Turn on **Spar** when ready. A 
 - Tap a bag item, then another slot to swap or merge; drop a single unit or the entire stack. Items fall onto terrain or solid props and remain in the world until collected. If the inventory fills, any uncollected remainder stays in the world.
 - Pistol: 8-round magazine, one shot per Fire button press (or desktop release). Rifle: 25-round magazine, up to five rounds per Fire press or desktop release. Move the right stick or desktop cursor during the burst to redirect subsequent rounds; rounds already fired retain their velocity. If aim input stops, the burst finishes at the last supplied direction. Both draw from the shared starter ammo stack; reload transfers reserve rounds on completion. Changing equipment, diving, rolling or getting hit interrupts reloading and bursts.
 - Grenades show a short curved first-flight guide while aiming (up to 0.45 seconds or the first terrain/prop collision), throw on aim release, bounce and explode after a short fuse; damage nearby characters (including the player) and props, blocked by solid terrain. Health potions heal up to 35 HP per use. Axe breaks crates faster; broken crates drop wood. Axe and pickaxe harvest their matching resource nodes.
-- Spawn offers every catalog item and the existing training objects. Reset restores the starting loadout. There is no save/persistence yet.
+- Spawn offers every catalog item and the existing training objects. Reset restores the starting loadout. Character inventory and runtime world state are not saved.
 
 ## Interactive environment
 
@@ -55,6 +55,19 @@ Open **Craft** (B on keyboard). Each recipe shows its cost and how many pieces a
 | Stone wall | 3 stone | Solid |
 
 Placement snaps to a 16-unit grid relative to the arena floor, requires a nearby target and clear space, and consumes one crafted item only on success. Pieces are ordinary platform surfaces, so actors, projectiles, props, grenades and pickups interact with them through the existing systems. This is a creative construction foundation: both walls and platforms may float, with structural support, dismantling, destruction and saving planned later. Reset removes all placed structures and returns starter materials.
+
+## Maps and level editor (v0.5)
+
+Open **Maps** to select the original Training Grounds or **Hollow Trail**, a larger map with caves, elevated terrain, ladders, resource nodes and training bots. To climb, press up or down on the movement joystick (W/S or arrow keys) near a ladder. Let go to hang in place, move sideways to dismount or press Jump/Space to jump off. Reset restores the selected map, not the original arena.
+
+Choose **New map** or **Copy & edit** on a built-in map. The editor pauses gameplay and uses the same world renderer:
+- Select **Solid terrain**, **Platform** or **Ladder**, then drag on the canvas to draw a piece. A tap creates a default-sized piece. Terrain uses a 16-unit grid. Ladders must have a clear vertical path, but can cross one-way platforms.
+- Select Player spawn, Crate, Barrel, Tree, Stone, Bot or Dummy and tap near a supporting surface. Objects snap to the surface; overlapping placements are rejected. Erase removes an object or terrain beneath the pointer.
+- Pan by dragging with the Pan tool or with the arrow buttons. Zoom with +/−. Map width and height can be resized (640–12,000 wide, 500–2,400 high). Undo/Redo covers up to 50 edits.
+- **Save** stores the definition in this browser (up to 20 maps). **Playtest** starts a fresh game on a copy of the draft; **Maps → Resume editor** returns to the draft. Save before refreshing.
+- **Export** downloads a JSON file. The Maps list also offers JSON to copy, and its Import / export section accepts pasted JSON. Import opens a new editable copy. Built-ins cannot be overwritten. Export important maps as a backup before clearing browser storage.
+
+Map definitions have a versioned schema, bounded dimensions and entity counts, platform and ladder rectangles, and supported spawn coordinates. The editor verifies player-spawn clearance before playtesting. Runtime inventory, damaged terrain/objects, crafted structures and player progress are not persisted. The initial editor supports rectangular terrain only, not slopes, water or mining/destruction of terrain. Bots retain their simple combat AI, so they do not navigate ladders independently yet.
 
 ## Procedural character animation
 
@@ -85,7 +98,11 @@ No npm installation is required for the game or simulation tests. Node 18+ and P
 - `game/data/items.js`: stable item IDs, stack caps, weapon/tool stats, ammo and consumables.
 - `game/items/inventory.js`: inventory and per-instance state, adding/removing, slot swaps and equipment selection.
 - `game/items/ground.js`: dropping, collecting and terrain-aware item movement.
-- `game/data/arena.js`: serializable terrain, spawn points and objects.
+- `game/data/arena.js`: original arena.
+- `game/world/levels.js`: portable versioned map definitions, validation, built-in maps.
+- `game/editor/`: pure placement/resize/history operations and browser storage.
+- `game/ui/levels.js`: map browser, editing canvas, import/export and playtest.
+- `game/characters/ladder.js`: ladder traversal without making ladders solid terrain.
 - `game/world/world.js`: world state and actor inventory.
 - `game/characters/actor.js`, `movement.js`, `animation.js`: actor state, movement and independent local body poses.
 - `game/physics/collision.js`: AABB collision, one-way platforms, swept segments.

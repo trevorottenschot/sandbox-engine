@@ -1,15 +1,15 @@
-import {items,weapons} from '../data/items.js?v=0.4.6';
-import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.4.6';
-import {collectNearby} from '../items/ground.js?v=0.4.6';
-import {allObjects,objectBox} from '../world/objects.js?v=0.4.6';
-import {damageObject,resolveBlasts} from './environment.js?v=0.4.6';
-export {damageObject} from './environment.js?v=0.4.6';
-import {throwGrenade,updateGrenades} from './grenades.js?v=0.4.6';
-import {heightOf} from '../characters/actor.js?v=0.4.6';
-import {segmentBox} from '../physics/collision.js?v=0.4.6';
-import {releaseCarry} from './tackle.js?v=0.4.6';
-export {resolveTackles} from './tackle.js?v=0.4.6';
-import {actors} from '../world/world.js?v=0.4.6';
+import {items,weapons} from '../data/items.js?v=0.5.0';
+import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.5.0';
+import {collectNearby} from '../items/ground.js?v=0.5.0';
+import {allObjects,objectBox} from '../world/objects.js?v=0.5.0';
+import {damageObject,resolveBlasts} from './environment.js?v=0.5.0';
+export {damageObject} from './environment.js?v=0.5.0';
+import {throwGrenade,updateGrenades} from './grenades.js?v=0.5.0';
+import {heightOf} from '../characters/actor.js?v=0.5.0';
+import {segmentBox} from '../physics/collision.js?v=0.5.0';
+import {releaseCarry} from './tackle.js?v=0.5.0';
+export {resolveTackles} from './tackle.js?v=0.5.0';
+import {actors} from '../world/world.js?v=0.5.0';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
 function effect(w,x,y,color,kind='impact',label=''){
   w.effects.push({x,y,t:kind==='text'?.65:.25,max:kind==='text'?.65:.25,color,kind,label});
@@ -62,7 +62,7 @@ function strikeMelee(a,w,cfg,move){
   if(nearest?.object)damageObject(nearest.object,w,weapons[move.kind]?.crateDamage??1,{source:'melee',tool:move.kind,dx:dx*210,dy:dy*160-65});
   if(nearest?.wall)effect(w,impactX,impactY,'#c7c5b0');
 }
-const incapacitated=a=>a.hp<=0||a.roll>0||a.dive||a.downed||a.carriedBy||a.hitstun>0;
+const incapacitated=a=>a.climbing||a.hp<=0||a.roll>0||a.dive||a.downed||a.carriedBy||a.hitstun>0;
 function fireRound(a,w,weapon,angle){
   const stack=activeStack(a);
   if(a.inventory&&(!stack||stack.id!==a.weapon||stack.loaded<=0))return false;

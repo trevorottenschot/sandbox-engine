@@ -1,4 +1,4 @@
-import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.4.6';
+import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.5.0';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -16,7 +16,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
   const isFirearm=()=>items[selected]?.kind==='ranged';
   function canAimGun(){
     const p=getPlayer();
-    return isFirearm()&&!paused&&!building.active()&&p&&!(p.hp<=0||p.dive||p.roll>0||p.hitstun>0||p.downed||p.carriedBy||p.reload>0);
+    return isFirearm()&&!paused&&!building.active()&&p&&!(p.hp<=0||p.dive||p.roll>0||p.hitstun>0||p.downed||p.carriedBy||p.reload>0||p.climbing);
   }
   function pointAim(){
     const p=getPlayer();
@@ -120,7 +120,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
       const r=el.getBoundingClientRect(),v=stickVector(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,r.width*.37);
       knob.style.transform='translate('+v.x*r.width*.28+'px,'+v.y*r.height*.28+'px)';cb(v);
       if(el.id==='move-stick'){
-        if(v.y<-.65&&!up)edges.add('jump');
+        if(v.y<-.65&&!up)edges.add('stickJump');
         if(v.y>.7&&!down&&Date.now()-lastDown<340)edges.add('drop');
         if(v.y>.7&&!down)lastDown=Date.now();
         up=v.y<-.65;down=v.y>.7;
@@ -161,7 +161,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
     if(!completed){edges.delete('attack');meleeAim=null;if(isFirearm())fireAim=null;}
     stickAttack=null;
   });
-  const actionKeys={Space:'jump',KeyK:'dive',KeyL:'dive',KeyR:'interact',KeyX:'reload',KeyQ:'dropItem',ArrowUp:'jump',KeyW:'jump'};
+  const actionKeys={Space:'jump',KeyK:'dive',KeyL:'dive',KeyR:'interact',KeyX:'reload',KeyQ:'dropItem',ArrowUp:'stickJump',KeyW:'stickJump'};
   window.addEventListener('keydown',e=>{
     if(paused||e.target.matches?.('input,textarea,select'))return;
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyE','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].includes(e.code))e.preventDefault();
@@ -227,12 +227,12 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
   root.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.slot!==undefined)pickSlot(Number(b.dataset.slot));else pick(b.dataset.weapon);}));
   // Suppress browser gestures on gameplay, but keep settings and hotbar usable.
   for(const event of ['contextmenu','selectstart','dblclick','gesturestart','gesturechange','gestureend'])
-    root.addEventListener(event,e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel'))prevent(e);},{passive:false});
-  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel'))prevent(e);},{passive:false});
+    root.addEventListener(event,e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel,#maps-panel,#level-editor'))prevent(e);},{passive:false});
+  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel,#maps-panel,#level-editor'))prevent(e);},{passive:false});
   let touchTime=0,touchTarget=null;
   root.addEventListener('touchend',e=>{
     const now=Date.now(),target=e.target;
-    if(!target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel,#hotbar,#tools,#build-mode,#gun-actions')&&now-touchTime<350&&target===touchTarget)prevent(e);
+    if(!target.closest('#settings,#spawn-panel,#inventory-panel,#craft-panel,#maps-panel,#level-editor,#hotbar,#tools,#build-mode,#gun-actions')&&now-touchTime<350&&target===touchTarget)prevent(e);
     touchTime=now;touchTarget=target;
   },{passive:false});
   function clear(){
@@ -268,7 +268,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
       // later rounds even with the fire button up. Touch steers only while the right stick is held.
       const trackingBurst=desktopBurstTracking&&mousePoint!==null&&getPlayer()?.burst?.id===selected;
       const out={move:move.x||kb,crouch:move.y>.6||keys.has('KeyS')||keys.has('ArrowDown'),
-        place:edges.has('place'),jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),interact:edges.has('interact'),reload:edges.has('reload'),dropItem:edges.has('dropItem'),
+        place:edges.has('place'),jump:edges.has('jump')||edges.has('stickJump'),ladderJump:edges.has('jump'),climb:Math.abs(move.y)>.35?move.y:Number(keys.has('KeyS')||keys.has('ArrowDown'))-Number(keys.has('KeyW')||keys.has('ArrowUp')),drop:edges.has('drop'),dive:edges.has('dive'),interact:edges.has('interact'),reload:edges.has('reload'),dropItem:edges.has('dropItem'),
         aim:(gun&&fireAim!==null)?fireAim:(items[selected]?.kind==='melee'&&(heldAttack||edges.has('attack'))?(meleeAim??aim):(heldAttack&&gun||trackingBurst)?aim:null),
         aiming:gun&&heldAttack,fire:gun&&fireAim!==null,
         attack:!gun&&(edges.has('attack')||items[selected]?.kind==='melee'&&heldAttack),

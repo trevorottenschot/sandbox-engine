@@ -1,9 +1,9 @@
-import {structures,BUILD_GRID,BUILD_REACH} from '../data/recipes.js?v=0.4.6';
-import {items} from '../data/items.js?v=0.4.6';
-import {countItem,removeItem,syncEquipment} from '../items/inventory.js?v=0.4.6';
-import {actors} from '../world/world.js?v=0.4.6';
-import {allObjects,objectBox} from '../world/objects.js?v=0.4.6';
-import {heightOf,halfWidth} from '../characters/actor.js?v=0.4.6';
+import {structures,BUILD_GRID,BUILD_REACH} from '../data/recipes.js?v=0.5.0';
+import {items} from '../data/items.js?v=0.5.0';
+import {countItem,removeItem,syncEquipment} from '../items/inventory.js?v=0.5.0';
+import {actors} from '../world/world.js?v=0.5.0';
+import {allObjects,objectBox} from '../world/objects.js?v=0.5.0';
+import {heightOf,halfWidth} from '../characters/actor.js?v=0.5.0';
 
 const overlap=(a,b)=>a.x<b.x+b.w-.01&&a.x+a.w>b.x+.01&&a.y<b.y+b.h-.01&&a.y+a.h>b.y+.01;
 const ready=p=>p.hp>0&&!p.downed&&!p.carriedBy&&!p.dive&&p.roll<=0&&p.hitstun<=0;
