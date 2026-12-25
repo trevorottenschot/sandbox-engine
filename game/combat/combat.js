@@ -1,8 +1,8 @@
-import {weapons,aerialKick} from '../data/config.js?v=0.3.2';
-import {heightOf} from '../characters/actor.js?v=0.3.2';
-import {segmentBox,clamp} from '../physics/collision.js?v=0.3.2';
-import {verticallyOverlap,bodySeparation} from '../physics/bodies.js?v=0.3.2';
-import {actors} from '../world/world.js?v=0.3.2';
+import {weapons,aerialKick} from '../data/config.js?v=0.3.3';
+import {heightOf} from '../characters/actor.js?v=0.3.3';
+import {segmentBox,clamp} from '../physics/collision.js?v=0.3.3';
+import {verticallyOverlap,bodySeparation} from '../physics/bodies.js?v=0.3.3';
+import {actors} from '../world/world.js?v=0.3.3';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
 const crateBox=c=>({x:c.x-c.w/2,y:c.y-c.h,w:c.w,h:c.h});
 function effect(w,x,y,color,kind='impact',label=''){
@@ -21,9 +21,16 @@ export function hitActor(a,damage,dir,cfg,w,{strength=1,stun=.23,launch=-140,tac
     a.strike=null;a.attack=0;a.blocking=false;a.aiming=false;
     if(launch<0){a.ground=false;a.coyote=0;}
   }
+  if(tackle){
+    // A tackle is non-damaging, but always takes the victim down. Guard
+    // still reduces launch/slide and costs stamina. A dummy tips in place.
+    a.downed=true;a.downTime=cfg.knockdownDuration;a.downElapsed=0;a.downDirection=dir||1;
+    a.crouch=false;a.aiming=false;a.blocking=false;a.roll=0;a.dive=false;
+    a.attack=0;a.strike=null;a.jumpBuffer=0;a.coyote=0;
+  }
   const color=blocked?'#82d6f7':tackle?'#fff0a2':'#ffe0a0';
   effect(w,a.x,a.y-heightOf(a)*.55,color);
-  effect(w,a.x,a.y-heightOf(a)-8,color,'text',blocked?'BLOCK '+damage:tackle?'TACKLE':String(damage));
+  effect(w,a.x,a.y-heightOf(a)-8,color,'text',tackle?'TAKEDOWN':blocked?'BLOCK '+damage:String(damage));
   return true;
 }
 function hitCrate(c,w){c.hp=Math.max(0,c.hp-1);effect(w,c.x,c.y-c.h/2,'#dbad75');}
@@ -46,7 +53,7 @@ function strikeMelee(a,w,cfg,move){
   if(nearest?.wall)effect(w,impactX,impactY,'#c7c5b0');
 }
 export function attack(a,w,cfg){
-  if(a.hp<=0||a.cool>0||a.roll>0||a.dive||a.hitstun>0||a.blocking)return false;
+  if(a.hp<=0||a.cool>0||a.roll>0||a.dive||a.downed||a.hitstun>0||a.blocking)return false;
   const weapon=a.weapon==='fists'&&!a.ground?aerialKick:weapons[a.weapon]||weapons.fists;
   const angle=a.weapon==='fists'?(a.face===1?0:Math.PI):(a.aim??(a.face===1?0:Math.PI)),dx=Math.cos(angle),dy=Math.sin(angle),y=a.y-heightOf(a)*.53;
   a.cool=weapon.cooldown;a.attack=a.attackDuration=weapon.duration;a.attackKind=weapon.move;a.attackAngle=angle;
@@ -65,7 +72,7 @@ export function resolveTackles(w,cfg,previous){
     if(!a.tackleActive||a.hp<=0)continue;
     const old=previous.get(a.id)??a.x;
     for(const b of targets(a,w)){
-      if(a.tackled.includes(b.id)||!verticallyOverlap(a,b))continue;
+      if(b.downed||a.tackled.includes(b.id)||!verticallyOverlap(a,b))continue;
       const before=b.x-old,after=b.x-a.x,dir=a.diveDir;
       if(before*dir<-6||after*dir>bodySeparation||after*dir<-bodySeparation)continue;
       a.tackled.push(b.id);
@@ -76,7 +83,7 @@ export function resolveTackles(w,cfg,previous){
 export function updateCombat(w,cfg,dt){
   for(const a of actors(w)){
     if(!a.strike)continue;
-    if(a.hp<=0||a.hitstun>0||a.dive||a.roll>0){a.strike=null;continue;}
+    if(a.hp<=0||a.downed||a.hitstun>0||a.dive||a.roll>0){a.strike=null;continue;}
     a.strike.time-=dt;
     if(a.strike.time<=1e-8){const move=a.strike;a.strike=null;strikeMelee(a,w,cfg,move);}
   }
@@ -99,10 +106,10 @@ export function updateCombat(w,cfg,dt){
   w.effects=w.effects.filter(e=>(e.t-=dt)>0);
 }
 export function interact(w){
-  const p=w.player;if(p.hp<=0)return;
+  const p=w.player;if(p.hp<=0||p.downed)return;
   const pickup=w.pickups.filter(d=>Math.abs(d.x-p.x)<90&&Math.abs(d.y-p.y)<70).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];
   if(pickup){p.weapon=pickup.weapon;w.pickups=w.pickups.filter(e=>e!==pickup);effect(w,p.x,p.y-72,'#f5dd94','text','EQUIPPED');return;}
   const nearby=w.dummies.find(d=>Math.abs(d.x-p.x)<105&&Math.abs(d.y-p.y)<85);
-  if(nearby){nearby.hp=100;nearby.flash=.15;nearby.impact=0;return;}
+  if(nearby){nearby.hp=100;nearby.flash=.15;nearby.impact=0;nearby.downed=false;nearby.downTime=0;nearby.downElapsed=0;return;}
   w.botMode=w.botMode==='spar'?'idle':'spar';
 }

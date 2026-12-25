@@ -1,8 +1,8 @@
 // Independent local body transforms. Simulation owns hit timing, poses only visualize it.
 const TAU=Math.PI*2;
 export function gaitParameters(running){
-  const reach=running?24:18,stance=running?.43:.55;
-  return {reach,stance,lift:running?13:8,cycleDistance:2*reach/stance};
+  const reach=running?17:12,stance=running?.40:.45;
+  return {reach,stance,lift:running?7:4.5,cycleDistance:2*reach/stance};
 }
 export function advanceGait(phase,distance,running){
   return (phase+Math.abs(distance)*TAU/gaitParameters(running).cycleDistance)%TAU;
@@ -18,14 +18,14 @@ function footfall(phase,g){
 }
 export function pose(a,time){
   const speed=Math.abs(a.vx);
-  const walking=a.ground&&speed>8,air=!a.ground;
+  const walking=a.ground&&speed>8&&!a.downed,air=!a.ground;
   let headY=-61,bodyY=-29,headX=0,bodyX=0,lean=0,feet=[[-9,-4],[9,-4]],hands=[[-19,-26],[19,-26]],rot=0,pivot=0;
   if(walking){
     const phase=a.walkCycle/TAU,g=gaitParameters(a.run);
     // Facing may be locked to aim/attacks; movement direction is independent.
     const forward=Math.sign(a.vx)*a.face;
     const [rear,lead]=[footfall(phase+.5,g),footfall(phase,g)];
-    const bob=Math.sin(phase*TAU)**2*(a.run?3.3:1.8);
+    const bob=Math.sin(phase*TAU)**2*(a.run?1.8:.9);
     headY-=bob;bodyY-=bob;
     headX=forward*(a.run?6:2);bodyX=forward*(a.run?3:1);
     lean=forward*(a.run?.22:.08);
@@ -53,6 +53,16 @@ export function pose(a,time){
   if(a.dive){headX=bodyX=0;headY=-48;bodyY=-20;feet=[[-8,2],[8,3]];hands=[[-18,-44],[18,-44]];rot=a.diveDir*Math.PI*.43;pivot=-22;lean=.06;}
   if(a.roll>0){headX=bodyX=0;const phase=1-a.roll/a.rollDuration;headY=-33;bodyY=-17;feet=[[-9,-5],[9,-5]];hands=[[-16,-20],[16,-20]];rot=phase*Math.PI*2*a.rollDir;pivot=-20;}
   if(a.impact>0&&!a.dive&&a.roll<=0){headX=bodyX=0;const n=Math.min(1,a.impact/.28);rot=a.hitDirection*.38*n;pivot=-25;hands=[[-24,-18],[22,-12]];feet=[[-13,-5],[15,-9]];}
+  if(a.downed&&a.hp>0){
+    // Rotate the body toward the tackle, hold horizontal on the ground,
+    // then smoothly rotate upright over the last part of recovery.
+    const fall=Math.min(1,a.downElapsed/.18);
+    const recovery=a.ground?Math.min(1,a.downTime/.22):1;
+    const blend=Math.min(fall,recovery),ease=blend*blend*(3-2*blend);
+    headX=bodyX=0;headY=-61;bodyY=-29;lean=0;pivot=-23;
+    feet=[[-9,-5],[9,-5]];hands=[[-16,-22],[16,-22]];
+    rot=a.downDirection*Math.PI*.5*ease;
+  }
   if(a.hp<=0){headX=bodyX=0;headY=-56;bodyY=-29;rot=-Math.PI/2*a.hitDirection;pivot=-26;}
   return {headX,bodyX,headY,bodyY,lean,feet,hands,rot,pivot,localAim,power,progress};
 }

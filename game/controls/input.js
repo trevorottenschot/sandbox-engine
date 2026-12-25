@@ -1,4 +1,4 @@
-import {slots,weapons} from '../data/config.js?v=0.3.2';
+import {slots,weapons} from '../data/config.js?v=0.3.3';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -131,7 +131,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   const actionKeys={Space:'jump',KeyK:'dive',KeyL:'dive',KeyR:'interact',ArrowUp:'jump',KeyW:'jump'};
   window.addEventListener('keydown',e=>{
     if(paused||e.target.matches?.('input,textarea,select'))return;
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyB','KeyE','Digit1','Digit2','Digit3'].includes(e.code))e.preventDefault();
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyE','Digit1','Digit2','Digit3'].includes(e.code))e.preventDefault();
     keys.add(e.code);
     if(!e.repeat){
       if(actionKeys[e.code])edges.add(actionKeys[e.code]);
@@ -211,7 +211,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
       const heldAttack=!!(stickAttack?.dragged&&(gun||right.magnitude>.30)||mouseAttack||attackKeys.size);
       const aim=stickAttack?.dragged?stickAttack.angle:pointAim();
       const out={move:move.x||kb,crouch:move.y>.6||keys.has('KeyS')||keys.has('ArrowDown'),
-        jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),block:held.has('block')||keys.has('KeyB'),interact:edges.has('interact'),
+        jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),interact:edges.has('interact'),
         aim:(gun&&fireAim!==null)?fireAim:(selected==='sword'&&(heldAttack||edges.has('attack'))?(meleeAim??aim):heldAttack&&gun?aim:null),
         aiming:gun&&heldAttack,fire:gun&&fireAim!==null,
         attack:!gun&&(heldAttack||edges.has('attack')),

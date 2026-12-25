@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 — Compact movement and takedowns
+
+- Shortened walking foot travel by a third, reduced foot lift and body bob while retaining distance-based direction-correct gait.
+- Replaced the long aim line with a compact crosshair slightly ahead of the pistol muzzle.
+- Removed the guard button and B binding; crouching automatically guards, except during attacking/aiming or incapacitation.
+- Dive contact now knocks fighters down without damage. They fall, slide, lie flat, and recover after landing; training dummies tip over at their anchor. Adjustable recovery duration, non-solid knocked-down body separation and recovery input lock.
+
 ## 0.3.2 — Simplified combat controls
 
 - Disabled sprint and consolidated dive/roll into one context action; idle standing press is reserved.

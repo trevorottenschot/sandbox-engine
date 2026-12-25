@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#192f3e">
-  <title>Sandbox Engine — Training Grounds v0.3.2</title>
-  <link rel="stylesheet" href="./game/ui/game.css?v=0.3.2">
+  <title>Sandbox Engine — Training Grounds v0.3.3</title>
+  <link rel="stylesheet" href="./game/ui/game.css?v=0.3.3">
 </head>
 <body>
   <main id="game" aria-label="Sandbox Engine training playground">
@@ -23,7 +23,6 @@
     <div id="tools"><button id="bots">Spar: off</button><button id="reset">Reset</button><button id="tune">Tune</button><button id="spawn">Spawn</button></div>
     <div id="touch" aria-label="Touch controls">
       <div id="move-stick" class="stick" aria-label="Movement joystick"><div class="knob"></div><span>MOVE</span></div>
-      <button id="guard" data-action="block">GUARD</button>
       <div id="actions">
         <button data-action="dive">DIVE</button>
         <button data-action="jump">JUMP</button>
@@ -47,6 +46,6 @@
     <div id="error" role="alert" hidden></div>
   </main>
   <script>window.addEventListener('error',function(e){var el=document.getElementById('error');el.hidden=false;el.textContent='Game error: '+(e.message||'Unable to load the game. Refresh and try again.');});</script>
-  <script type="module" src="./game/engine/main.js?v=0.3.2"></script>
+  <script type="module" src="./game/engine/main.js?v=0.3.3"></script>
 </body>
 </html>

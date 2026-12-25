@@ -35,15 +35,15 @@ test('two independent touch pointers preserve input and release cleanly',()=>{
 
 function setup(native=false){
   const left=new Element('move-stick'),right=new Element('aim-stick'),canvas=new Element(),root=new Element();
-  const guard=new Element(),dive=new Element(),weapon=new Element(),fists=new Element();
-  guard.dataset.action='block';dive.dataset.action='dive';weapon.dataset.weapon='pistol';fists.dataset.weapon='fists';
-  root.querySelector=s=>s==='#move-stick'?left:s==='#aim-stick'?right:guard;
-  root.querySelectorAll=s=>s==='.knob'?[left.knob,right.knob]:s==='[data-action]'?[guard,dive]:[weapon,fists];
+  const jump=new Element(),dive=new Element(),weapon=new Element(),fists=new Element();
+  jump.dataset.action='jump';dive.dataset.action='dive';weapon.dataset.weapon='pistol';fists.dataset.weapon='fists';
+  root.querySelector=s=>s==='#move-stick'?left:s==='#aim-stick'?right:jump;
+  root.querySelectorAll=s=>s==='.knob'?[left.knob,right.knob]:s==='[data-action]'?[jump,dive]:[weapon,fists];
   const win=new Element(),doc=new Element();
   if(native)win.ontouchstart=null;
   globalThis.window=win;globalThis.document=doc;
   const input=createInput(root,canvas,(x,y)=>({x,y}),()=>({x:0,y:0}));
-  return {input,left,right,guard,dive,weapon,fists,canvas,win,doc,cleanup(){delete globalThis.window;delete globalThis.document;}};
+  return {input,left,right,jump,dive,weapon,fists,canvas,win,doc,cleanup(){delete globalThis.window;delete globalThis.document;}};
 }
 const finger=(identifier,clientX,clientY)=>({identifier,clientX,clientY});
 test('native iOS fingers release outside the original control without stopping the other stick',()=>{
@@ -63,21 +63,21 @@ test('native iOS fingers release outside the original control without stopping t
   }finally{h.cleanup();}
 });
 test('orientation interruption clears stick and held actions and permits immediate new touches',()=>{
-  const h=setup(true),{input,left,right,guard,win}=h;
+  const h=setup(true),{input,left,right,jump,win}=h;
   try{
     const a=finger(1,90,50),b=finger(2,90,50),c=finger(3,50,50);
     left.fire('touchstart',{touches:[a],changedTouches:[a]});
     right.fire('touchstart',{touches:[a,b],changedTouches:[b]});
-    guard.fire('touchstart',{touches:[a,b,c],changedTouches:[c]});
-    assert.ok(input.sample().move>0);assert.equal(input.sample().attack,true);assert.equal(input.sample().block,true);
+    jump.fire('touchstart',{touches:[a,b,c],changedTouches:[c]});
+    const before=input.sample();assert.ok(before.move>0);assert.equal(before.attack,true);assert.equal(before.jump,true);
     win.fire('orientationchange');
     const state=input.sample();assert.equal(state.move,0);assert.equal(state.attack,false);assert.equal(state.aim,null);
     assert.equal(left.knob.style.transform,'');assert.equal(right.knob.style.transform,'');
     const d=finger(4,10,50);left.fire('touchstart',{touches:[d],changedTouches:[d]});
     assert.ok(input.sample().move<0);
     input.interrupt();assert.equal(input.sample().move,0);
-    guard.fire('touchstart',{touches:[c],changedTouches:[c]});assert.equal(input.sample().block,true);
-    win.fire('blur');assert.equal(input.sample().block,false);
+    jump.fire('touchstart',{touches:[c],changedTouches:[c]});
+    win.fire('blur');assert.equal(input.sample().jump,false);
   }finally{h.cleanup();}
 });
 test('lost native touch end is reconciled using the next live touch list',()=>{

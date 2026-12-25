@@ -1,14 +1,14 @@
-import {actors} from '../world/world.js?v=0.3.2';
-import {heightOf,halfWidth} from '../characters/actor.js?v=0.3.2';
-import {horizontalPosition} from './collision.js?v=0.3.2';
+import {actors} from '../world/world.js?v=0.3.3';
+import {heightOf,halfWidth} from '../characters/actor.js?v=0.3.3';
+import {horizontalPosition} from './collision.js?v=0.3.3';
 export const bodySeparation=halfWidth*2+4;
 export function verticallyOverlap(a,b){
   return a.y>b.y-heightOf(b)+4&&b.y>a.y-heightOf(a)+4;
 }
 export function resolveBodies(w){
-  const list=actors(w).filter(a=>a.hp>0);
+  const list=actors(w).filter(a=>a.hp>0&&!a.downed);
   // Multiple passes handle a player pressed against two bodies or a wall.
-  // Defeated bodies are non-solid; training dummies are anchored.
+  // Defeated and knocked-down bodies are non-solid; training dummies are anchored.
   for(let pass=0;pass<4;pass++){
     for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
       let a=list[i],b=list[j];

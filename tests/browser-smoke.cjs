@@ -33,7 +33,7 @@ const assert=require('node:assert/strict');
     await mobile.waitForFunction(()=>document.querySelector('#canvas').width>300);
     assert.ok(await mobile.locator('#move-stick').isVisible());
     assert.ok(await mobile.locator('[data-action=dive]').isVisible());
-    assert.equal(await mobile.locator('[data-action=run],[data-action=attack],[data-action=interact]').count(),0);
+    assert.equal(await mobile.locator('[data-action=run],[data-action=attack],[data-action=interact],[data-action=block]').count(),0);
     await mobile.locator('[data-weapon=pistol]').tap();await mobile.waitForFunction(()=>document.querySelector('[data-weapon=pistol]').getAttribute('aria-pressed')==='true');
     await mobile.screenshot({path:'/tmp/sandbox-mobile.png'});
     const l=await mobile.locator('#move-stick').boundingBox(),r=await mobile.locator('#aim-stick').boundingBox();

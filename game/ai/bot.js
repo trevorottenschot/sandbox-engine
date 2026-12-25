@@ -1,6 +1,6 @@
 export function botIntent(bot,world){
   const player=world.player;
-  if(world.botMode!=='spar'||player.hp<=0||bot.hp<=0)return {};
+  if(world.botMode!=='spar'||player.hp<=0||bot.hp<=0||bot.downed)return {};
   const dx=player.x-bot.x,dy=player.y-bot.y;
   if(Math.abs(dx)>560)return {};
   return {move:Math.abs(dx)>47?Math.sign(dx)*.65:0,

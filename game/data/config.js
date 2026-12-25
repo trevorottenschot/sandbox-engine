@@ -3,7 +3,7 @@ export const defaults = Object.freeze({
   airControl: 0.65, jump: 540, gravity: 1250, knockback: 290,
   staminaRegen: 18, rollCost: 20, rollSpeed: 460,
   rollDuration: 0.38, crouchMultiplier: 0.45,
-  diveCost: 26, diveSpeed: 540, tackleKnockback: 380
+  diveCost: 26, diveSpeed: 540, tackleKnockback: 380, knockdownDuration: 0.9
 });
 export const tuning = [
   ['speed','Walk speed',90,380,5], ['aimSpeedMultiplier','Aiming speed multiplier',.1,.5,.05],
@@ -13,7 +13,7 @@ export const tuning = [
   ['staminaRegen','Stamina recovery',5,60,1],
   ['rollCost','Roll stamina cost',5,50,1], ['rollSpeed','Roll speed',220,750,10],
   ['rollDuration','Roll duration',.2,.65,.01], ['crouchMultiplier','Crouch speed multiplier',.2,.75,.05],
-  ['diveCost','Dive stamina cost',10,50,1], ['diveSpeed','Dive speed',300,780,10], ['tackleKnockback','Tackle knockback',150,650,10]
+  ['diveCost','Dive stamina cost',10,50,1], ['diveSpeed','Dive speed',300,780,10], ['tackleKnockback','Tackle knockback',150,650,10], ['knockdownDuration','Knockdown recovery (seconds)',.4,2,.1]
 ];
 export const weapons = Object.freeze({
   fists: { label:'Fists', damage:12, range:61, cooldown:.34, duration:.27, windup:.085, kind:'melee', move:'punch' },

@@ -1,6 +1,7 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.2';
-import {weapons} from '../data/config.js?v=0.3.2';
-import {advanceGait} from './animation.js?v=0.3.2';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.3';
+import {weapons} from '../data/config.js?v=0.3.3';
+import {tickKnockdown} from './actor.js?v=0.3.3';
+import {advanceGait} from './animation.js?v=0.3.3';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -14,13 +15,14 @@ function startDive(a,cfg,dir){
 export function moveActor(a,input,world,cfg,dt){
   for(const key of ['cool','attack','roll','drop','hitstun','flash','impact','staminaDelay','jumpBuffer','coyote'])
     a[key]=Math.max(0,a[key]-dt);
+  tickKnockdown(a,dt);
   a.tackleActive=false;
   if(a.ground)a.coyote=.09;
-  if(a.hp<=0){input={};a.aim=null;a.roll=0;a.dive=false;a.strike=null;a.attack=0;}
+  if(a.hp<=0||a.downed){input={};a.aim=null;a.roll=0;a.dive=false;a.strike=null;a.attack=0;a.jumpBuffer=0;a.coyote=0;}
   const dir=clamp(input.move||0,-1,1);
   a.aim=input.aim??null;
   const gun=weapons[a.weapon]?.kind==='ranged';
-  a.aiming=!!(gun&&input.aiming&&a.aim!==null&&a.hp>0&&!a.dive&&a.roll<=0&&a.hitstun<=0&&!input.block);
+  a.aiming=!!(gun&&input.aiming&&a.aim!==null&&a.hp>0&&!a.dive&&a.roll<=0&&a.hitstun<=0&&!a.downed);
   const aimLocksFacing=a.aim!==null&&(gun?(a.aiming||input.fire):a.weapon!=='fists'&&input.attack);
   const attackLocksFacing=a.attack>0&&a.attackKind!=='pistol'&&a.attackKind;
   if(a.dive)a.face=a.diveDir;
@@ -31,7 +33,7 @@ export function moveActor(a,input,world,cfg,dt){
   else if(input.face===1||input.face===-1)a.face=input.face;
   if(input.jump)a.jumpBuffer=.12;
   const surface=world.platforms.find(p=>p.id===a.groundId);
-  const free=a.roll<=0&&!a.dive&&a.hitstun<=0;
+  const free=a.roll<=0&&!a.dive&&!a.downed&&a.hitstun<=0;
   if(free&&(input.drop||(input.jump&&input.crouch))&&a.ground&&surface?.kind==='oneWay'){
     a.drop=.24;a.ground=false;a.groundId=null;a.coyote=0;a.jumpBuffer=0;a.y+=2;a.vy=60;
   }else if(free&&a.jumpBuffer>0&&a.coyote>0){
@@ -39,13 +41,15 @@ export function moveActor(a,input,world,cfg,dt){
   }
   // One context-sensitive action: crouch rolls; moving upright dives;
   // a stationary upright press is intentionally reserved for a future move.
-  a.crouch=!a.dive&&!!(input.crouch&&a.ground)||!canStand(a,world.platforms);
+  a.crouch=!a.downed&&(!a.dive&&!!(input.crouch&&a.ground)||!canStand(a,world.platforms));
   const dashDir=Math.abs(dir)>.15?Math.sign(dir):a.face;
   if(free&&(input.dive||input.roll)){
     if(a.crouch&&a.ground&&a.stamina>=cfg.rollCost)startRoll(a,cfg,dashDir);
     else if(!a.crouch&&Math.abs(dir)>.15&&a.stamina>=cfg.diveCost)startDive(a,cfg,dashDir);
   }
-  a.blocking=!!(input.block&&a.ground&&a.roll<=0&&!a.dive&&a.attack<=0&&a.hitstun<=0&&a.stamina>0&&a.hp>0);
+  // Ducking automatically guards; starting an attack or aiming lowers guard
+  // temporarily so crouched combat is still available.
+  a.blocking=!!(a.crouch&&a.ground&&a.roll<=0&&!a.dive&&!a.downed&&a.attack<=0&&a.hitstun<=0&&a.stamina>=8&&a.hp>0&&!input.attack&&!input.fire&&!a.aiming);
   a.run=false; // Sprint is disabled; retain the optional animation pose for future use.
   if(a.staminaDelay<=0&&a.roll<=0&&!a.dive&&!a.blocking)a.stamina+=cfg.staminaRegen*dt;
   a.stamina=clamp(a.stamina,0,100);
@@ -55,6 +59,7 @@ export function moveActor(a,input,world,cfg,dt){
   if(a.aiming)a.vx=clamp(a.vx,-cfg.speed*movementMultiplier,cfg.speed*movementMultiplier);
   if(a.dive){a.diveTime+=dt;a.tackleActive=a.diveTime<=.6;a.vx=a.diveDir*cfg.diveSpeed*(a.diveTime>.6?.55:1);}
   else if(a.roll>0)a.vx=a.rollDir*cfg.rollSpeed;
+  else if(a.downed)a.vx=approach(a.vx,0,(a.ground?900:120)*dt);
   else if(a.hitstun<=0){
     const rate=(dir?cfg.acceleration:cfg.friction)*(a.ground?1:cfg.airControl);
     a.vx=approach(a.vx,target,rate*dt);
@@ -64,9 +69,9 @@ export function moveActor(a,input,world,cfg,dt){
   moveAndCollide(a,world,dt);
   // A successful dive always ends in a ground roll without charging stamina twice.
   if(a.dive&&a.ground){a.dive=false;startRoll(a,cfg,a.diveDir,true);}
-  if(a.y>world.level.height+150){a.x=world.level.spawn.x;a.y=world.level.spawn.y;a.vx=a.vy=0;a.dive=false;a.roll=0;}
-  if(!a.dive&&a.roll<=0&&a.hitstun<=0&&!attackLocksFacing&&!aimLocksFacing&&Math.abs(a.vx)>8)
+  if(a.y>world.level.height+150){a.x=world.level.spawn.x;a.y=world.level.spawn.y;a.vx=a.vy=0;a.dive=false;a.roll=0;a.downed=false;a.downTime=0;a.downElapsed=0;}
+  if(!a.dive&&!a.downed&&a.roll<=0&&a.hitstun<=0&&!attackLocksFacing&&!aimLocksFacing&&Math.abs(a.vx)>8)
     a.face=Math.sign(a.vx);
-  if(a.ground&&!a.dive&&a.roll<=0&&a.hp>0)
+  if(a.ground&&!a.dive&&!a.downed&&a.roll<=0&&a.hp>0)
     a.walkCycle=advanceGait(a.walkCycle,a.x-oldX,a.run);
 }

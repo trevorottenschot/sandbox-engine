@@ -1,6 +1,7 @@
-import {actors} from '../world/world.js?v=0.3.2';
-import {rounded,ellipse} from './shapes.js?v=0.3.2';
-import {drawActor} from './character.js?v=0.3.2';
+import {actors} from '../world/world.js?v=0.3.3';
+import {rounded,ellipse} from './shapes.js?v=0.3.3';
+import {heightOf} from '../characters/actor.js?v=0.3.3';
+import {drawActor} from './character.js?v=0.3.3';
 function background(g,c){
   const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,500);
@@ -48,6 +49,12 @@ function terrain(g,w,c){
     if(q.hp<3){g.lineWidth=1.5;g.strokeStyle='#503e31';g.beginPath();g.moveTo(x+q.w*.7,y);g.lineTo(x+q.w*.45,y+13);g.lineTo(x+q.w*.75,y+20);g.stroke();}
   }
 }
+// The slide ends 47 units along the aim axis. Put the crosshair just
+// beyond it, rather than indicating a long trajectory.
+export function aimReticle(p){
+  if(p.weapon!=='pistol'||!p.aiming||p.aim===null||p.hp<=0||p.dive||p.downed||p.roll>0)return null;
+  return {x:p.x+Math.cos(p.aim)*59,y:p.y-heightOf(p)*.53+Math.sin(p.aim)*59};
+}
 export function render(g,w,c){
   g.setTransform(c.scale,0,0,c.scale,0,0);background(g,c);
   g.save();g.translate(-c.x,0);terrain(g,w,c);
@@ -68,11 +75,15 @@ export function render(g,w,c){
     }
     g.globalAlpha=1;
   }
-  const p=w.player;
-  if(p.aim!==null&&p.hp>0&&!p.dive&&p.roll<=0){
-    const dx=Math.cos(p.aim),dy=Math.sin(p.aim),y=p.y-(p.crouch?18:34);
-    g.beginPath();g.setLineDash([4,7]);g.strokeStyle='#2345529c';g.lineWidth=1.5;g.moveTo(p.x+dx*38,y+dy*38);g.lineTo(p.x+dx*115,y+dy*115);g.stroke();g.setLineDash([]);
-    g.beginPath();g.arc(p.x+dx*115,y+dy*115,4,0,Math.PI*2);g.stroke();
+  const reticle=aimReticle(w.player);
+  if(reticle){
+    const {x,y}=reticle;
+    // Compact reticle with a transparent center, no aim line.
+    g.beginPath();
+    g.moveTo(x-6,y);g.lineTo(x-2,y);g.moveTo(x+2,y);g.lineTo(x+6,y);
+    g.moveTo(x,y-6);g.lineTo(x,y-2);g.moveTo(x,y+2);g.lineTo(x,y+6);
+    g.lineCap='round';g.strokeStyle='#f5fff5';g.lineWidth=3.5;g.stroke();
+    g.strokeStyle='#203747';g.lineWidth=1.5;g.stroke();
   }
   g.restore();
 }

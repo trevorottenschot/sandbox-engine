@@ -35,3 +35,8 @@ test('unarmed walker faces travel; active gun aim can override facing',()=>{
   for(let i=0;i<20;i++)step(g,{move:-1,aim:0,aiming:false});
   assert.equal(p.face,-1);assert.ok(p.vx<0);
 });
+test('walking and running now have short low-amplitude footfalls',()=>{
+  const walk=gaitParameters(false),run=gaitParameters(true);
+  assert.ok(walk.reach<=12&&walk.lift<=4.5);
+  assert.ok(run.reach<=17&&run.lift<=7);
+});

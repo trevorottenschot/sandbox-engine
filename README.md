@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.3.2
+# Sandbox Engine · v0.3.3
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -10,10 +10,9 @@ An original mobile-first 2D side-view combat playground built with standard HTML
 | --- | --- | --- |
 | Move | Left stick | A/D or left/right |
 | Jump | Jump button or push left stick up | Space / W / Up |
-| Crouch | Hold left stick down | S / Down |
+| Crouch / guard | Hold left stick down | S / Down |
 | Drop through a floating platform | Down + jump, or two downward stick pushes | S + Space / Down + Space |
 | Dive / roll | DIVE while moving; ROLL when crouching; upright idle does nothing | K or L (same context) |
-| Guard | Hold GUARD above left stick | Hold B |
 | Punch / kick | Deflect right stick in any direction; hit straight ahead (kick in air) | Click/hold or J/F |
 | Sword | Aim and swing with right stick | Mouse aim, click/hold or J/F |
 | Gun | Hold right stick toward target, release to fire one shot | Hold click to aim, release to fire; J/F also works |
@@ -66,9 +65,9 @@ The simulation is fixed-step but not network synchronized; multiplayer, controll
 The game continuously matches Canvas backing dimensions to the actual rendered CSS box and visual viewport (including Safari's delayed rotation layout). Rotating, hiding the page or losing focus releases all held actions and joystick contacts. Native touch identifiers keep the two sticks independent on iPhone; pointer capture and window-level release listeners cover other devices.
 
 ## Combat playground v0.3
-- Unarmed attacks automatically kick in the air and always strike in front of the fighter. Ground punches and directional sword swings have a wind-up and locked direction. A hit can interrupt the wind-up. Gun aiming is held separately from firing; release fires once, and the pistol grip is centered in the hand.
-- A single Dive action dives in the movement direction when upright, rolls when crouched, and is reserved when upright and idle. Moving aerial dives also work. A dive costs stamina and automatically finishes with a roll on landing. Contact tackles enemies once per dive without damaging them.
-- Living character bodies separate horizontally, and solid terrain limits separation. Training dummies are anchored; defeated characters are non-solid. The dummy starts behind the player so rightward movement is clear.
-- Guard reduces front-facing damage and knockback at a stamina cost. Rear attacks are not blocked.
+- Unarmed attacks automatically kick in the air and always strike in front of the fighter. Ground punches and directional sword swings have a wind-up and locked direction. A hit can interrupt the wind-up. Gun aiming is held separately from firing; release fires once, the pistol grip is centered in the hand, and a short crosshair sits just ahead of the muzzle.
+- A single Dive action dives in the movement direction when upright, rolls when crouched, and is reserved when upright and idle. Moving aerial dives also work. A dive costs stamina and automatically finishes with a roll on landing. Contact takes enemies down once per dive without damaging them. A knocked-down fighter cannot move or attack, and recovers after landing and lying flat for 0.9 seconds (adjustable in Tune). Dummies tip over in place and recover.
+- Living upright character bodies separate horizontally, and solid terrain limits separation. Training dummies are anchored; defeated and knocked-down characters are non-solid. The dummy starts behind the player so rightward movement is clear.
+- Crouching automatically guards, reducing front-facing damage and knockback at a stamina cost. Rear attacks are not blocked. Attacking or aiming temporarily lowers guard; a guarded tackle still knocks down but with reduced knockback.
 - Spawn opens a paused playground panel: place training bots, dummies, breakable crates, sword and pistol pickups nearby. A center tap of the right stick equips pickups; the training hotbar still provides every weapon. Restore health/stamina or clear only spawned objects.
 - Ammo, reloading, rigid-body objects, advanced AI and physical ragdolls are planned rather than implemented.
