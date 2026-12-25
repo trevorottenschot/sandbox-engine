@@ -1,7 +1,7 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.4';
-import {weapons} from '../data/config.js?v=0.3.4';
-import {tickKnockdown} from './actor.js?v=0.3.4';
-import {advanceGait} from './animation.js?v=0.3.4';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.5';
+import {weapons} from '../data/config.js?v=0.3.5';
+import {tickKnockdown} from './actor.js?v=0.3.5';
+import {advanceGait} from './animation.js?v=0.3.5';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;

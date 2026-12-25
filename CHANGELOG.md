@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5 — Use joystick fix
+
+- Center-tap Use and keyboard R no longer toggle sparring when nothing is nearby. Pickups and dummy restoration are unchanged; the Spar and Spawn buttons retain their own actions.
+
 ## 0.3.4 — Carry takedowns and directional weapons
 
 - Dive contact carries a target until the ground or platform is reached, then the target lies knocked down while the diver rolls and recovers. Terrain-safe attachment, interruption handling and dummy carrying.

@@ -1,4 +1,4 @@
-import {weapons} from '../data/config.js?v=0.3.4';
+import {weapons} from '../data/config.js?v=0.3.5';
 // Independent local body transforms. Simulation owns hit timing, poses only visualize it.
 const TAU=Math.PI*2;
 export function gaitParameters(running){

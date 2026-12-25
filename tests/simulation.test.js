@@ -57,9 +57,16 @@ test('spar mode moves bots, idle mode does not; reset preserves tuning',()=>{
   const g=createGame({speed:250}),b=g.world.bots[0],x=b.x;tick(g,30);assert.equal(b.x,x);
   g.world.botMode='spar';tick(g,30);assert.ok(b.x<x);resetGame(g);assert.equal(g.config.speed,250);assert.equal(g.world.botMode,'idle');
 });
-test('dummy can be restored nearby; use toggles bots elsewhere',()=>{
+test('use restores a nearby dummy without toggling sparring',()=>{
   const g=createGame(),p=g.world.player,d=g.world.dummies[0];d.hp=0;p.x=d.x-35;
-  step(g,{interact:true});assert.equal(d.hp,100);p.x=450;step(g,{interact:true});assert.equal(g.world.botMode,'spar');
+  step(g,{interact:true});assert.equal(d.hp,100);assert.equal(g.world.botMode,'idle');
+});
+test('repeated use with nothing nearby leaves both spar modes unchanged',()=>{
+  const g=createGame(),w=g.world,p=w.player;p.x=450;w.dummies=[];w.pickups=[];
+  for(const mode of ['idle','spar']){
+    w.botMode=mode;tick(g,4,{interact:true});assert.equal(w.botMode,mode);
+    assert.equal(w.pickups.length,0);
+  }
 });
 test('stick deadzone and radial clamp preserve precise angles',()=>{
   assert.equal(stickVector(1,1,30).magnitude,0);

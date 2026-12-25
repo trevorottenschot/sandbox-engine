@@ -34,6 +34,17 @@ const assert=require('node:assert/strict');
     assert.ok(await mobile.locator('#move-stick').isVisible());
     assert.ok(await mobile.locator('[data-action=dive]').isVisible());
     assert.equal(await mobile.locator('[data-action=run],[data-action=attack],[data-action=interact],[data-action=block]').count(),0);
+    // Move beyond the dummy, then verify empty-space use does not change spar
+    // mode or open the spawn panel. Check both states.
+    await mobile.keyboard.down('d');await mobile.waitForTimeout(700);await mobile.keyboard.up('d');
+    for(const mode of ['off','on']){
+      if(mode==='on')await mobile.locator('#bots').tap();
+      await mobile.locator('#aim-stick').tap();await mobile.waitForTimeout(100);
+      assert.equal(await mobile.locator('#bots').textContent(),'Spar: '+mode);
+      assert.ok(!(await mobile.locator('#spawn-panel').isVisible()));
+    }
+    await mobile.locator('#bots').tap();
+    await mobile.locator('#reset').tap();
     await mobile.locator('[data-weapon=pistol]').tap();await mobile.waitForFunction(()=>document.querySelector('[data-weapon=pistol]').getAttribute('aria-pressed')==='true');
     await mobile.screenshot({path:'/tmp/sandbox-mobile.png'});
     const l=await mobile.locator('#move-stick').boundingBox(),r=await mobile.locator('#aim-stick').boundingBox();

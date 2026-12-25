@@ -1,8 +1,8 @@
-import {createGame,resetGame,step,STEP} from './simulation.js?v=0.3.4';
-import {createCamera,resizeCamera,cameraTarget,updateCamera,screenToWorld} from './camera.js?v=0.3.4';
-import {createInput} from '../controls/input.js?v=0.3.4';
-import {render} from '../render/renderer.js?v=0.3.4';
-import {setupUI} from '../ui/hud.js?v=0.3.4';
+import {createGame,resetGame,step,STEP} from './simulation.js?v=0.3.5';
+import {createCamera,resizeCamera,cameraTarget,updateCamera,screenToWorld} from './camera.js?v=0.3.5';
+import {createInput} from '../controls/input.js?v=0.3.5';
+import {render} from '../render/renderer.js?v=0.3.5';
+import {setupUI} from '../ui/hud.js?v=0.3.5';
 const root=document.querySelector('#game'),canvas=document.querySelector('#canvas'),g=canvas.getContext('2d');
 const game=createGame(),camera=createCamera();
 const input=createInput(root,canvas,(x,y)=>screenToWorld(camera,canvas,x,y),()=>game.world.player);

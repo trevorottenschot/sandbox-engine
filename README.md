@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.3.4
+# Sandbox Engine · v0.3.5
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -19,7 +19,7 @@ An original mobile-first 2D side-view combat playground built with standard HTML
 | Interact / equip pickup | Quick tap center of right stick | R |
 | Reset / tune / spar / spawn | Top buttons | Top buttons |
 
-Bots start idle so you can test movement safely. Turn on **Spar** when ready. A quick center tap equips a nearby weapon pickup, restores a nearby training dummy, or toggles sparring elsewhere (same as R). Aiming a gun caps movement at 25% of normal speed by default; Tune can adjust it. Sprint is disabled. Canceling a touch, switching weapons, opening a panel, rotating or losing focus cancels aim without a shot. Settings pause the simulation and resume on Done. Reset preserves tuned values for this session; restore defaults resets tuning.
+Bots start idle so you can test movement safely. Turn on **Spar** when ready. A quick center tap equips a nearby weapon pickup or restores a nearby training dummy (same as R). With nothing nearby it does nothing. Only the Spar button toggles sparring, and only the Spawn button opens the spawn menu. Aiming a gun caps movement at 25% of normal speed by default; Tune can adjust it. Sprint is disabled. Canceling a touch, switching weapons, opening a panel, rotating or losing focus cancels aim without a shot. Settings pause the simulation and resume on Done. Reset preserves tuned values for this session; restore defaults resets tuning.
 
 ## Development
 

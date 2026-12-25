@@ -1,9 +1,9 @@
-import {weapons} from '../data/config.js?v=0.3.4';
-import {heightOf} from '../characters/actor.js?v=0.3.4';
-import {segmentBox} from '../physics/collision.js?v=0.3.4';
-import {releaseCarry} from './tackle.js?v=0.3.4';
-export {resolveTackles} from './tackle.js?v=0.3.4';
-import {actors} from '../world/world.js?v=0.3.4';
+import {weapons} from '../data/config.js?v=0.3.5';
+import {heightOf} from '../characters/actor.js?v=0.3.5';
+import {segmentBox} from '../physics/collision.js?v=0.3.5';
+import {releaseCarry} from './tackle.js?v=0.3.5';
+export {resolveTackles} from './tackle.js?v=0.3.5';
+import {actors} from '../world/world.js?v=0.3.5';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
 const crateBox=c=>({x:c.x-c.w/2,y:c.y-c.h,w:c.w,h:c.h});
 function effect(w,x,y,color,kind='impact',label=''){
@@ -104,5 +104,5 @@ export function interact(w){
   if(pickup){p.weapon=pickup.weapon;p.attack=0;p.strike=null;p.aiming=false;w.pickups=w.pickups.filter(e=>e!==pickup);effect(w,p.x,p.y-72,'#f5dd94','text','EQUIPPED');return;}
   const nearby=w.dummies.find(d=>Math.abs(d.x-p.x)<105&&Math.abs(d.y-p.y)<85);
   if(nearby&&!nearby.carriedBy){nearby.hp=100;nearby.flash=.15;nearby.impact=0;nearby.downed=false;nearby.downTime=0;nearby.downElapsed=0;return;}
-  w.botMode=w.botMode==='spar'?'idle':'spar';
+  // No nearby target: use is a no-op. Sparring is controlled only by the HUD.
 }

@@ -1,7 +1,7 @@
-import {actors} from '../world/world.js?v=0.3.4';
-import {rounded,ellipse} from './shapes.js?v=0.3.4';
-import {heightOf} from '../characters/actor.js?v=0.3.4';
-import {drawActor} from './character.js?v=0.3.4';
+import {actors} from '../world/world.js?v=0.3.5';
+import {rounded,ellipse} from './shapes.js?v=0.3.5';
+import {heightOf} from '../characters/actor.js?v=0.3.5';
+import {drawActor} from './character.js?v=0.3.5';
 function background(g,c){
   const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,500);
