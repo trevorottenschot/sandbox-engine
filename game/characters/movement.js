@@ -1,7 +1,7 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.3';
-import {weapons} from '../data/config.js?v=0.3.3';
-import {tickKnockdown} from './actor.js?v=0.3.3';
-import {advanceGait} from './animation.js?v=0.3.3';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.4';
+import {weapons} from '../data/config.js?v=0.3.4';
+import {tickKnockdown} from './actor.js?v=0.3.4';
+import {advanceGait} from './animation.js?v=0.3.4';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -16,14 +16,15 @@ export function moveActor(a,input,world,cfg,dt){
   for(const key of ['cool','attack','roll','drop','hitstun','flash','impact','staminaDelay','jumpBuffer','coyote'])
     a[key]=Math.max(0,a[key]-dt);
   tickKnockdown(a,dt);
-  a.tackleActive=false;
+  a.tackleActive=false;a.diveLanded=false;
+  if(a.carriedBy){a.aim=null;a.aiming=false;a.blocking=false;return;} // carrier owns motion
   if(a.ground)a.coyote=.09;
   if(a.hp<=0||a.downed){input={};a.aim=null;a.roll=0;a.dive=false;a.strike=null;a.attack=0;a.jumpBuffer=0;a.coyote=0;}
   const dir=clamp(input.move||0,-1,1);
   a.aim=input.aim??null;
   const gun=weapons[a.weapon]?.kind==='ranged';
   a.aiming=!!(gun&&input.aiming&&a.aim!==null&&a.hp>0&&!a.dive&&a.roll<=0&&a.hitstun<=0&&!a.downed);
-  const aimLocksFacing=a.aim!==null&&(gun?(a.aiming||input.fire):a.weapon!=='fists'&&input.attack);
+  const aimLocksFacing=a.aim!==null&&(gun?(a.aiming||input.fire):!!weapons[a.weapon]&&input.attack);
   const attackLocksFacing=a.attack>0&&a.attackKind!=='pistol'&&a.attackKind;
   if(a.dive)a.face=a.diveDir;
   else if(a.roll>0)a.face=a.rollDir;
@@ -68,7 +69,7 @@ export function moveActor(a,input,world,cfg,dt){
   a.vy+=cfg.gravity*dt;
   moveAndCollide(a,world,dt);
   // A successful dive always ends in a ground roll without charging stamina twice.
-  if(a.dive&&a.ground){a.dive=false;startRoll(a,cfg,a.diveDir,true);}
+  if(a.dive&&a.ground){a.dive=false;a.diveLanded=true;startRoll(a,cfg,a.diveDir,true);}
   if(a.y>world.level.height+150){a.x=world.level.spawn.x;a.y=world.level.spawn.y;a.vx=a.vy=0;a.dive=false;a.roll=0;a.downed=false;a.downTime=0;a.downElapsed=0;}
   if(!a.dive&&!a.downed&&a.roll<=0&&a.hitstun<=0&&!attackLocksFacing&&!aimLocksFacing&&Math.abs(a.vx)>8)
     a.face=Math.sign(a.vx);

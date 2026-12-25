@@ -13,13 +13,11 @@ export const tuning = [
   ['staminaRegen','Stamina recovery',5,60,1],
   ['rollCost','Roll stamina cost',5,50,1], ['rollSpeed','Roll speed',220,750,10],
   ['rollDuration','Roll duration',.2,.65,.01], ['crouchMultiplier','Crouch speed multiplier',.2,.75,.05],
-  ['diveCost','Dive stamina cost',10,50,1], ['diveSpeed','Dive speed',300,780,10], ['tackleKnockback','Tackle knockback',150,650,10], ['knockdownDuration','Knockdown recovery (seconds)',.4,2,.1]
+  ['diveCost','Dive stamina cost',10,50,1], ['diveSpeed','Dive speed',300,780,10], ['tackleKnockback','Takedown landing force',150,650,10], ['knockdownDuration','Knockdown recovery (seconds)',.4,2,.1]
 ];
 export const weapons = Object.freeze({
-  fists: { label:'Fists', damage:12, range:61, cooldown:.34, duration:.27, windup:.085, kind:'melee', move:'punch' },
   sword: { label:'Sword', damage:25, range:88, cooldown:.45, duration:.36, windup:.13, kind:'melee', move:'sword' },
   pistol: { label:'Pistol', damage:22, speed:750, cooldown:.30, duration:.17, kind:'ranged', move:'pistol' }
 });
 export const slots = Object.keys(weapons);
 
-export const aerialKick=Object.freeze({damage:16,range:72,cooldown:.43,duration:.33,windup:.10,kind:'melee',move:'kick'});

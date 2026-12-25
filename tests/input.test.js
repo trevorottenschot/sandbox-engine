@@ -22,7 +22,7 @@ test('two independent touch pointers preserve input and release cleanly',()=>{
     const input=createInput(root,canvas,(x,y)=>({x,y}),()=>({x:0,y:0}));
     left.fire('pointerdown',{pointerId:1,clientX:85,clientY:50});
     right.fire('pointerdown',{pointerId:2,clientX:85,clientY:20});
-    let state=input.sample();assert.ok(state.move>.5&&state.attack&&state.aim===null);
+    let state=input.sample();assert.ok(state.move>.5&&state.attack&&state.aim<0);
     right.fire('pointercancel',{pointerId:2});state=input.sample();assert.ok(state.move>.5&&!state.attack);
     dive.fire('pointerdown',{pointerId:3});dive.fire('pointerup',{pointerId:3});assert.equal(input.sample().dive,true);
     weapon.fire('click');assert.equal(input.sample().weapon,'pistol');
@@ -35,15 +35,15 @@ test('two independent touch pointers preserve input and release cleanly',()=>{
 
 function setup(native=false){
   const left=new Element('move-stick'),right=new Element('aim-stick'),canvas=new Element(),root=new Element();
-  const jump=new Element(),dive=new Element(),weapon=new Element(),fists=new Element();
-  jump.dataset.action='jump';dive.dataset.action='dive';weapon.dataset.weapon='pistol';fists.dataset.weapon='fists';
+  const jump=new Element(),dive=new Element(),weapon=new Element(),sword=new Element();
+  jump.dataset.action='jump';dive.dataset.action='dive';weapon.dataset.weapon='pistol';sword.dataset.weapon='sword';
   root.querySelector=s=>s==='#move-stick'?left:s==='#aim-stick'?right:jump;
-  root.querySelectorAll=s=>s==='.knob'?[left.knob,right.knob]:s==='[data-action]'?[jump,dive]:[weapon,fists];
+  root.querySelectorAll=s=>s==='.knob'?[left.knob,right.knob]:s==='[data-action]'?[jump,dive]:[weapon,sword];
   const win=new Element(),doc=new Element();
   if(native)win.ontouchstart=null;
   globalThis.window=win;globalThis.document=doc;
   const input=createInput(root,canvas,(x,y)=>({x,y}),()=>({x:0,y:0}));
-  return {input,left,right,jump,dive,weapon,fists,canvas,win,doc,cleanup(){delete globalThis.window;delete globalThis.document;}};
+  return {input,left,right,jump,dive,weapon,sword,canvas,win,doc,cleanup(){delete globalThis.window;delete globalThis.document;}};
 }
 const finger=(identifier,clientX,clientY)=>({identifier,clientX,clientY});
 test('native iOS fingers release outside the original control without stopping the other stick',()=>{
@@ -104,7 +104,7 @@ test('fallback pointer release works even if Safari rejects pointer capture',()=
   }finally{h.cleanup();}
 });
 
-test('right stick tap interacts, deflection attacks with fists without aiming',()=>{
+test('right stick tap interacts, deflection attacks with sword toward aim',()=>{
   const h=setup(),{input,right,win}=h;
   try{
     right.fire('pointerdown',{pointerId:1,clientX:50,clientY:50});
@@ -112,7 +112,7 @@ test('right stick tap interacts, deflection attacks with fists without aiming',(
     win.fire('pointerup',{pointerId:1});
     assert.equal(input.sample().interact,true);assert.equal(input.sample().interact,false);
     right.fire('pointerdown',{pointerId:2,clientX:5,clientY:70});
-    const hit=input.sample();assert.equal(hit.attack,true);assert.equal(hit.aim,null);
+    const hit=input.sample();assert.equal(hit.attack,true);assert.ok(Math.cos(hit.aim)<0);
     win.fire('pointerup',{pointerId:2});
     assert.equal(input.sample().interact,false);
     assert.equal(input.sample().attack,false);
@@ -138,7 +138,7 @@ test('pistol touch aims while held and fires once on actual release, even after 
   }finally{h.cleanup();}
 });
 test('gun aim cancels on orientation, canceled touch, pause and weapon selection',()=>{
-  const h=setup(true),{input,right,weapon,fists,win}=h;
+  const h=setup(true),{input,right,weapon,sword,win}=h;
   try{
     weapon.fire('click');input.sample();
     const r=finger(2,90,50);
@@ -147,7 +147,7 @@ test('gun aim cancels on orientation, canceled touch, pause and weapon selection
     win.fire('touchcancel',{touches:[],changedTouches:[r]});assert.equal(input.sample().fire,false);
     start();win.fire('orientationchange');win.fire('touchend',{touches:[],changedTouches:[r]});assert.equal(input.sample().fire,false);
     start();input.pause(true);input.pause(false);assert.equal(input.sample().fire,false);
-    start();fists.fire('click');weapon.fire('click');win.fire('touchend',{touches:[],changedTouches:[r]});assert.equal(input.sample().fire,false);
+    start();sword.fire('click');weapon.fire('click');win.fire('touchend',{touches:[],changedTouches:[r]});assert.equal(input.sample().fire,false);
   }finally{h.cleanup();}
 });
 test('desktop mouse and keyboard aim on hold and fire once on release',()=>{

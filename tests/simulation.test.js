@@ -41,12 +41,12 @@ test('gun aim slows movement and only a release fires',()=>{
   assert.equal(g.world.shots.length,1);assert.ok(g.world.shots[0].vx<0);
   tick(g,12,{move:1});assert.equal(p.vx,g.config.speed);assert.equal(g.world.shots.length,1);
 });
-test('unarmed melee only hits in front regardless of input aim',()=>{
+test('sword thrust hits in aimed direction, locking that direction until impact',()=>{
   const g=createGame(),w=g.world,p=w.player,d=w.dummies[0];
-  p.x=d.x+40;p.face=1;p.aim=Math.PI;
-  attack(p,w,g.config);assert.equal(d.hp,100);updateCombat(w,g.config,.12);assert.equal(d.hp,100);
-  p.cool=0;p.face=-1;p.aim=0;
-  attack(p,w,g.config);assert.equal(d.hp,100);updateCombat(w,g.config,.12);assert.equal(d.hp,88);
+  p.x=d.x+70;p.face=-1;p.aim=0;
+  attack(p,w,g.config);assert.equal(d.hp,100);updateCombat(w,g.config,.15);assert.equal(d.hp,100);
+  p.cool=0;p.face=1;p.aim=Math.PI;
+  attack(p,w,g.config);assert.equal(d.hp,100);p.aim=0;updateCombat(w,g.config,.15);assert.equal(d.hp,75);
 });
 test('swept projectile hits crate rather than target behind it',()=>{
   const g=createGame(),w=g.world,b=w.bots[0],c=w.crates[0];

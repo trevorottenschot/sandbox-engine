@@ -1,7 +1,7 @@
-import {actors} from '../world/world.js?v=0.3.3';
-import {rounded,ellipse} from './shapes.js?v=0.3.3';
-import {heightOf} from '../characters/actor.js?v=0.3.3';
-import {drawActor} from './character.js?v=0.3.3';
+import {actors} from '../world/world.js?v=0.3.4';
+import {rounded,ellipse} from './shapes.js?v=0.3.4';
+import {heightOf} from '../characters/actor.js?v=0.3.4';
+import {drawActor} from './character.js?v=0.3.4';
 function background(g,c){
   const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,500);
@@ -52,7 +52,7 @@ function terrain(g,w,c){
 // The slide ends 47 units along the aim axis. Put the crosshair just
 // beyond it, rather than indicating a long trajectory.
 export function aimReticle(p){
-  if(p.weapon!=='pistol'||!p.aiming||p.aim===null||p.hp<=0||p.dive||p.downed||p.roll>0)return null;
+  if(p.weapon!=='pistol'||!p.aiming||p.aim===null||p.hp<=0||p.dive||p.downed||p.carriedBy||p.roll>0)return null;
   return {x:p.x+Math.cos(p.aim)*59,y:p.y-heightOf(p)*.53+Math.sin(p.aim)*59};
 }
 export function render(g,w,c){

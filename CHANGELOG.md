@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.4 — Carry takedowns and directional weapons
+
+- Dive contact carries a target until the ground or platform is reached, then the target lies knocked down while the diver rolls and recovers. Terrain-safe attachment, interruption handling and dummy carrying.
+- Removed fists and airborne kicks from the hotbar; sword is the default, pistol is slot 2.
+- Sword thrust animation and hit detection follow the chosen aim direction, on the ground or in the air.
+- Pistol grip and aim geometry stay upright when the fighter moves opposite their shot.
+- Added automated coverage for attachment, recovery, thrust accuracy and pistol orientation.
+
 ## 0.3.3 — Compact movement and takedowns
 
 - Shortened walking foot travel by a third, reduced foot lift and body bob while retaining distance-based direction-correct gait.

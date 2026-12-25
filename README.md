@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.3.3
+# Sandbox Engine · v0.3.4
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -13,10 +13,9 @@ An original mobile-first 2D side-view combat playground built with standard HTML
 | Crouch / guard | Hold left stick down | S / Down |
 | Drop through a floating platform | Down + jump, or two downward stick pushes | S + Space / Down + Space |
 | Dive / roll | DIVE while moving; ROLL when crouching; upright idle does nothing | K or L (same context) |
-| Punch / kick | Deflect right stick in any direction; hit straight ahead (kick in air) | Click/hold or J/F |
-| Sword | Aim and swing with right stick | Mouse aim, click/hold or J/F |
+| Sword | Aim and thrust with right stick | Mouse aim, click/hold or J/F |
 | Gun | Hold right stick toward target, release to fire one shot | Hold click to aim, release to fire; J/F also works |
-| Select weapon | Tap hotbar | 1/2/3 or E |
+| Select weapon | Tap hotbar | 1/2 or E |
 | Interact / equip pickup | Quick tap center of right stick | R |
 | Reset / tune / spar / spawn | Top buttons | Top buttons |
 
@@ -45,12 +44,13 @@ No npm installation is required for the game or simulation tests. Node 18+ and P
 - `game/characters/actor.js`, `movement.js`, `animation.js`: actor state, movement and independent local body poses.
 - `game/physics/collision.js`: AABB collision, one-way platforms, swept segments.
 - `game/combat/combat.js`: damage, weapon cooldowns, projectile and crate interactions.
+- `game/combat/tackle.js`: dive contact, carried-actor attachment, terrain-aware landing and takedown recovery.
 - `game/ai/bot.js`: simple AI command generation using the same movement and attack simulation.
 - `game/controls/input.js`: keyboard, mouse and multitouch intent sampling.
 - `game/render/`: Canvas rendering only; character visuals separated from simulation.
 - `game/ui/hud.js`: live tuning, weapon selection display and playground controls.
 
-To adjust movement, edit defaults/tuning or use the panel. To add a weapon, add a data entry (the current hotbar exposes the three existing weapons). To alter the arena, edit its platform and spawn arrays; solid terrain collides on all sides, one-way platforms allow jumping through and dropping down. To replace the art, update the renderer and pose layers, not collision state.
+To adjust movement, edit defaults/tuning or use the panel. To add a weapon, add a data entry (the current hotbar exposes the two existing weapons). To alter the arena, edit its platform and spawn arrays; solid terrain collides on all sides, one-way platforms allow jumping through and dropping down. To replace the art, update the renderer and pose layers, not collision state.
 
 ## Deployment
 
@@ -65,9 +65,9 @@ The simulation is fixed-step but not network synchronized; multiplayer, controll
 The game continuously matches Canvas backing dimensions to the actual rendered CSS box and visual viewport (including Safari's delayed rotation layout). Rotating, hiding the page or losing focus releases all held actions and joystick contacts. Native touch identifiers keep the two sticks independent on iPhone; pointer capture and window-level release listeners cover other devices.
 
 ## Combat playground v0.3
-- Unarmed attacks automatically kick in the air and always strike in front of the fighter. Ground punches and directional sword swings have a wind-up and locked direction. A hit can interrupt the wind-up. Gun aiming is held separately from firing; release fires once, the pistol grip is centered in the hand, and a short crosshair sits just ahead of the muzzle.
-- A single Dive action dives in the movement direction when upright, rolls when crouched, and is reserved when upright and idle. Moving aerial dives also work. A dive costs stamina and automatically finishes with a roll on landing. Contact takes enemies down once per dive without damaging them. A knocked-down fighter cannot move or attack, and recovers after landing and lying flat for 0.9 seconds (adjustable in Tune). Dummies tip over in place and recover.
-- Living upright character bodies separate horizontally, and solid terrain limits separation. Training dummies are anchored; defeated and knocked-down characters are non-solid. The dummy starts behind the player so rightward movement is clear.
-- Crouching automatically guards, reducing front-facing damage and knockback at a stamina cost. Rear attacks are not blocked. Attacking or aiming temporarily lowers guard; a guarded tackle still knocks down but with reduced knockback.
+- The default weapon is the sword; fists and unarmed kicks are no longer selectable. The sword thrusts straight along the selected direction, with a wind-up and a locked direction for each strike. A hit can interrupt the wind-up. Gun aiming is held separately from firing; release fires once, the pistol grip stays centered in the hand and below the slide when aiming against movement, and a short crosshair sits just ahead of the muzzle.
+- A single Dive action dives in the movement direction when upright, rolls when crouched, and is reserved when upright and idle. Moving aerial dives also work. A dive costs stamina and automatically finishes with a roll on landing. Contact grabs one enemy per dive and carries them until ground or platform contact. The victim lands knocked down without damage while the diver finishes their landing roll. A knocked-down fighter cannot move or attack, and recovers after landing and lying flat for 0.9 seconds (adjustable in Tune). Training dummies can also be carried and recover at their new location.
+- Living upright character bodies separate horizontally, and solid terrain limits separation. Training dummies are anchored except during a carry or airborne knockdown; defeated, carried and knocked-down characters are non-solid. The dummy starts behind the player so rightward movement is clear.
+- Crouching automatically guards, reducing front-facing damage and knockback at a stamina cost. Rear attacks are not blocked. Attacking or aiming temporarily lowers guard; a guarded tackle still carries and knocks down but with a reduced landing skid.
 - Spawn opens a paused playground panel: place training bots, dummies, breakable crates, sword and pistol pickups nearby. A center tap of the right stick equips pickups; the training hotbar still provides every weapon. Restore health/stamina or clear only spawned objects.
 - Ammo, reloading, rigid-body objects, advanced AI and physical ragdolls are planned rather than implemented.

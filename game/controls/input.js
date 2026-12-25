@@ -1,4 +1,4 @@
-import {slots,weapons} from '../data/config.js?v=0.3.3';
+import {slots,weapons} from '../data/config.js?v=0.3.4';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -8,7 +8,7 @@ export function stickVector(x,y,r,dead=.14){
 export function createInput(root,canvas,worldPoint,getPlayer){
   const keys=new Set(),edges=new Set(),held=new Set(),clearContacts=[];
   const neutral=()=>({x:0,y:0,magnitude:0});
-  let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,selected='fists',queuedWeapon=null,paused=false;
+  let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,selected=slots[0],queuedWeapon=null,paused=false;
   const attackKeys=new Set();
   const isGun=()=>weapons[selected]?.kind==='ranged';
   function pointAim(){
@@ -131,13 +131,13 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   const actionKeys={Space:'jump',KeyK:'dive',KeyL:'dive',KeyR:'interact',ArrowUp:'jump',KeyW:'jump'};
   window.addEventListener('keydown',e=>{
     if(paused||e.target.matches?.('input,textarea,select'))return;
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyE','Digit1','Digit2','Digit3'].includes(e.code))e.preventDefault();
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyE','Digit1','Digit2'].includes(e.code))e.preventDefault();
     keys.add(e.code);
     if(!e.repeat){
       if(actionKeys[e.code])edges.add(actionKeys[e.code]);
       if(e.code==='KeyJ'||e.code==='KeyF'){attackKeys.add(e.code);if(!isGun())edges.add('attack');}
       if(e.code==='KeyE')pick(slots[(slots.indexOf(selected)+1)%slots.length]);
-      if(/^Digit[123]$/.test(e.code))pick(slots[Number(e.code.slice(-1))-1]);
+      if(/^Digit[12]$/.test(e.code))pick(slots[Number(e.code.slice(-1))-1]);
     }
   });
   window.addEventListener('keyup',e=>{
@@ -202,7 +202,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   return {
     interrupt:clear,
     syncWeapon(id){if(slots.includes(id)&&queuedWeapon===null&&id!==selected){cancelAttacks();selected=id;}},
-    reset(){clear();pick('fists');},
+    reset(){clear();pick(slots[0]);},
     pause(value){paused=value;clear();},
     sample(){
       if(paused)return {};

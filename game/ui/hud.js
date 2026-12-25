@@ -1,5 +1,5 @@
-import {defaults,tuning} from '../data/config.js?v=0.3.3';
-import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.3.3';
+import {defaults,tuning} from '../data/config.js?v=0.3.4';
+import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.3.4';
 export function setupUI(root,game,input,actions){
   const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel');
   const controls=new Map();
@@ -29,7 +29,7 @@ export function setupUI(root,game,input,actions){
       $('#'+k).style.width='calc('+Math.max(0,n)+'% - '+(n/100*2)+'px)';
       $('#'+k+'-value').textContent=Math.ceil(n)+(k==='health'?' HP':' ST');
     }
-    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.3.3 • bots idle';
+    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.3.4 • bots idle';
     $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';$('#bots').setAttribute('aria-pressed',w.botMode==='spar');
     $('[data-action=dive]').textContent=p.crouch&&p.ground?'ROLL':'DIVE';
     $('#aim-stick span').textContent=p.weapon==='pistol'?(p.aiming?'RELEASE':'AIM'):'ATTACK';

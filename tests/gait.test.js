@@ -27,7 +27,7 @@ test('recovering foot lifts and sweeps in the direction of travel even when aimi
     assert.equal(Math.sign((after.feet[1][0]-before.feet[1][0])*face),dir);
   }
 });
-test('unarmed walker faces travel; active gun aim can override facing',()=>{
+test('walker faces travel; active gun aim can override facing',()=>{
   const g=createGame(),p=g.world.player;g.world.bots=[];g.world.dummies=[];
   for(let i=0;i<15;i++)step(g,{move:1,run:true,aim:Math.PI,aiming:false});
   assert.equal(p.face,1);assert.ok(p.vx>0);

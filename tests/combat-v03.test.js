@@ -6,6 +6,7 @@ import {bodySeparation,resolveBodies} from '../game/physics/bodies.js';
 import {spawnEntity,clearSpawned,restoreTraining} from '../game/world/spawn.js';
 import {pose} from '../game/characters/animation.js';
 import {heightOf} from '../game/characters/actor.js';
+import {slots,weapons} from '../game/data/config.js';
 import {aimReticle} from '../game/render/renderer.js';
 const tick=(g,n,input={})=>{for(let i=0;i<n;i++)step(g,input);};
 test('living actor bodies separate without passing through their anchored training dummy',()=>{
@@ -19,23 +20,30 @@ test('body separation does not push a fighter through a solid wall',()=>{
   w.dummies=[];p.x=1794;b.x=1778;p.y=b.y=430;resolveBodies(w);
   assert.equal(p.x,1794);assert.ok(p.x-b.x>=bodySeparation-.1);
 });
-test('unarmed airborne attack is a kick with its own timing and stronger hit',()=>{
+test('airborne sword thrust hits at its wind-up frame, not before or twice',()=>{
   const g=createGame(),w=g.world,p=w.player,d=w.dummies[0];
-  p.x=d.x-50;p.y=d.y-20;p.ground=false;p.aim=0;
-  assert.equal(attack(p,w,g.config),true);assert.equal(p.attackKind,'kick');assert.equal(d.hp,100);
+  p.x=d.x-70;p.y=d.y-15;p.ground=false;p.aim=0;
+  assert.equal(attack(p,w,g.config),true);assert.equal(p.attackKind,'sword');assert.equal(d.hp,100);
   updateCombat(w,g.config,.06);assert.equal(d.hp,100);
-  updateCombat(w,g.config,.05);assert.equal(d.hp,84);
-  updateCombat(w,g.config,.2);assert.equal(d.hp,84);
+  updateCombat(w,g.config,.08);assert.equal(d.hp,75);
+  updateCombat(w,g.config,.2);assert.equal(d.hp,75);
 });
-test('wind-up punch is canceled when the fighter is stunned',()=>{
+test('wind-up sword thrust is canceled when the fighter is stunned',()=>{
   const g=createGame(),w=g.world,p=w.player,b=w.bots[0];p.x=b.x-45;p.aim=0;
   attack(p,w,g.config);hitActor(p,10,-1,g.config,w);updateCombat(w,g.config,.15);
   assert.equal(b.hp,100);assert.equal(p.strike,null);assert.ok(p.hitstun>0);
 });
-test('jump kick extends independent foot pose',()=>{
-  const g=createGame(),p=g.world.player;p.ground=false;p.aim=0;
-  attack(p,g.world,g.config);p.attack=p.attackDuration*.5;
-  const kick=pose(p,0);assert.ok(kick.feet[1][0]>30);
+test('sword reaches maximum extension along the aim ray at its hit frame',()=>{
+  for(const crouch of [false,true])for(const angle of [0,Math.PI/4,-Math.PI/2,Math.PI]){
+    const g=createGame(),p=g.world.player;p.crouch=crouch;p.aim=angle;
+    attack(p,g.world,g.config);
+    p.attack=p.attackDuration;const before=pose(p,0);
+    p.attack=p.attackDuration-weapons.sword.windup;const peak=pose(p,0);
+    const project=q=>q.hands[1][0]*p.face*Math.cos(angle)+(q.hands[1][1]+heightOf(p)*.53)*Math.sin(angle);
+    assert.ok(Math.abs(project(before)-16)<1e-6);assert.ok(Math.abs(project(peak)-40)<1e-6);
+    assert.ok(Math.abs(peak.hands[1][0]*p.face*Math.sin(angle)-(peak.hands[1][1]+heightOf(p)*.53)*Math.cos(angle))<1e-6);
+    p.attack=.02;assert.ok(project(pose(p,0))<18);
+  }
 });
 test('walking + dive dives, consumes stamina once and lands in a roll',()=>{
   const g=createGame(),p=g.world.player;g.world.bots=[];g.world.dummies=[];
@@ -49,11 +57,24 @@ test('dive from air moves down and low stamina prevents dive',()=>{
   step(g,{dive:true,move:1});assert.ok(p.dive&&p.vy>0);
   const h=createGame();h.world.player.stamina=5;step(h,{dive:true,move:1});assert.equal(h.world.player.dive,false);
 });
-test('tackle knocks enemy down without damage, once per dive',()=>{
+test('dive grabs one opponent, carries them until landing, and releases into knockdown while rolling',()=>{
   const g=createGame(),w=g.world,p=w.player,b=w.bots[0];
-  w.dummies=[];p.x=b.x-40;p.y=b.y=430;step(g,{dive:true,move:1});assert.equal(b.hp,100);assert.ok(b.hitstun>0);assert.ok(b.vx>0);assert.ok(b.downed);
-  assert.equal(p.tackled.filter(id=>id===b.id).length,1);
-  resolveTackles(w,g.config,new Map([[p.id,p.x-20]]));assert.equal(p.tackled.filter(id=>id===b.id).length,1);
+  w.dummies=[];p.x=b.x-40;p.y=b.y=430;const startX=b.x;
+  step(g,{dive:true,move:1});
+  assert.equal(b.hp,100);assert.equal(p.carryTarget,b.id);assert.equal(b.carriedBy,p.id);
+  assert.equal(b.downed,false);assert.equal(b.ground,false);assert.equal(b.downTime,0);
+  for(let i=0;i<10;i++){
+    step(g,{});assert.equal(b.carriedBy,p.id);assert.equal(b.downed,false);
+    assert.ok(Math.abs(b.x-p.x-32)<1e-6);assert.ok(Math.abs(b.y-p.y+3)<1e-6);
+    assert.equal(attack(b,w,g.config),false);
+  }
+  assert.ok(b.x>startX+70);assert.equal(p.tackled.length,1);
+  for(let i=0;i<90&&p.dive;i++)step(g,{});
+  assert.equal(p.dive,false);assert.ok(p.roll>0);assert.equal(p.carryTarget,null);
+  assert.equal(b.carriedBy,null);assert.equal(b.ground,true);assert.ok(b.downed);assert.equal(b.hp,100);
+  assert.ok(b.downTime>g.config.knockdownDuration-.05);assert.ok(Math.abs(pose(b,0).rot-Math.PI/2)<1e-6);
+  tick(g,30);assert.equal(p.roll,0);assert.equal(b.downed,true);
+  tick(g,60);assert.equal(b.downed,false);
 });
 test('front guard reduces damage and consumes stamina; rear attack is not blocked',()=>{
   const g=createGame(),p=g.world.player,w=g.world;
@@ -85,22 +106,20 @@ test('stationary dive reserved; crouched dive rolls even while stationary; movin
     assert.equal(a.face,dir);assert.equal(a.stamina,100-h.config.diveCost);
   }
 });
-test('air kick ignores stick angle and extends in front of facing direction',()=>{
-  for(const face of [-1,1]){
-    const g=createGame(),p=g.world.player;
-    p.face=face;p.ground=false;p.aim=face===1?Math.PI:0;
-    assert.equal(attack(p,g.world,g.config),true);assert.equal(p.attackKind,'kick');
-    assert.equal(Math.sign(Math.cos(p.attackAngle)),face);
-    p.attack=p.attackDuration*.5;assert.ok(pose(p,0).feet[1][0]>30);
-  }
+test('only sword and pistol are selectable; unarmed training targets cannot attack',()=>{
+  const g=createGame(),w=g.world,p=w.player;
+  assert.deepEqual(slots,['sword','pistol']);assert.equal(p.weapon,'sword');assert.equal(w.bots[0].weapon,'sword');
+  assert.equal(w.dummies[0].weapon,null);assert.equal(attack(w.dummies[0],w,g.config),false);
+  step(g,{weapon:'fists'});assert.equal(p.weapon,'sword');
 });
 test('pistol aim grip anchors slide to the aim line in either facing',()=>{
   for(const face of [-1,1])for(const angle of [0,Math.PI/4,-Math.PI/2,Math.PI]){
     const g=createGame(),p=g.world.player;p.face=face;p.weapon='pistol';p.aiming=true;p.aim=angle;
     const q=pose(p,0),[hx,hy]=q.hands[1],c=Math.cos(q.localAim),s=Math.sin(q.localAim);
-    const muzzleX=(hx+28*c+8*s)*face,muzzleY=hy+28*s-8*c+64*.53;
+    const muzzleX=(hx+28*c+8*q.gunFlip*s)*face,muzzleY=hy+28*s-8*q.gunFlip*c+64*.53;
     assert.ok(Math.abs(muzzleX*Math.sin(angle)-muzzleY*Math.cos(angle))<1e-6);
     assert.ok(muzzleX*Math.cos(angle)+muzzleY*Math.sin(angle)>46);
+    if(Math.abs(Math.cos(angle))>.1)assert.ok(q.gunFlip*c>0); // grip stays below the slide
   }
 });
 
@@ -108,7 +127,7 @@ test('crouching auto-guards; standing or starting crouched combat lowers guard',
   const g=createGame(),p=g.world.player;
   step(g,{crouch:true});assert.equal(p.blocking,true);assert.equal(p.crouch,true);
   step(g,{});assert.equal(p.blocking,false);
-  step(g,{crouch:true,attack:true});assert.equal(p.blocking,false);assert.equal(p.attackKind,'punch');
+  step(g,{crouch:true,attack:true});assert.equal(p.blocking,false);assert.equal(p.attackKind,'sword');
   // Aiming crouched keeps the gun usable, then resumes automatic guard.
   p.attack=0;p.cool=0;p.strike=null;
   step(g,{crouch:true,weapon:'pistol',aiming:true,aim:0});assert.equal(p.blocking,false);assert.equal(p.aiming,true);
@@ -130,12 +149,14 @@ test('tackle victim cannot control or attack in midair or during ground recovery
   tick(g,60);assert.equal(p.downed,false);assert.equal(heightOf(p),64);
   step(g,{move:-1,attack:true});assert.ok(p.vx<0);assert.ok(p.attack>0);
 });
-test('tackled dummy tips over without leaving its anchor and recovers',()=>{
+test('practice dummy can be carried and anchors at its new landing position',()=>{
   const g=createGame(),w=g.world,p=w.player,d=w.dummies[0],x=d.x;
   w.bots=[];p.x=d.x+40;p.y=d.y;
-  step(g,{move:-1,dive:true});assert.equal(d.downed,true);assert.equal(d.hp,100);assert.equal(d.x,x);
-  tick(g,20);assert.equal(d.downed,true);assert.ok(Math.abs(pose(d,0).rot+Math.PI/2)<1e-6);assert.equal(d.x,x);
-  tick(g,70);assert.equal(d.downed,false);assert.equal(d.x,x);
+  step(g,{move:-1,dive:true});assert.equal(d.carriedBy,p.id);assert.equal(d.downed,false);assert.equal(d.hp,100);
+  tick(g,25);assert.equal(d.carriedBy,null);assert.equal(d.downed,true);assert.equal(d.ground,true);
+  assert.ok(Math.abs(pose(d,0).rot+Math.PI/2)<1e-6);assert.ok(d.x<x-50);
+  const landing=d.x;
+  tick(g,70);assert.equal(d.downed,false);assert.equal(d.x,landing);
 });
 test('guarded tackle still knocks down without damage while reducing knockback',()=>{
   const g=createGame(),p=g.world.player;
@@ -158,4 +179,41 @@ test('pistol-only crosshair stays 12 units beyond the muzzle in any aim directio
   }
   p.aiming=false;assert.equal(aimReticle(p),null);p.aiming=true;p.weapon='sword';assert.equal(aimReticle(p),null);
   p.weapon='pistol';p.downed=true;assert.equal(aimReticle(p),null);
+});
+
+test('interrupted dive drops victim safely and clears both carry links',()=>{
+  const g=createGame(),w=g.world,p=w.player,b=w.bots[0];w.dummies=[];
+  p.x=b.x-40;p.y=b.y=430;step(g,{move:1,dive:true});assert.equal(b.carriedBy,p.id);
+  hitActor(p,10,-1,g.config,w);
+  assert.equal(p.carryTarget,null);assert.equal(b.carriedBy,null);assert.equal(b.downed,true);
+  tick(g,120);assert.equal(b.downed,false);assert.equal(b.ground,true);
+});
+test('carry collision cannot move opponent through solid walls',()=>{
+  const g=createGame(),w=g.world,p=w.player,b=w.bots[0];w.dummies=[];w.bots=[b];
+  p.x=1720;b.x=1760;p.y=b.y=430;step(g,{move:1,dive:true});assert.equal(b.carriedBy,p.id);
+  for(let i=0;i<60;i++){step(g,{});assert.ok(b.x<=1794.001);assert.ok(p.x<=1794.001);}
+  assert.equal(b.carriedBy,null);assert.equal(p.carryTarget,null);
+});
+test('extended aerial carry remains attached beyond tackle capture window and releases at touchdown',()=>{
+  const g=createGame(),w=g.world,p=w.player,b=w.bots[0];w.dummies=[];w.bots=[b];
+  w.platforms=w.platforms.filter(q=>q.id==='ground');
+  p.x=500;b.x=540;p.y=b.y=0;p.ground=b.ground=false;
+  step(g,{move:1,dive:true});assert.equal(b.carriedBy,p.id);
+  while(p.dive&&p.diveTime<.65)step(g,{});
+  assert.ok(p.diveTime>.6);assert.equal(b.carriedBy,p.id);assert.equal(b.downed,false);
+  for(let i=0;i<120&&p.dive;i++)step(g,{});
+  assert.equal(b.carriedBy,null);assert.equal(b.downed,true);assert.equal(b.ground,true);assert.ok(p.roll>0);
+});
+test('backward gun recoil after facing changes keeps grip down and muzzle on shot axis',()=>{
+  for(const dir of [-1,1]){
+    const g=createGame(),w=g.world,p=w.player;w.bots=[];w.dummies=[];
+    const angle=dir===1?Math.PI:0;
+    step(g,{weapon:'pistol',move:dir,aim:angle,aiming:true});
+    step(g,{move:dir,aim:angle,fire:true});
+    step(g,{move:dir});
+    assert.equal(p.face,dir);assert.ok(p.attack>0);
+    const q=pose(p,0);assert.equal(q.gunFlip,-1);
+    assert.ok(q.gunFlip*Math.cos(q.localAim)>0);
+    assert.equal(Math.sign(Math.cos(q.localAim)*p.face),-dir);
+  }
 });

@@ -1,5 +1,5 @@
-import {pose} from '../characters/animation.js?v=0.3.3';
-import {rounded,ellipse} from './shapes.js?v=0.3.3';
+import {pose} from '../characters/animation.js?v=0.3.4';
+import {rounded,ellipse} from './shapes.js?v=0.3.4';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time){
@@ -25,26 +25,29 @@ export function drawActor(g,a,time){
     g.beginPath();g.moveTo(0,headH*.78);g.quadraticCurveTo(5,headH*.82,9,headH*.77);g.strokeStyle='#8c6552';g.lineWidth=1.5;g.stroke();
   }
   g.restore();
-  const [hx,hy]=p.hands[1],{localAim,power,progress}=p;
-  const weapon=a.attack>0?(a.attackKind==='punch'||a.attackKind==='kick'?'fists':a.attackKind):a.weapon;
-  if(weapon==='fists'){
-    const angle=localAim,dist=a.attackKind==='punch'&&a.attack>0?28*power:0;
-    rounded(g,hx-6+Math.cos(angle)*dist,hy-6+Math.sin(angle)*dist,13,13,5,skin,outline);
+  const [hx,hy]=p.hands[1],{localAim,gunFlip,power}=p;
+  // Tuck weapons away while diving, rolling, carrying/being carried or
+  // incapacitated. Empty hands here are visual only, never a weapon slot.
+  const weapon=a.dive||a.roll>0||a.downed||a.carriedBy||a.hp<=0?null:(a.attack>0?a.attackKind:a.weapon);
+  if(!weapon){
+    rounded(g,hx-6,hy-6,13,13,5,skin,outline);
   }else{
     g.save();g.translate(hx,hy);
     if(weapon==='pistol'){
-      g.rotate(localAim);g.translate(-power*5,0);
+      g.rotate(localAim);g.scale(1,gunFlip);g.translate(-power*5,0);
       // Grip centered under the fist, with the heel visible below the fingers.
       rounded(g,-5,-4,10,17,2,'#344b58',outline);
       rounded(g,-5,-13,33,10,3,'#526977',outline);
       rounded(g,1,-12,24,3,1,'#8b9da4');
-      rounded(g,5,-3,9,8,3,'#344b58',outline); // trigger guard ahead of the grip
+      rounded(g,5,-3,9,8,3,'#344b58',outline);
       rounded(g,7,-2,5,4,1,'#6d8695');
     }else{
-      const sweep=a.attack>0?(-1.1+2.2*progress):-.85;
-      g.rotate(localAim+sweep);rounded(g,8,-5,40,10,3,'#cfdde0',outline);
-      rounded(g,13,-4,31,3,1,'#ffffff');rounded(g,4,-11,5,22,2,'#bd924d',outline);
-      rounded(g,-5,-4,12,8,2,'#74503c',outline);
+      // Pointed blade and a straight thrust, not an angular sweep.
+      g.rotate(a.attack>0?localAim:-.85);
+      g.beginPath();g.moveTo(8,-4.5);g.lineTo(41,-4.5);g.lineTo(48,0);g.lineTo(41,4.5);g.lineTo(8,4.5);g.closePath();
+      g.fillStyle='#cfdde0';g.fill();g.strokeStyle=outline;g.lineWidth=1.7;g.stroke();
+      rounded(g,13,-3.5,29,2.5,1,'#ffffff');rounded(g,4,-11,5,22,2,'#bd924d',outline);
+      rounded(g,-6,-4,12,8,2,'#74503c',outline);
     }
     rounded(g,-6,-6,12,12,5,skin,outline);g.restore();
   }
@@ -54,7 +57,7 @@ export function drawActor(g,a,time){
   }
   g.restore();
   if(a.type!=='player'){
-    const y=a.y-(a.crouch||a.dive||a.roll>0||a.downed?54:79);
+    const y=a.y-(a.crouch||a.dive||a.roll>0||a.downed||a.carriedBy?54:79);
     rounded(g,a.x-23,y,46,5,2,'#2037479c');
     rounded(g,a.x-22,y+1,44*a.hp/100,3,1,a.type==='dummy'?'#e1b96b':'#e36c65');
     if(a.type==='dummy'){g.fillStyle='#385360';g.font='600 10px system-ui';g.textAlign='center';g.fillText('DUMMY',a.x,y-4);}
