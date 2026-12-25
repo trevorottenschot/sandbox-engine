@@ -1,12 +1,13 @@
-import {setupLevelUI} from './levels.js?v=0.5.0';
-import {setupCrafting} from './crafting.js?v=0.5.0';
-import {beginBuild,cancelBuild} from '../building/placement.js?v=0.5.0';
-import {setupInventory} from './inventory.js?v=0.5.0';
-import {items,releaseAim} from '../data/items.js?v=0.5.0';
-import {defaults,tuning} from '../data/config.js?v=0.5.0';
-import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.5.0';
+import {setupArcade} from './arcade.js?v=0.6.0';
+import {setupLevelUI} from './levels.js?v=0.6.0';
+import {setupCrafting} from './crafting.js?v=0.6.0';
+import {beginBuild,cancelBuild} from '../building/placement.js?v=0.6.0';
+import {setupInventory} from './inventory.js?v=0.6.0';
+import {items,releaseAim} from '../data/items.js?v=0.6.0';
+import {defaults,tuning} from '../data/config.js?v=0.6.0';
+import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.6.0';
 export function setupUI(root,game,input,actions){
-  const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel'),inventoryPanel=$('#inventory-panel'),craftPanel=$('#craft-panel'),mapsPanel=$('#maps-panel'),editorPanel=$('#level-editor');
+  const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel'),inventoryPanel=$('#inventory-panel'),craftPanel=$('#craft-panel'),mapsPanel=$('#maps-panel'),editorPanel=$('#level-editor'),arcadePanel=$('#arcade-panel');
   const inventory=setupInventory(root,game);
   function stopBuild(){cancelBuild(game.world);input.interrupt();}
   const crafting=setupCrafting(root,game,{
@@ -20,14 +21,18 @@ export function setupUI(root,game,input,actions){
     value.textContent=slider.value;slider.oninput=()=>{game.config[key]=Number(slider.value);value.textContent=slider.value;};
     label.append(name,value,slider);sliders.append(label);controls.set(key,{slider,value});
   }
-  function panel(which){stopBuild();mapsPanel.hidden=which!=='maps';editorPanel.hidden=which!=='editor';craftPanel.hidden=which!=='craft';settings.hidden=which!=='tune';spawnPanel.hidden=which!=='spawn';inventoryPanel.hidden=which!=='inventory';inventory.clear();input.pause(!!which);actions.pause(!!which);inventory.update();crafting.update();}
+  function panel(which){stopBuild();arcadePanel.hidden=which!=='arcade';mapsPanel.hidden=which!=='maps';editorPanel.hidden=which!=='editor';craftPanel.hidden=which!=='craft';settings.hidden=which!=='tune';spawnPanel.hidden=which!=='spawn';inventoryPanel.hidden=which!=='inventory';inventory.clear();input.pause(!!which);actions.pause(!!which);inventory.update();crafting.update();}
   const levels=setupLevelUI(root,game,{show:panel,play:level=>{panel(null);input.reset();actions.load(level);}});
+  const arcade=setupArcade(root,game,{lan:actions.lan,show:panel,practice:actions.practice,training:actions.training,events:actions.arcadeEvents});
+  $('#arcade').onclick=arcade.open;
   $('#maps').onclick=levels.openMaps;$('#maps-close').onclick=()=>panel(null);
   $('#tune').onclick=()=>panel('tune');$('#close').onclick=()=>panel(null);
   $('#bag').onclick=()=>panel('inventory');$('#inventory-close').onclick=()=>panel(null);
   $('#craft').onclick=()=>panel('craft');$('#craft-close').onclick=()=>panel(null);
   window.addEventListener('keydown',e=>{
     if(e.repeat||e.target.matches?.('input,textarea,select'))return;
+    if(!arcadePanel.hidden){if(e.code==='Escape')panel(null);return;}
+    if(game.world.match)return;
     if(!editorPanel.hidden){if(e.code==='Escape')levels.openMaps();return;}
     if(!mapsPanel.hidden){if(e.code==='Escape')panel(null);return;}
     if(e.code==='KeyI'&&settings.hidden&&spawnPanel.hidden&&craftPanel.hidden){e.preventDefault();panel(inventoryPanel.hidden?'inventory':null);}
@@ -48,12 +53,14 @@ export function setupUI(root,game,input,actions){
   $('#heal').onclick=()=>{restoreTraining(game.world);$('#spawn-feedback').textContent='Actors restored';};
   $('#clear-spawned').onclick=()=>{clearSpawned(game.world);$('#spawn-feedback').textContent='Spawned objects removed';};
   return ()=>{
-    levels.draw();const w=game.world,p=w.player;input.syncSelection(p);inventory.update();crafting.update();
+    levels.draw();arcade.update();const w=game.world,p=w.player;
+    for(const id of ['bots','tune','spawn','craft','maps','bag'])$('#'+id).hidden=!!w.match;
+    $('#reset').hidden=!!actions.lan.session;input.syncSelection(p,actions.lan.active);inventory.update();crafting.update();
     for(const [k,n] of [['health',p.hp],['stamina',p.stamina]]){
       $('#'+k).style.width='calc('+Math.max(0,n)+'% - '+(n/100*2)+'px)';
       $('#'+k+'-value').textContent=Math.ceil(n)+(k==='health'?' HP':' ST');
     }
-    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.5.0 · '+(w.level.name??'Training Grounds');
+    $('#status').textContent=w.match?'v0.6.0 · '+w.player.name:p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.6.0 · '+(w.level.name??'Training Grounds');
     $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';$('#bots').setAttribute('aria-pressed',w.botMode==='spar');
     $('[data-action=dive]').textContent=p.crouch&&p.ground?'ROLL':'DIVE';
     const firearm=items[p.weapon]?.kind==='ranged',activeTouchAim=firearm&&input.touchAiming()&&p.aiming&&!w.build;

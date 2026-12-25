@@ -1,10 +1,10 @@
-import {actors} from '../world/world.js?v=0.5.0';
-import {heightOf} from '../characters/actor.js?v=0.5.0';
-import {bodySeparation,verticallyOverlap} from '../physics/bodies.js?v=0.5.0';
-import {moveAndCollide} from '../physics/collision.js?v=0.5.0';
+import {actors,canFight} from '../world/world.js?v=0.6.0';
+import {heightOf} from '../characters/actor.js?v=0.6.0';
+import {bodySeparation,verticallyOverlap} from '../physics/bodies.js?v=0.6.0';
+import {moveAndCollide} from '../physics/collision.js?v=0.6.0';
 
 const carryDistance=32;
-const eligible=(a,b)=>b!==a&&b.hp>0&&!b.downed&&!b.carriedBy&&!b.carryTarget&&(a.type==='player'?b.type!=='player':b.type==='player');
+const eligible=(a,b,w)=>canFight(a,b,w)&&!(b.invulnerable>0)&&!b.downed&&!b.carriedBy&&!b.carryTarget;
 
 function grab(a,b){
   a.carryTarget=b.id;a.tackled.push(b.id);
@@ -70,7 +70,7 @@ export function resolveTackles(w,cfg,previous,dt=1/60){
     if(!a.tackleActive||a.hp<=0||a.carriedBy||a.tackled.length)continue;
     const old=previous.get(a.id)??a.x,dir=a.diveDir;
     const candidates=list.filter(b=>{
-      if(!eligible(a,b)||!verticallyOverlap(a,b))return false;
+      if(!eligible(a,b,w)||!verticallyOverlap(a,b))return false;
       const before=(b.x-old)*dir,after=(b.x-a.x)*dir;
       return before>=-6&&after<=bodySeparation&&after>=-bodySeparation;
     }).sort((b,c)=>Math.abs(b.x-old)-Math.abs(c.x-old));

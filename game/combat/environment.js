@@ -1,11 +1,11 @@
-import {objectTypes} from '../data/objects.js?v=0.5.0';
-import {dynamicProps} from '../world/objects.js?v=0.5.0';
-import {makeStack} from '../items/inventory.js?v=0.5.0';
-import {addPickup} from '../items/ground.js?v=0.5.0';
-import {impulseProp} from '../physics/props.js?v=0.5.0';
-import {segmentBox} from '../physics/collision.js?v=0.5.0';
-import {heightOf} from '../characters/actor.js?v=0.5.0';
-import {actors} from '../world/world.js?v=0.5.0';
+import {objectTypes} from '../data/objects.js?v=0.6.0';
+import {dynamicProps} from '../world/objects.js?v=0.6.0';
+import {makeStack} from '../items/inventory.js?v=0.6.0';
+import {addPickup} from '../items/ground.js?v=0.6.0';
+import {impulseProp} from '../physics/props.js?v=0.6.0';
+import {segmentBox} from '../physics/collision.js?v=0.6.0';
+import {heightOf} from '../characters/actor.js?v=0.6.0';
+import {actors} from '../world/world.js?v=0.6.0';
 function feedback(w,p,text,color='#f5dd94'){
   w.effects.push({x:p.x,y:p.y-p.h-8,t:.65,max:.65,color,kind:'text',label:text});
 }

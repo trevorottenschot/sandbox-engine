@@ -1,13 +1,14 @@
-import {defaults} from '../data/config.js?v=0.5.0';
-import {grenadeTrajectory} from '../combat/grenades.js?v=0.5.0';
-import {drawStructure,drawBuildPreview} from './building.js?v=0.5.0';
-import {drawEnvironment} from './environment.js?v=0.5.0';
-import {items,weapons} from '../data/items.js?v=0.5.0';
-import {drawItem} from './items.js?v=0.5.0';
-import {actors} from '../world/world.js?v=0.5.0';
-import {rounded,ellipse} from './shapes.js?v=0.5.0';
-import {heightOf} from '../characters/actor.js?v=0.5.0';
-import {drawActor} from './character.js?v=0.5.0';
+import {defaults} from '../data/config.js?v=0.6.0';
+import {grenadeTrajectory} from '../combat/grenades.js?v=0.6.0';
+import {drawStructure,drawBuildPreview} from './building.js?v=0.6.0';
+import {drawEnvironment} from './environment.js?v=0.6.0';
+import {items,weapons} from '../data/items.js?v=0.6.0';
+import {drawItem} from './items.js?v=0.6.0';
+import {actors} from '../world/world.js?v=0.6.0';
+import {rounded,ellipse} from './shapes.js?v=0.6.0';
+import {heightOf} from '../characters/actor.js?v=0.6.0';
+import {drawMatchWorld,drawMatchActors} from './match.js?v=0.6.0';
+import {drawActor} from './character.js?v=0.6.0';
 function background(g,c,w){
   const sky=g.createLinearGradient(0,0,0,c.height);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,c.height);
@@ -91,10 +92,11 @@ function drawGrenadeGuide(g,points){
 }
 export function render(g,w,c,cfg=defaults){
   g.setTransform(c.scale,0,0,c.scale,0,0);background(g,c,w);
-  g.save();g.translate(-c.x,-(c.y??0));terrain(g,w,c);ladders(g,w,c);drawEnvironment(g,w,c);
+  g.save();g.translate(-c.x,-(c.y??0));terrain(g,w,c);ladders(g,w,c);drawMatchWorld(g,w);drawEnvironment(g,w,c);
   for(const item of w.pickups)drawPickup(g,item,w.time);
   for(const b of w.grenades){g.save();g.translate(b.x,b.y);g.rotate(w.time*8);drawItem(g,'grenade');g.restore();}
   for(const a of actors(w).sort((a,b)=>a.y-b.y))drawActor(g,a,w.time,a===w.player&&!!w.build);
+  drawMatchActors(g,w);
   for(const s of w.shots){
     g.strokeStyle='#fff3a4';g.lineWidth=3;g.beginPath();g.moveTo(s.x,s.y);g.lineTo(s.x-s.vx*.018,s.y-s.vy*.018);g.stroke();
   }

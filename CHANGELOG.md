@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — Arcade modes and LAN multiplayer
+
+- Added four original modes and levels: Crystal Rush, Foundry Brawl, Flag Raid and Ridge Run. Practice versus bots on GitHub Pages, or 2–4 human participants over a local network.
+- Zero-dependency Node LAN server with host-created rooms, invite codes, optional bot fill, 60 Hz authoritative simulation and 30 Hz state snapshots. Independent touch/keyboard inputs, camera, inventory and match scores for each device.
+- Shared match lifecycle, countdowns, respawns, scoring, team rules, checkpoints, race boosts, and match results. Training/editor modes remain available.
+- Added rule, multi-actor, input buffer and two-client LAN integration tests. Current LAN limitations: trusted local networks only, no public-internet deployment, no split-screen, no cross-refresh reconnection, no snapshot interpolation.
+
 ## 0.5.0 — Level editor and map playground
 
 - Added a Maps menu, original Training Grounds, and Hollow Trail with vertical exploration and ladders. Reset restores the current map.

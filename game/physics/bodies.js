@@ -1,18 +1,19 @@
-import {actors} from '../world/world.js?v=0.5.0';
-import {heightOf,halfWidth} from '../characters/actor.js?v=0.5.0';
-import {horizontalPosition} from './collision.js?v=0.5.0';
+import {actors} from '../world/world.js?v=0.6.0';
+import {heightOf,halfWidth} from '../characters/actor.js?v=0.6.0';
+import {horizontalPosition} from './collision.js?v=0.6.0';
 export const bodySeparation=halfWidth*2+4;
 export function verticallyOverlap(a,b){
   return a.y>b.y-heightOf(b)+4&&b.y>a.y-heightOf(a)+4;
 }
 export function resolveBodies(w){
+  if(w.match?.mode==='race')return;
   const list=actors(w).filter(a=>a.hp>0&&!a.downed&&!a.carriedBy);
   // Multiple passes handle a player pressed against two bodies or a wall.
   // Defeated, carried and knocked-down bodies are non-solid; upright training dummies are anchored.
   for(let pass=0;pass<4;pass++){
     for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
       let a=list[i],b=list[j];
-      if(!verticallyOverlap(a,b))continue;
+      if(w.match?.mode==='flags'&&a.team===b.team||!verticallyOverlap(a,b))continue;
       if(a.x>b.x||(a.x===b.x&&a.id>b.id))[a,b]=[b,a];
       const depth=bodySeparation-(b.x-a.x);if(depth<=.01)continue;
       const ma=a.type==='dummy'?0:1,mb=b.type==='dummy'?0:1;if(ma+mb===0)continue;

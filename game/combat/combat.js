@@ -1,15 +1,15 @@
-import {items,weapons} from '../data/items.js?v=0.5.0';
-import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.5.0';
-import {collectNearby} from '../items/ground.js?v=0.5.0';
-import {allObjects,objectBox} from '../world/objects.js?v=0.5.0';
-import {damageObject,resolveBlasts} from './environment.js?v=0.5.0';
-export {damageObject} from './environment.js?v=0.5.0';
-import {throwGrenade,updateGrenades} from './grenades.js?v=0.5.0';
-import {heightOf} from '../characters/actor.js?v=0.5.0';
-import {segmentBox} from '../physics/collision.js?v=0.5.0';
-import {releaseCarry} from './tackle.js?v=0.5.0';
-export {resolveTackles} from './tackle.js?v=0.5.0';
-import {actors} from '../world/world.js?v=0.5.0';
+import {items,weapons} from '../data/items.js?v=0.6.0';
+import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.6.0';
+import {collectNearby} from '../items/ground.js?v=0.6.0';
+import {allObjects,objectBox} from '../world/objects.js?v=0.6.0';
+import {damageObject,resolveBlasts} from './environment.js?v=0.6.0';
+export {damageObject} from './environment.js?v=0.6.0';
+import {throwGrenade,updateGrenades} from './grenades.js?v=0.6.0';
+import {heightOf} from '../characters/actor.js?v=0.6.0';
+import {segmentBox} from '../physics/collision.js?v=0.6.0';
+import {releaseCarry} from './tackle.js?v=0.6.0';
+export {resolveTackles} from './tackle.js?v=0.6.0';
+import {actors,canFight} from '../world/world.js?v=0.6.0';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
 function effect(w,x,y,color,kind='impact',label=''){
   w.effects.push({x,y,t:kind==='text'?.65:.25,max:kind==='text'?.65:.25,color,kind,label});
@@ -18,7 +18,7 @@ function frontGuard(a,dir){
   return a.blocking&&a.stamina>=8&&a.face===-Math.sign(dir);
 }
 export function hitActor(a,damage,dir,cfg,w,{strength=1,stun=.23,launch=-140,tackle=false}={}){
-  if(a.hp<=0)return false;
+  if(a.hp<=0||a.invulnerable>0||w.match?.mode==='race')return false;
   const blocked=frontGuard(a,dir);
   if(blocked){a.stamina=Math.max(0,a.stamina-(tackle?20:Math.max(8,damage*.75)));a.staminaDelay=.55;damage=Math.round(damage*.25);strength*=.28;stun*=.35;launch=0;}
   a.reload=0;a.burst=null;a.hp=Math.max(0,a.hp-damage);a.flash=.15;a.impact=blocked?.13:.28;a.hitDirection=dir||1;
@@ -44,7 +44,7 @@ export function hitActor(a,damage,dir,cfg,w,{strength=1,stun=.23,launch=-140,tac
   effect(w,a.x,a.y-heightOf(a)-8,color,'text',tackle?'TAKEDOWN':blocked?'BLOCK '+damage:String(damage));
   return true;
 }
-function targets(a,w){return actors(w).filter(b=>b!==a&&b.hp>0&&(a.type==='player'?b.type!=='player':b.type==='player'));}
+function targets(a,w){return actors(w).filter(b=>canFight(a,b,w));}
 function strikeMelee(a,w,cfg,move){
   const {angle,range,damage}=move,dx=Math.cos(angle),dy=Math.sin(angle);
   const y=a.y-heightOf(a)*.53,endX=a.x+dx*range,endY=y+dy*range;
@@ -78,7 +78,7 @@ export function startReload(a,w){
   a.reload=d.reload;a.attack=0;a.strike=null;a.aiming=false;return true;
 }
 export function attack(a,w,cfg){
-  if(incapacitated(a)||a.cool>0||a.blocking||a.reload>0||a.burst)return false;
+  if(w.match?.mode==='race'||incapacitated(a)||a.cool>0||a.blocking||a.reload>0||a.burst)return false;
   const def=items[a.weapon];if(!def||a.inventory&&activeStack(a)?.id!==a.weapon)return false;
   if(def.kind==='consumable'){
     if(a.hp>=100)return false;
@@ -145,9 +145,8 @@ export function updateCombat(w,cfg,dt){
   updateGrenades(w,cfg,dt);resolveBlasts(w,cfg,hitActor);
   w.effects=w.effects.filter(e=>(e.t-=dt)>0);
 }
-export function interact(w){
-  const p=w.player;if(p.hp<=0||p.downed||p.carriedBy)return;
-  const pickup=collectNearby(w);
+export function interact(w,p=w.player){if(p.hp<=0||p.downed||p.carriedBy)return;
+  const pickup=collectNearby(w,p);
   if(pickup){effect(w,p.x,p.y-72,'#f5dd94','text',pickup.count?('+'+pickup.count+' '+items[pickup.id].label):'PACK FULL');return;}
   const nearby=w.dummies.find(d=>Math.abs(d.x-p.x)<105&&Math.abs(d.y-p.y)<85);
   if(nearby&&!nearby.carriedBy){nearby.hp=100;nearby.flash=.15;nearby.impact=0;nearby.downed=false;nearby.downTime=0;nearby.downElapsed=0;return;}

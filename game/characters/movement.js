@@ -1,8 +1,8 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.5.0';
-import {weapons,releaseAim} from '../data/items.js?v=0.5.0';
-import {tickKnockdown} from './actor.js?v=0.5.0';
-import {tryClimb} from './ladder.js?v=0.5.0';
-import {advanceGait} from './animation.js?v=0.5.0';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.6.0';
+import {weapons,releaseAim} from '../data/items.js?v=0.6.0';
+import {tickKnockdown} from './actor.js?v=0.6.0';
+import {tryClimb} from './ladder.js?v=0.6.0';
+import {advanceGait} from './animation.js?v=0.6.0';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -57,7 +57,7 @@ export function moveActor(a,input,world,cfg,dt){
   if(a.staminaDelay<=0&&a.roll<=0&&!a.dive&&!a.blocking)a.stamina+=cfg.staminaRegen*dt;
   a.stamina=clamp(a.stamina,0,100);
   const movementMultiplier=Math.min(a.crouch||a.blocking?cfg.crouchMultiplier:1,a.aiming?cfg.aimSpeedMultiplier:1);
-  const target=dir*cfg.speed*movementMultiplier;
+  const target=dir*cfg.speed*movementMultiplier*(a.speedBoost>0?1.5:1);
   // Enter aim immediately instead of sliding at the old walking speed.
   if(a.aiming)a.vx=clamp(a.vx,-cfg.speed*movementMultiplier,cfg.speed*movementMultiplier);
   if(a.dive){a.diveTime+=dt;a.tackleActive=a.diveTime<=.6;a.vx=a.diveDir*cfg.diveSpeed*(a.diveTime>.6?.55:1);}

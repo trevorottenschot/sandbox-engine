@@ -1,13 +1,13 @@
-import {items} from '../data/items.js?v=0.5.0';
-import {addItem,syncEquipment,takeSlot} from './inventory.js?v=0.5.0';
-import {propSurfaces} from '../world/objects.js?v=0.5.0';
-import {segmentBox} from '../physics/collision.js?v=0.5.0';
+import {items} from '../data/items.js?v=0.6.0';
+import {addItem,syncEquipment,takeSlot} from './inventory.js?v=0.6.0';
+import {propSurfaces} from '../world/objects.js?v=0.6.0';
+import {segmentBox} from '../physics/collision.js?v=0.6.0';
 export function addPickup(w,stack,x,y,spawned=false){
   if(!stack||!items[stack.id])return null;
   const item={id:'item-'+w.nextEntityId++,stack:{...stack},x,y,vy:0,spawned};w.pickups.push(item);return item;
 }
-export function collectNearby(w){
-  const a=w.player,fromY=a.y-18;
+export function collectNearby(w,a=w.player){
+  const fromY=a.y-18;
   const found=w.pickups.filter(p=>Math.abs(p.x-a.x)<90&&Math.abs(p.y-a.y)<70&&
     !w.platforms.some(q=>q.kind==='solid'&&segmentBox(a.x,fromY,p.x,p.y-8,q)<1))
     .sort((x,y)=>Math.hypot(x.x-a.x,x.y-a.y)-Math.hypot(y.x-a.x,y.y-a.y))[0];
@@ -16,8 +16,7 @@ export function collectNearby(w){
   if(remaining)found.stack.count=remaining;else w.pickups=w.pickups.filter(p=>p!==found);
   syncEquipment(a);return {id:found.stack.id,count:count-remaining,full:remaining>0};
 }
-export function dropSlot(w,index,count=Infinity){
-  const a=w.player;if(a.hp<=0||a.downed||a.carriedBy)return false;
+export function dropSlot(w,index,count=Infinity,a=w.player){if(a.hp<=0||a.downed||a.carriedBy)return false;
   const stack=takeSlot(a.inventory,index,count);if(!stack)return false;
   // Drop at the player's feet so the item cannot appear on the other side of a wall.
   addPickup(w,stack,a.x,a.y-6);syncEquipment(a,index===a.inventory.selected);return true;

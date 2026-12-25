@@ -1,8 +1,32 @@
-# Sandbox Engine · v0.5.0
+# Sandbox Engine · v0.6.0
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
 **Play:** https://trevorottenschot.github.io/sandbox-engine/
+
+## Arcade multiplayer (v0.6)
+
+The Arcade menu offers four original competitive modes. They share the movement, physics, animation, UI and combat systems, but have distinct objectives and maps:
+
+| Mode | Objective | First map |
+| --- | --- | --- |
+| Crystal Rush | Collect 12 glowing crystals before anyone else; knockout costs up to two crystals | Crystal Courtyard |
+| Foundry Brawl | Three lives each; last survivor wins | Foundry Yard |
+| Flag Raid | Blue vs. Red, steal the enemy flag, carry it home while your own is safe; three captures wins | Twin Outposts |
+| Ridge Run | Pass four checkpoints, use boost pads and clear hurdles; first across the finish wins | Ridge Relay |
+
+All four are playable as practice against bots on GitHub Pages. For human multiplayer (2–4 participants), run the free LAN server on a computer:
+
+1. Install Node.js 20 or newer if it is not already installed. Download/clone this GitHub repository and open a terminal in its root folder.
+2. Run `npm run lan`. There are no package dependencies to install.
+3. The terminal prints a local address such as `http://192.168.1.42:8080`. On each phone or computer connected to the same Wi-Fi, open that actual address in its web browser. On the host computer, `http://localhost:8080` also works.
+4. Tap **Arcade** on the host, choose a mode, enter a name and select **Host LAN room**. Share the five-character room code. Other players enter their names and code, then tap **Join room**.
+5. Host taps **Start match**. With Fill empty slots enabled, bots occupy unfilled seats. Disable it for a human-only match (Flag Raid requires 2 or 4 entrants).
+6. The host can open Arcade and select Rematch after a match ends. Leave the room and start another to change modes. The host computer's terminal needs to remain open.
+
+If connection fails, check that all devices share the same local network, use the IP and port printed by the host, allow the local server through your private-network firewall, and confirm the Wi-Fi is not a guest network with client isolation. GitHub Pages is static and cannot host LAN rooms; open the host's HTTP address directly. This experimental server is for trusted local networks only; **do not forward port 8080 or expose it on the public internet**. Internet play, matchmaking, encryption, reconnect/resume across page reloads, split-screen and server authentication are later milestones.
+
+The Node HTTP server owns the 60 Hz simulation. Browser clients send sanitized held inputs and latched button edges at up to 30 Hz; the server distributes authoritative world snapshots over Server-Sent Events at 30 Hz. Every client has its own camera and touch/desktop controls. Inputs expire after 650 ms. Match rules and maps are in `game/match/`; `server/lan.js` is transport and room management only. No paid hosting or third-party signaling service is required. No client prediction/interpolation yet; fast Wi-Fi recommended.
 
 ## Controls
 

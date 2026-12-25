@@ -6,7 +6,7 @@
 4. **Items (v0.4.0 foundation):** complete item catalog, actual six-slot hotbar, stackable inventory, pickups/drops, ammo/reload, basic melee tools, grenades and potion. v0.4.1 adds tree/stone harvesting into the item system. v0.4.2 adds recipe transactions, four craftable structures, snapped previews and placement collision. Next: dismantling, durability, support, runtime persistence, equipment and recipe progression.
 5. **Creation tools:** v0.5.0 adds the level editor, map selection, local map saves, JSON import/export, undo/redo and immediate playtest. Next: reusable object presets, item/weapon and character editors.
 6. **Adventure:** enemy behaviors/pathfinding, procedural biomes, quests, survival and progression.
-7. **Networking:** host-authoritative simulation, state snapshots, input sequence numbers, local/co-op/competitive modes, security and latency testing.
+7. **Arcade / networking (v0.6.0):** four original competitive modes, LAN rooms, host-authoritative simulation, input sequence numbers and state snapshots. Next: LAN playtesting, split-screen, objective-aware AI, smoother snapshot interpolation, and only then secured internet/co-op/competitive networking. Survival progression follows arcade playtesting.
 8. **Distribution:** evaluate native packaging or Godot migration only as needed; preserve portable data and simulation specifications.
 
 Each milestone should preserve playability on GitHub Pages and be tested on mobile. Avoid adding major systems until movement and combat feel right.

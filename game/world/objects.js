@@ -1,4 +1,4 @@
-import {objectTypes} from '../data/objects.js?v=0.5.0';
+import {objectTypes} from '../data/objects.js?v=0.6.0';
 export function createObject(type,id,x,y,options={}){
   const d=objectTypes[type];if(!d)return null;
   return {id,type,x,y,w:d.w,h:d.h,hp:d.hp,maxHp:d.hp,vx:0,vy:0,ground:true,groundId:null,flash:0,impactCooldown:0,spawned:false,...options};
