@@ -1,13 +1,13 @@
-import {defaults} from '../data/config.js?v=0.4.4';
-import {grenadeTrajectory} from '../combat/grenades.js?v=0.4.4';
-import {drawStructure,drawBuildPreview} from './building.js?v=0.4.4';
-import {drawEnvironment} from './environment.js?v=0.4.4';
-import {items,weapons} from '../data/items.js?v=0.4.4';
-import {drawItem} from './items.js?v=0.4.4';
-import {actors} from '../world/world.js?v=0.4.4';
-import {rounded,ellipse} from './shapes.js?v=0.4.4';
-import {heightOf} from '../characters/actor.js?v=0.4.4';
-import {drawActor} from './character.js?v=0.4.4';
+import {defaults} from '../data/config.js?v=0.4.5';
+import {grenadeTrajectory} from '../combat/grenades.js?v=0.4.5';
+import {drawStructure,drawBuildPreview} from './building.js?v=0.4.5';
+import {drawEnvironment} from './environment.js?v=0.4.5';
+import {items,weapons} from '../data/items.js?v=0.4.5';
+import {drawItem} from './items.js?v=0.4.5';
+import {actors} from '../world/world.js?v=0.4.5';
+import {rounded,ellipse} from './shapes.js?v=0.4.5';
+import {heightOf} from '../characters/actor.js?v=0.4.5';
+import {drawActor} from './character.js?v=0.4.5';
 function background(g,c){
   const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,500);

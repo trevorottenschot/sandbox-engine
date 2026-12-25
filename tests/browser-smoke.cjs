@@ -119,10 +119,16 @@ const assert=require('node:assert/strict');
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await mobile.waitForTimeout(100);
     for(const id of ['move-stick','aim-stick'])assert.equal(await mobile.locator('#'+id+' .knob').evaluate(k=>k.style.transform),'');
-    assert.equal(await mobile.locator('#aim-stick span').innerText(),'AIMING');
+    assert.equal(await mobile.locator('#aim-stick span').innerText(),'AIM');
+    assert.ok(!(await mobile.locator('#gun-actions').isVisible()));
     assert.match(await mobile.locator('#ammo-label').innerText(),/7 \/ 80/);
-    await mobile.locator('#cancel-aim').tap();
+    // Re-engage aiming before testing the explicit Cancel button.
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[right]});
+    await mobile.waitForFunction(()=>!document.querySelector('#gun-actions').hidden);
+    const c={id:3,x:cancelBox.x+cancelBox.width/2,y:cancelBox.y+cancelBox.height/2};
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[right,c]});
     await mobile.waitForFunction(()=>document.querySelector('#gun-actions').hidden);
+    await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.equal(await mobile.locator('#aim-stick span').innerText(),'AIM');
     assert.match(await mobile.locator('#ammo-label').innerText(),/7 \/ 80/);
     await mobile.locator('#reload').tap();
@@ -140,6 +146,6 @@ const assert=require('node:assert/strict');
     await mobile.locator('#tune').tap();assert.ok(await mobile.locator('#settings').isVisible());
     await mobile.locator('#close').tap();assert.ok(!(await mobile.locator('#settings').isVisible()));
     assert.deepEqual(errors,[]);
-    console.log('PASS: desktop rendering and keyboard, weapon hotbar, sparring, tuning/reset, mobile layout, simultaneous sticks and third-finger explicit fire, latched aim and cancel, double tap, mobile menu; no page errors.');
+    console.log('PASS: desktop rendering and keyboard, weapon hotbar, sparring, tuning/reset, mobile layout, simultaneous sticks and third-finger explicit fire, hold/release aim and cancel, double tap, mobile menu; no page errors.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

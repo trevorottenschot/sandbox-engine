@@ -16,4 +16,4 @@ export const tuning = [
   ['rollDuration','Roll duration',.2,.65,.01], ['crouchMultiplier','Crouch speed multiplier',.2,.75,.05],
   ['diveCost','Dive stamina cost',10,50,1], ['diveSpeed','Dive speed',300,780,10], ['diveGravityMultiplier','Dive gravity multiplier',.5,1.25,.05], ['tackleKnockback','Takedown landing force',150,650,10], ['knockdownDuration','Knockdown recovery (seconds)',.4,2,.1]
 ];
-export {weapons,starterItems as slots} from './items.js?v=0.4.4';
+export {weapons,starterItems as slots} from './items.js?v=0.4.5';

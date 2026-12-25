@@ -1,5 +1,5 @@
-import {recipes} from '../data/recipes.js?v=0.4.4';
-import {countItem,removeItem,addItem,syncEquipment} from '../items/inventory.js?v=0.4.4';
+import {recipes} from '../data/recipes.js?v=0.4.5';
+import {countItem,removeItem,addItem,syncEquipment} from '../items/inventory.js?v=0.4.5';
 
 // Plan the entire transaction against a copy. A failed recipe never takes
 // ingredients, even when the output does not fit or a material slot is freed.

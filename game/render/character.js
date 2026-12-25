@@ -1,7 +1,7 @@
-import {weapons} from '../data/items.js?v=0.4.4';
-import {drawItem} from './items.js?v=0.4.4';
-import {pose,eyeGeometry} from '../characters/animation.js?v=0.4.4';
-import {rounded,ellipse} from './shapes.js?v=0.4.4';
+import {weapons} from '../data/items.js?v=0.4.5';
+import {drawItem} from './items.js?v=0.4.5';
+import {pose,eyeGeometry} from '../characters/animation.js?v=0.4.5';
+import {rounded,ellipse} from './shapes.js?v=0.4.5';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time,building=false){

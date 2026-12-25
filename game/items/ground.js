@@ -1,7 +1,7 @@
-import {items} from '../data/items.js?v=0.4.4';
-import {addItem,syncEquipment,takeSlot} from './inventory.js?v=0.4.4';
-import {propSurfaces} from '../world/objects.js?v=0.4.4';
-import {segmentBox} from '../physics/collision.js?v=0.4.4';
+import {items} from '../data/items.js?v=0.4.5';
+import {addItem,syncEquipment,takeSlot} from './inventory.js?v=0.4.5';
+import {propSurfaces} from '../world/objects.js?v=0.4.5';
+import {segmentBox} from '../physics/collision.js?v=0.4.5';
 export function addPickup(w,stack,x,y,spawned=false){
   if(!stack||!items[stack.id])return null;
   const item={id:'item-'+w.nextEntityId++,stack:{...stack},x,y,vy:0,spawned};w.pickups.push(item);return item;

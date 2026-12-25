@@ -1,4 +1,4 @@
-import {items,HOTBAR_SIZE,INVENTORY_SIZE,starterItems} from '../data/items.js?v=0.4.4';
+import {items,HOTBAR_SIZE,INVENTORY_SIZE,starterItems} from '../data/items.js?v=0.4.5';
 
 export function makeStack(id,count=1,loaded){
   const def=items[id];if(!def||!Number.isInteger(count)||count<1||count>def.maxStack)return null;

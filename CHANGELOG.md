@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.5 — Release firearm aim to restore movement
+
+- Mobile firearm aim lasts only while the right stick is held. Releasing it clears aim, hides Fire/Cancel and restores normal walking acceleration without firing.
+- Fire and Cancel remain available while aiming; an already-started rifle burst finishes using its last direction when the aim stick is released. Grenade and desktop release-to-fire behavior are unchanged.
+- Added regressions for independent movement, late/missing touch events and explicit Fire pressed just before release.
+
 ## 0.4.4 — Live rifle burst aim and grenade trajectory
 
 - Each newly fired rifle round follows the latest aim; existing rounds retain their velocity. Touch aim remains latched and desktop cursor steering works after release until the burst ends.
