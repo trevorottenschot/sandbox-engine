@@ -281,3 +281,38 @@ test('desktop aim cancels by Escape or right-click, releasing afterward cannot f
     assert.equal(input.sample().aiming,false);assert.equal(input.sample().fire,false);
   }finally{h.cleanup();}
 });
+
+test('touch rifle continues steering later shots while Fire is pressed once',()=>{
+  const g=createGame(),p=g.world.player,w=g.world;p.x=550;w.bots=[];w.dummies=[];w.crates=[];w.barrels=[];w.resources=[];w.platforms=w.platforms.filter(q=>q.id==='ground');
+  const h=setup(false,p),{input,right,fire,win}=h;
+  try{
+    const tick=()=>step(g,input.sample());
+    win.fire('keydown',{code:'Digit5'});tick();
+    right.fire('pointerdown',{pointerId:1,clientX:95,clientY:50});tick();
+    fire.fire('pointerdown',{pointerId:2});tick();
+    assert.equal(w.shots.length,1);assert.ok(w.shots[0].vx>0);
+    win.fire('pointerup',{pointerId:2});
+    win.fire('pointermove',{pointerId:1,clientX:15,clientY:15});
+    for(let i=0;i<6;i++)tick();
+    assert.equal(w.shots.length,2);assert.ok(w.shots[1].vx<0&&w.shots[1].vy<0);
+    win.fire('pointerup',{pointerId:1});for(let i=0;i<20;i++)tick();
+    assert.equal(w.shots.length,5);assert.ok(w.shots.slice(1).every(s=>s.vx<0&&s.vy<0));
+    assert.ok(input.touchAiming());
+  }finally{h.cleanup();}
+});
+test('desktop rifle follows mouse motion after release, without needing another click',()=>{
+  const g=createGame(),w=g.world,p=w.player;p.x=550;w.bots=[];w.dummies=[];w.crates=[];w.barrels=[];w.resources=[];w.platforms=w.platforms.filter(q=>q.id==='ground');
+  const h=setup(false,p),{input,canvas,win}=h;
+  try{
+    const tick=()=>step(g,input.sample());
+    win.fire('keydown',{code:'Digit5'});tick();
+    canvas.fire('pointerdown',{pointerType:'mouse',pointerId:1,button:0,clientX:900,clientY:396});tick();
+    win.fire('pointerup',{pointerId:1,clientX:900,clientY:396});tick();
+    assert.equal(w.shots.length,1);assert.ok(w.shots[0].vx>0);
+    canvas.fire('pointermove',{pointerType:'mouse',buttons:0,clientX:250,clientY:270});
+    for(let i=0;i<6;i++)tick();
+    assert.equal(w.shots.length,2);assert.ok(w.shots[1].vx<0&&w.shots[1].vy<0);
+    win.fire('keydown',{code:'Escape'});assert.equal(input.sample().aim,null);
+    for(let i=0;i<20;i++)tick();assert.equal(w.shots.length,5);
+  }finally{h.cleanup();}
+});

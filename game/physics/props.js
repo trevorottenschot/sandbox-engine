@@ -1,6 +1,6 @@
-import {dynamicProps,objectBox,propSurfaces} from '../world/objects.js?v=0.4.3';
-import {objectTypes} from '../data/objects.js?v=0.4.3';
-import {heightOf,halfWidth} from '../characters/actor.js?v=0.4.3';
+import {dynamicProps,objectBox,propSurfaces} from '../world/objects.js?v=0.4.4';
+import {objectTypes} from '../data/objects.js?v=0.4.4';
+import {heightOf,halfWidth} from '../characters/actor.js?v=0.4.4';
 const overlap=(a,b,c,d)=>a<d-.01&&b>c+.01;
 const actors=w=>[w.player,...w.bots,...w.dummies];
 const solidActors=w=>actors(w).filter(a=>a.hp>0&&!a.downed&&!a.carriedBy);

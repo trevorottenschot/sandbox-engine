@@ -1,9 +1,9 @@
-import {createGame,resetGame,step,STEP} from './simulation.js?v=0.4.3';
-import {createCamera,resizeCamera,cameraTarget,updateCamera,screenToWorld} from './camera.js?v=0.4.3';
-import {createInput} from '../controls/input.js?v=0.4.3';
-import {render} from '../render/renderer.js?v=0.4.3';
-import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.4.3';
-import {setupUI} from '../ui/hud.js?v=0.4.3';
+import {createGame,resetGame,step,STEP} from './simulation.js?v=0.4.4';
+import {createCamera,resizeCamera,cameraTarget,updateCamera,screenToWorld} from './camera.js?v=0.4.4';
+import {createInput} from '../controls/input.js?v=0.4.4';
+import {render} from '../render/renderer.js?v=0.4.4';
+import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.4.4';
+import {setupUI} from '../ui/hud.js?v=0.4.4';
 const root=document.querySelector('#game'),canvas=document.querySelector('#canvas'),g=canvas.getContext('2d');
 // Opt-in desktop layout preview for development and playtesting touch controls.
 if(new URLSearchParams(location.search).get('touch')==='1')root.dataset.touchPreview='';
@@ -31,7 +31,7 @@ function syncViewport(){
     camera.x=cameraTarget(camera,game.world);
   }
 }
-const resize=()=>{syncViewport();render(g,game.world,camera);};
+const resize=()=>{syncViewport();render(g,game.world,camera,game.config);};
 window.addEventListener('resize',resize);window.visualViewport?.addEventListener('resize',resize);
 const rotate=()=>{input.interrupt();accumulator=0;resize();};
 window.addEventListener('orientationchange',rotate);window.screen?.orientation?.addEventListener?.('change',rotate);
@@ -46,6 +46,6 @@ function frame(now){
     accumulator+=dt;
     while(accumulator>=STEP){step(game,input.sample());updateCamera(camera,game.world,STEP);accumulator-=STEP;}
   }else accumulator=0;
-  render(g,game.world,camera);ui();requestAnimationFrame(frame);
+  render(g,game.world,camera,game.config);ui();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

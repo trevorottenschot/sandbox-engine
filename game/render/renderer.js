@@ -1,11 +1,13 @@
-import {drawStructure,drawBuildPreview} from './building.js?v=0.4.3';
-import {drawEnvironment} from './environment.js?v=0.4.3';
-import {items,weapons} from '../data/items.js?v=0.4.3';
-import {drawItem} from './items.js?v=0.4.3';
-import {actors} from '../world/world.js?v=0.4.3';
-import {rounded,ellipse} from './shapes.js?v=0.4.3';
-import {heightOf} from '../characters/actor.js?v=0.4.3';
-import {drawActor} from './character.js?v=0.4.3';
+import {defaults} from '../data/config.js?v=0.4.4';
+import {grenadeTrajectory} from '../combat/grenades.js?v=0.4.4';
+import {drawStructure,drawBuildPreview} from './building.js?v=0.4.4';
+import {drawEnvironment} from './environment.js?v=0.4.4';
+import {items,weapons} from '../data/items.js?v=0.4.4';
+import {drawItem} from './items.js?v=0.4.4';
+import {actors} from '../world/world.js?v=0.4.4';
+import {rounded,ellipse} from './shapes.js?v=0.4.4';
+import {heightOf} from '../characters/actor.js?v=0.4.4';
+import {drawActor} from './character.js?v=0.4.4';
 function background(g,c){
   const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,500);
@@ -45,11 +47,30 @@ function terrain(g,w,c){
 }
 // The slide ends 47 units along the aim axis. Put the crosshair just
 // beyond it, rather than indicating a long trajectory.
+function canShowAim(p){
+  return Number.isFinite(p.aim)&&p.hp>0&&!p.dive&&!p.downed&&!p.carriedBy&&p.roll<=0&&p.hitstun<=0&&p.reload<=0;
+}
 export function aimReticle(p){
-  if(!['ranged','throwable'].includes(weapons[p.weapon]?.kind)||!p.aiming||p.aim===null||p.hp<=0||p.dive||p.downed||p.carriedBy||p.roll>0)return null;
+  if(weapons[p.weapon]?.kind!=='ranged'||!(p.aiming||p.burst?.id===p.weapon)||!canShowAim(p))return null;
   const reach=(weapons[p.weapon].muzzle??32)+12;return {x:p.x+Math.cos(p.aim)*reach,y:p.y-heightOf(p)*.53+Math.sin(p.aim)*reach};
 }
-export function render(g,w,c){
+export function grenadeAimGuide(w,cfg){
+  const p=w.player;
+  if(w.build||p.weapon!=='grenade'||!p.aiming||!canShowAim(p))return null;
+  return grenadeTrajectory(p,w,cfg,p.aim);
+}
+function drawGrenadeGuide(g,points){
+  // Start just beyond the hand; when a wall is very close show the
+  // shortened guide rather than suggesting the grenade goes through it.
+  const start=points.length>4?2:0,end=points.at(-1);
+  g.save();g.lineCap='round';g.lineJoin='round';
+  g.beginPath();g.moveTo(points[start].x,points[start].y);
+  for(let i=start+1;i<points.length;i++)g.lineTo(points[i].x,points[i].y);
+  g.setLineDash([6,5]);g.lineWidth=4;g.strokeStyle='#263d49cf';g.stroke();
+  g.lineWidth=2;g.strokeStyle='#fff6cf';g.stroke();
+  g.setLineDash([]);ellipse(g,end.x,end.y,3,3,'#fff6cf');g.strokeStyle='#263d49';g.lineWidth=1.4;g.stroke();g.restore();
+}
+export function render(g,w,c,cfg=defaults){
   g.setTransform(c.scale,0,0,c.scale,0,0);background(g,c);
   g.save();g.translate(-c.x,0);terrain(g,w,c);drawEnvironment(g,w,c);
   for(const item of w.pickups)drawPickup(g,item,w.time);
@@ -73,6 +94,7 @@ export function render(g,w,c){
     g.globalAlpha=1;
   }
   drawBuildPreview(g,w);
+  const guide=grenadeAimGuide(w,cfg);if(guide)drawGrenadeGuide(g,guide);
   const reticle=w.build?null:aimReticle(w.player);
   if(reticle){
     const {x,y}=reticle;

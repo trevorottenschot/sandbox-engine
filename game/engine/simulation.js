@@ -1,16 +1,16 @@
-import {createWorld,actors} from '../world/world.js?v=0.4.3';
-import {defaults} from '../data/config.js?v=0.4.3';
-import {releaseAim,HOTBAR_SIZE} from '../data/items.js?v=0.4.3';
-import {selectSlot,syncEquipment} from '../items/inventory.js?v=0.4.3';
-import {dropSlot,updatePickups} from '../items/ground.js?v=0.4.3';
-import {tickKnockdown} from '../characters/actor.js?v=0.4.3';
-import {moveActor} from '../characters/movement.js?v=0.4.3';
-import {botIntent} from '../ai/bot.js?v=0.4.3';
-import {attack,updateCombat,interact,resolveTackles,startReload,hitActor,damageObject} from '../combat/combat.js?v=0.4.3';
-import {updateProps} from '../physics/props.js?v=0.4.3';
-import {placeSelected} from '../building/placement.js?v=0.4.3';
-import {resolveBodies} from '../physics/bodies.js?v=0.4.3';
-export const STEP=1/60;
+import {createWorld,actors} from '../world/world.js?v=0.4.4';
+import {defaults,SIM_STEP} from '../data/config.js?v=0.4.4';
+import {releaseAim,HOTBAR_SIZE} from '../data/items.js?v=0.4.4';
+import {selectSlot,syncEquipment} from '../items/inventory.js?v=0.4.4';
+import {dropSlot,updatePickups} from '../items/ground.js?v=0.4.4';
+import {tickKnockdown} from '../characters/actor.js?v=0.4.4';
+import {moveActor} from '../characters/movement.js?v=0.4.4';
+import {botIntent} from '../ai/bot.js?v=0.4.4';
+import {attack,updateCombat,interact,resolveTackles,startReload,hitActor,damageObject} from '../combat/combat.js?v=0.4.4';
+import {updateProps} from '../physics/props.js?v=0.4.4';
+import {placeSelected} from '../building/placement.js?v=0.4.4';
+import {resolveBodies} from '../physics/bodies.js?v=0.4.4';
+export const STEP=SIM_STEP;
 export function createGame(config={}){return {config:{...defaults,...config},world:createWorld(),tick:0};}
 export function resetGame(game){game.world=createWorld();game.tick=0;}
 export function step(game,input={},dt=STEP){

@@ -1,5 +1,5 @@
-import {buildPreview} from '../building/placement.js?v=0.4.3';
-import {rounded} from './shapes.js?v=0.4.3';
+import {buildPreview} from '../building/placement.js?v=0.4.4';
+import {rounded} from './shapes.js?v=0.4.4';
 export function drawStructure(g,b){
   const {x,y,w,h,material,kind}=b,wood=material==='wood';
   const fill=wood?'#bd8b58':'#8a9da5',edge=wood?'#71513d':'#536971',light=wood?'#dfb57f':'#bdc9ce';

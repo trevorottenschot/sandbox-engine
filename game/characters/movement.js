@@ -1,7 +1,7 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.4.3';
-import {weapons,releaseAim} from '../data/items.js?v=0.4.3';
-import {tickKnockdown} from './actor.js?v=0.4.3';
-import {advanceGait} from './animation.js?v=0.4.3';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.4.4';
+import {weapons,releaseAim} from '../data/items.js?v=0.4.4';
+import {tickKnockdown} from './actor.js?v=0.4.4';
+import {advanceGait} from './animation.js?v=0.4.4';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -24,7 +24,7 @@ export function moveActor(a,input,world,cfg,dt){
   a.aim=input.aim??null;
   const gun=releaseAim(a.weapon);
   a.aiming=!!(gun&&a.reload<=0&&input.aiming&&a.aim!==null&&a.hp>0&&!a.dive&&a.roll<=0&&a.hitstun<=0&&!a.downed);
-  const aimLocksFacing=a.aim!==null&&(gun?(a.aiming||input.fire):!!weapons[a.weapon]&&input.attack);
+  const aimLocksFacing=a.aim!==null&&(gun?(a.aiming||input.fire||a.burst?.id===a.weapon):!!weapons[a.weapon]&&input.attack);
   const attackLocksFacing=a.attack>0&&weapons[a.attackKind]?.kind==='melee'&&a.attackKind;
   if(a.dive)a.face=a.diveDir;
   else if(a.roll>0)a.face=a.rollDir;

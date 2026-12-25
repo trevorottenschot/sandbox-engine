@@ -1,4 +1,4 @@
-import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.4.3';
+import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.4.4';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -8,7 +8,7 @@ export function stickVector(x,y,r,dead=.14){
 export function createInput(root,canvas,worldPoint,getPlayer,building={active:()=>false,target:()=>{}}){
   const keys=new Set(),edges=new Set(),held=new Set(),clearContacts=[];
   const neutral=()=>({x:0,y:0,magnitude:0});
-  let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,lockedGunAim=null,selected=starterItems[0],selectedSlot=0,queuedSlot=null,queuedWeapon=null,paused=false;
+  let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,lockedGunAim=null,selected=starterItems[0],selectedSlot=0,queuedSlot=null,queuedWeapon=null,paused=false,desktopBurstTracking=false;
   const attackKeys=new Set();
   const isGun=()=>releaseAim(selected);
   // Firearms on the touch stick use a latched angle and explicit fire/cancel.
@@ -25,7 +25,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
     return Math.atan2(pt.y-(p.y-(p.crouch?18:34)),pt.x-p.x);
   }
   function cancelAttacks(){
-    stickAttack=null;lockedGunAim=null;clearAim();releaseMouse();attackKeys.clear();edges.delete('attack');fireAim=null;meleeAim=null;
+    stickAttack=null;lockedGunAim=null;desktopBurstTracking=false;clearAim();releaseMouse();attackKeys.clear();edges.delete('attack');fireAim=null;meleeAim=null;
   }
   const $=s=>root.querySelector(s);
   const nativeTouch='ontouchstart' in window || (typeof window.TouchEvent==='function'&&(window.navigator?.maxTouchPoints||0)>0);
@@ -145,7 +145,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
       if(isFirearm()&&canLockGun())lockedGunAim=stickAttack.angle;
       else if(!isGun())meleeAim=stickAttack.angle;
     }
-  },()=>{stickAttack={dragged:false,angle:0,start:Date.now()};},completed=>{
+  },()=>{desktopBurstTracking=false;stickAttack={dragged:false,angle:0,start:Date.now()};},completed=>{
     if(completed&&stickAttack){
       if(stickAttack.dragged&&isGun()&&!isFirearm()&&!building.active())fireAim=stickAttack.angle;
       else if(!stickAttack.dragged&&Date.now()-stickAttack.start<400)edges.add('interact');
@@ -159,7 +159,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
     if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyE','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].includes(e.code))e.preventDefault();
     keys.add(e.code);
     if(!e.repeat){
-      if(e.code==='Escape'&&(lockedGunAim!==null||isGun()&&(mouseAttack||attackKeys.size))){e.preventDefault();cancelAttacks();return;}
+      if(e.code==='Escape'&&(lockedGunAim!==null||isGun()&&(mouseAttack||attackKeys.size||getPlayer()?.burst))){e.preventDefault();cancelAttacks();return;}
       if(actionKeys[e.code])edges.add(actionKeys[e.code]);
       if(e.code==='KeyJ'||e.code==='KeyF'){attackKeys.add(e.code);if(!isGun())edges.add('attack');}
       if(e.code==='KeyE')pickSlot((selectedSlot+1)%HOTBAR_SIZE);
@@ -168,7 +168,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
   });
   window.addEventListener('keyup',e=>{
     keys.delete(e.code);
-    if(attackKeys.delete(e.code)&&attackKeys.size===0&&isGun()&&!paused)fireAim=pointAim();
+    if(attackKeys.delete(e.code)&&attackKeys.size===0&&isGun()&&!paused){fireAim=pointAim();desktopBurstTracking=items[selected]?.burst>1;}
   });
   canvas.addEventListener('pointermove',e=>{
     if(paused)return;
@@ -181,7 +181,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
     if(e&&e.pointerId!==mousePointer)return;
     if(e?.type==='pointerup'&&mouseAttack&&isGun()&&!paused){
       if(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))mousePoint={x:e.clientX,y:e.clientY};
-      fireAim=pointAim();
+      fireAim=pointAim();desktopBurstTracking=items[selected]?.burst>1;
     }
     const previous=mousePointer;mousePointer=null;mouseAttack=false;
     try{if(previous!==null&&canvas.hasPointerCapture?.(previous))canvas.releasePointerCapture(previous);}catch{}
@@ -208,6 +208,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
     const a=b.dataset.action;
     bindContact(b,{start:()=>{
       if(a==='gunFire'){
+        desktopBurstTracking=false;
         if(lockedGunAim!==null&&canLockGun())fireAim=lockedGunAim;
         return;
       }
@@ -229,7 +230,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
   function clear(){
     for(const release of clearContacts)release();
     releaseMouse();clearMove();clearAim();
-    keys.clear();edges.clear();held.clear();attackKeys.clear();move=neutral();right=neutral();mousePoint=null;stickAttack=null;fireAim=null;meleeAim=null;lockedGunAim=null;
+    keys.clear();edges.clear();held.clear();attackKeys.clear();move=neutral();right=neutral();mousePoint=null;stickAttack=null;fireAim=null;meleeAim=null;lockedGunAim=null;desktopBurstTracking=false;
     root.querySelectorAll('.knob').forEach(k=>k.style.transform='');
     touchTime=0;touchTarget=null;queuedSlot=null;queuedWeapon=null;
   }
@@ -255,9 +256,12 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
       const latched=lockedGunAim!==null&&canLockGun();
       const heldAttack=!!(latched||stickAttack?.dragged&&(!isFirearm()&&(gun||right.magnitude>.30))||mouseAttack||attackKeys.size);
       const aim=latched?lockedGunAim:stickAttack?.dragged?stickAttack.angle:pointAim();
+      // Desktop release starts the burst; the cursor may keep steering its
+      // later rounds even with the fire button up. Touch uses its latched aim.
+      const trackingBurst=desktopBurstTracking&&mousePoint!==null&&getPlayer()?.burst?.id===selected;
       const out={move:move.x||kb,crouch:move.y>.6||keys.has('KeyS')||keys.has('ArrowDown'),
         place:edges.has('place'),jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),interact:edges.has('interact'),reload:edges.has('reload'),dropItem:edges.has('dropItem'),
-        aim:(gun&&fireAim!==null)?fireAim:(items[selected]?.kind==='melee'&&(heldAttack||edges.has('attack'))?(meleeAim??aim):heldAttack&&gun?aim:null),
+        aim:(gun&&fireAim!==null)?fireAim:(items[selected]?.kind==='melee'&&(heldAttack||edges.has('attack'))?(meleeAim??aim):(heldAttack&&gun||trackingBurst)?aim:null),
         aiming:gun&&heldAttack,fire:gun&&fireAim!==null,
         attack:!gun&&(edges.has('attack')||items[selected]?.kind==='melee'&&heldAttack),
         slot:queuedSlot,weapon:queuedWeapon};

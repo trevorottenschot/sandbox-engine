@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4 — Live rifle burst aim and grenade trajectory
+
+- Each newly fired rifle round follows the latest aim; existing rounds retain their velocity. Touch aim remains latched and desktop cursor steering works after release until the burst ends.
+- Grenade aiming replaces the crosshair with a short outlined dashed arc, using the same launch, gravity and collision step as a real throw. The guide stops at the first collision or 0.45 seconds, without changing the actual throw, fuse or bounce behavior.
+- Added simulation, input and trajectory regressions.
+
 ## 0.4.3 — Latched mobile gun aim and directional eyes
 
 - Corrected side-facing eye geometry: the forward eye narrows while the rear eye retains its full width, mirrored in both directions. Idle is unchanged.

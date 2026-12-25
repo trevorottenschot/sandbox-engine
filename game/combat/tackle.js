@@ -1,7 +1,7 @@
-import {actors} from '../world/world.js?v=0.4.3';
-import {heightOf} from '../characters/actor.js?v=0.4.3';
-import {bodySeparation,verticallyOverlap} from '../physics/bodies.js?v=0.4.3';
-import {moveAndCollide} from '../physics/collision.js?v=0.4.3';
+import {actors} from '../world/world.js?v=0.4.4';
+import {heightOf} from '../characters/actor.js?v=0.4.4';
+import {bodySeparation,verticallyOverlap} from '../physics/bodies.js?v=0.4.4';
+import {moveAndCollide} from '../physics/collision.js?v=0.4.4';
 
 const carryDistance=32;
 const eligible=(a,b)=>b!==a&&b.hp>0&&!b.downed&&!b.carriedBy&&!b.carryTarget&&(a.type==='player'?b.type!=='player':b.type==='player');

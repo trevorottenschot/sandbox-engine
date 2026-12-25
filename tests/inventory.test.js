@@ -6,7 +6,7 @@ import {activeStack,addItem,countItem,makeStack,selectSlot,swapSlots} from '../g
 import {addPickup,dropSlot} from '../game/items/ground.js';
 import {attack,interact,updateCombat,startReload} from '../game/combat/combat.js';
 import {spawnEntity} from '../game/world/spawn.js';
-import {aimReticle} from '../game/render/renderer.js';
+import {aimReticle,grenadeAimGuide} from '../game/render/renderer.js';
 const tick=(g,n,input={})=>{for(let i=0;i<n;i++)step(g,input);};
 function isolated(){const g=createGame();g.world.bots=[];g.world.dummies=[];g.world.barrels=[];g.world.resources=[];g.world.platforms=g.world.platforms.filter(p=>p.id==='ground');return g;}
 test('starter inventory has six hotbar slots, twelve bag slots and independent item state',()=>{
@@ -92,11 +92,12 @@ test('axe breaks crates faster and leaves collectible wood; all catalog items sp
   const wood=countItem(p.inventory,'wood');p.x=c.x;interact(w);assert.equal(countItem(p.inventory,'wood'),wood+2);
   for(const id of Object.keys(items)){const h=createGame();assert.equal(spawnEntity(h.world,id).ok,true,id);assert.equal(h.world.pickups[0].stack.id,id);}
 });
-test('rifle and grenade use compact directional reticles; tools do not',()=>{
-  const p=createGame().world.player;
+test('only firearms use compact directional reticles; grenades show trajectories',()=>{
+  const g=createGame(),p=g.world.player;
   for(const id of ['rifle','grenade','axe']){
     p.weapon=id;p.aiming=true;p.aim=Math.PI;
     const reticle=aimReticle(p);
-    if(id==='axe')assert.equal(reticle,null);else assert.ok(reticle.x<p.x);
+    if(id==='rifle')assert.ok(reticle.x<p.x);else assert.equal(reticle,null);
+    assert.equal(!!grenadeAimGuide(g.world,g.config),id==='grenade');
   }
 });

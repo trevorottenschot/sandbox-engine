@@ -1,4 +1,4 @@
-import {weapons} from '../data/items.js?v=0.4.3';
+import {weapons} from '../data/items.js?v=0.4.4';
 // Independent local body transforms. Simulation owns hit timing, poses only visualize it.
 const TAU=Math.PI*2;
 export function gaitParameters(running){
@@ -65,7 +65,7 @@ export function pose(a,time){
   if(a.blocking){headX=bodyX=0;hands=[[11,bodyY-4],[23,bodyY-12]];lean=-.14;}
   const progress=a.attackDuration?1-a.attack/a.attackDuration:1;
   const power=a.attack>0?Math.sin(Math.PI*Math.min(1,Math.max(0,progress))):0;
-  const aim=a.aiming&&a.aim!==null?a.aim:a.attack>0?a.attackAngle:(a.aim??(a.face===1?0:Math.PI));
+  const aim=(a.aiming||a.burst?.id===a.weapon)&&a.aim!==null?a.aim:a.attack>0?a.attackAngle:(a.aim??(a.face===1?0:Math.PI));
   const localAim=a.face===1?aim:Math.PI-aim;
   // Flip just the gun perpendicular to its aim axis when it points behind
   // the body. Body mirroring never turns the grip above the slide.

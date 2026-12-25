@@ -1,3 +1,4 @@
+export const SIM_STEP=1/60;
 export const defaults = Object.freeze({
   speed: 220, aimSpeedMultiplier: 0.25, acceleration: 1800, friction: 2100,
   propFriction: 520, airControl: 0.65, jump: 540, gravity: 1250, knockback: 290,
@@ -15,4 +16,4 @@ export const tuning = [
   ['rollDuration','Roll duration',.2,.65,.01], ['crouchMultiplier','Crouch speed multiplier',.2,.75,.05],
   ['diveCost','Dive stamina cost',10,50,1], ['diveSpeed','Dive speed',300,780,10], ['diveGravityMultiplier','Dive gravity multiplier',.5,1.25,.05], ['tackleKnockback','Takedown landing force',150,650,10], ['knockdownDuration','Knockdown recovery (seconds)',.4,2,.1]
 ];
-export {weapons,starterItems as slots} from './items.js?v=0.4.3';
+export {weapons,starterItems as slots} from './items.js?v=0.4.4';

@@ -1,6 +1,6 @@
-import {actors} from '../world/world.js?v=0.4.3';
-import {heightOf,halfWidth} from '../characters/actor.js?v=0.4.3';
-import {horizontalPosition} from './collision.js?v=0.4.3';
+import {actors} from '../world/world.js?v=0.4.4';
+import {heightOf,halfWidth} from '../characters/actor.js?v=0.4.4';
+import {horizontalPosition} from './collision.js?v=0.4.4';
 export const bodySeparation=halfWidth*2+4;
 export function verticallyOverlap(a,b){
   return a.y>b.y-heightOf(b)+4&&b.y>a.y-heightOf(a)+4;

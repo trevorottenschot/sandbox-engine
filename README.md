@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.4.3
+# Sandbox Engine · v0.4.4
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -32,8 +32,8 @@ Bots start idle so you can test movement safely. Turn on **Spar** when ready. A 
 - Six actual hotbar slots and twelve additional bag slots. Items stack up to their catalog limit; weapons occupy individual slots and retain their loaded ammunition when moved or dropped.
 - Starter hotbar: sword, pistol, axe, pickaxe, rifle and four grenades. The bag has three health potions, eight wood, eight stone and 80 reserve rounds. These are a testing loadout, not permanent grants.
 - Tap a bag item, then another slot to swap or merge; drop a single unit or the entire stack. Items fall onto terrain or solid props and remain in the world until collected. If the inventory fills, any uncollected remainder stays in the world.
-- Pistol: 8-round magazine, one shot per Fire button press (or desktop release). Rifle: 25-round magazine, up to five rounds per Fire press or desktop release using a locked direction. Both draw from the shared starter ammo stack; reload transfers reserve rounds on completion. Changing equipment, diving, rolling or getting hit interrupts reloading and bursts.
-- Grenades throw on aim release, bounce and explode after a short fuse; damage nearby characters (including the player) and props, blocked by solid terrain. Health potions heal up to 35 HP per use. Axe breaks crates faster; broken crates drop wood. Axe and pickaxe harvest their matching resource nodes.
+- Pistol: 8-round magazine, one shot per Fire button press (or desktop release). Rifle: 25-round magazine, up to five rounds per Fire press or desktop release. Move the right stick or desktop cursor during the burst to redirect subsequent rounds; rounds already fired retain their velocity. If aim input stops, the burst finishes at the last supplied direction. Both draw from the shared starter ammo stack; reload transfers reserve rounds on completion. Changing equipment, diving, rolling or getting hit interrupts reloading and bursts.
+- Grenades show a short curved first-flight guide while aiming (up to 0.45 seconds or the first terrain/prop collision), throw on aim release, bounce and explode after a short fuse; damage nearby characters (including the player) and props, blocked by solid terrain. Health potions heal up to 35 HP per use. Axe breaks crates faster; broken crates drop wood. Axe and pickaxe harvest their matching resource nodes.
 - Spawn offers every catalog item and the existing training objects. Reset restores the starting loadout. There is no save/persistence yet.
 
 ## Interactive environment
@@ -91,7 +91,7 @@ No npm installation is required for the game or simulation tests. Node 18+ and P
 - `game/physics/collision.js`: AABB collision, one-way platforms, swept segments.
 - `game/combat/combat.js`: damage, weapon cooldowns, magazines, reloading, bursts, projectile and environment interactions.
 - `game/combat/environment.js`: durability, harvest loot, impulses and queued explosion chains.
-- `game/combat/grenades.js`: throwable physics and blast events.
+- `game/combat/grenades.js`: throwable physics, shared first-flight trajectory preview and blast events.
 - `game/combat/tackle.js`: dive contact, carried-actor attachment, terrain-aware landing and takedown recovery.
 - `game/ai/bot.js`: simple AI command generation using the same movement and attack simulation.
 - `game/controls/input.js`: keyboard, mouse and multitouch intent sampling.
