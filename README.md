@@ -19,7 +19,7 @@ All four are playable as practice against bots on GitHub Pages. For human multip
 
 1. Install Node.js 20 or newer if it is not already installed. Download/clone this GitHub repository and open a terminal in its root folder.
 2. Run `npm run lan`. There are no package dependencies to install.
-3. The terminal prints a local address such as `http://192.168.1.42:8080`. On each phone or computer connected to the same Wi-Fi, open that actual address in its web browser. On the host computer, `http://localhost:8080` also works.
+3. The terminal normally prints a local address such as `http://192.168.1.42:8080`. On each phone or computer connected to the same Wi-Fi, open that actual address in its web browser. On the host computer, `http://localhost:8080` also works. If no LAN address is printed, look up the host computer’s IPv4 address in its network settings and append `:8080`.
 4. Tap **Arcade** on the host, choose a mode, enter a name and select **Host LAN room**. Share the five-character room code. Other players enter their names and code, then tap **Join room**.
 5. Host taps **Start match**. With Fill empty slots enabled, bots occupy unfilled seats. Disable it for a human-only match (Flag Raid requires 2 or 4 entrants).
 6. The host can open Arcade and select Rematch after a match ends. Leave the room and start another to change modes. The host computer's terminal needs to remain open.

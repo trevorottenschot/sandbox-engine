@@ -140,7 +140,12 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   const port=Number(process.env.PORT??8080);
   const {server}=createLanServer();server.listen(port,'0.0.0.0',()=>{
     console.log('Sandbox LAN host — share one of these addresses on the same Wi-Fi:');
-    for(const entries of Object.values(networkInterfaces()))for(const n of entries??[])if(n.family==='IPv4'&&!n.internal)console.log('  http://'+n.address+':'+port);
-    console.log('  Local: http://localhost:'+port+' (do not forward this port to the internet)');
+    const actualPort=server.address().port;
+    try{
+      const addresses=Object.values(networkInterfaces()).flat().filter(n=>n?.family==='IPv4'&&!n.internal);
+      for(const n of addresses)console.log('  http://'+n.address+':'+actualPort);
+      if(!addresses.length)console.log('  No LAN IP detected; find your computer’s IPv4 address in network settings.');
+    }catch{console.log('  LAN IP detection unavailable; find your computer’s IPv4 address in network settings.');}
+    console.log('  Local: http://localhost:'+actualPort+' (do not forward this port to the internet)');
   });
 }
