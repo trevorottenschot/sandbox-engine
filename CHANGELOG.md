@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — Item and inventory foundation
+
+- Added a shared item catalog, six-slot hotbar and 18-slot inventory total with stack limits, slot swaps, partial pickup, dropping and per-instance magazine state.
+- Added axe, pickaxe, five-round-burst rifle, throwable grenades, health potions, wood, stone and shared reserve ammo; expanded the spawn menu.
+- Pistol and rifle consume loaded rounds and reload from reserve. Grenades bounce and explode, potions heal, crates drop wood.
+- The mobile hotbar now lives between the joysticks; Bag pauses the playground and allows touch-based moving, stacking and dropping.
+- Reset restores the test loadout. Mining, recipes, persistent inventory, advanced object physics and multiplayer remain future work.
+
 ## 0.3.6 — Slower dives and rolls
 
 - Reduced dive speed from 540 to 430 and roll speed from 460 to 360 units/s; lengthened roll duration from 0.38 to 0.48 seconds.

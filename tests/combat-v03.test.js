@@ -90,7 +90,7 @@ test('spawn menu positions entities safely and clears only spawned objects',()=>
   assert.ok(w.bots.at(-1).x!==w.player.x);
   clearSpawned(w);assert.equal(w.bots.length,n);assert.equal(w.pickups.length,0);assert.equal(w.crates.length,4);
 });
-test('spawned weapons equip via interaction, and restore training preserves arena',()=>{
+test('spawned weapons enter inventory via interaction, and restore training preserves arena',()=>{
   const g=createGame(),w=g.world,p=w.player;assert.equal(spawnEntity(w,'sword').ok,true);
   const item=w.pickups[0];p.x=item.x;p.y=item.y;step(g,{interact:true});assert.equal(p.weapon,'sword');assert.equal(w.pickups.length,0);
   p.hp=12;p.stamina=5;p.hitstun=.4;p.downed=true;p.downTime=.8;restoreTraining(w);assert.equal(p.hp,100);assert.equal(p.stamina,100);assert.equal(p.hitstun,0);assert.equal(p.downed,false);assert.equal(p.downTime,0);
@@ -106,9 +106,9 @@ test('stationary dive reserved; crouched dive rolls even while stationary; movin
     assert.equal(a.face,dir);assert.equal(a.stamina,100-h.config.diveCost);
   }
 });
-test('only sword and pistol are selectable; unarmed training targets cannot attack',()=>{
+test('starter hotbar contains real weapons and tools; unarmed training targets cannot attack',()=>{
   const g=createGame(),w=g.world,p=w.player;
-  assert.deepEqual(slots,['sword','pistol']);assert.equal(p.weapon,'sword');assert.equal(w.bots[0].weapon,'sword');
+  assert.deepEqual(slots,['sword','pistol','axe','pickaxe','rifle','grenade']);assert.equal(p.weapon,'sword');assert.equal(w.bots[0].weapon,'sword');
   assert.equal(w.dummies[0].weapon,null);assert.equal(attack(w.dummies[0],w,g.config),false);
   step(g,{weapon:'fists'});assert.equal(p.weapon,'sword');
 });

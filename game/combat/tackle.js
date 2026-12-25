@@ -1,7 +1,7 @@
-import {actors} from '../world/world.js?v=0.3.6';
-import {heightOf} from '../characters/actor.js?v=0.3.6';
-import {bodySeparation,verticallyOverlap} from '../physics/bodies.js?v=0.3.6';
-import {moveAndCollide} from '../physics/collision.js?v=0.3.6';
+import {actors} from '../world/world.js?v=0.4.0';
+import {heightOf} from '../characters/actor.js?v=0.4.0';
+import {bodySeparation,verticallyOverlap} from '../physics/bodies.js?v=0.4.0';
+import {moveAndCollide} from '../physics/collision.js?v=0.4.0';
 
 const carryDistance=32;
 const eligible=(a,b)=>b!==a&&b.hp>0&&!b.downed&&!b.carriedBy&&!b.carryTarget&&(a.type==='player'?b.type!=='player':b.type==='player');
@@ -12,7 +12,7 @@ function grab(a,b){
   b.carryGuarded=b.blocking&&b.stamina>=8&&b.face===-a.diveDir;
   if(b.carryGuarded){b.stamina=Math.max(0,b.stamina-20);b.staminaDelay=.55;}
   b.aim=null;b.aiming=false;b.blocking=false;b.crouch=false;b.roll=0;b.dive=false;b.tackleActive=false;
-  b.attack=0;b.strike=null;b.jumpBuffer=0;b.coyote=0;b.hitstun=0;b.vx=0;b.vy=0;
+  b.attack=0;b.strike=null;b.reload=0;b.burst=null;b.jumpBuffer=0;b.coyote=0;b.hitstun=0;b.vx=0;b.vy=0;
 }
 
 function landVictim(b,cfg,w,carrier){
@@ -20,7 +20,7 @@ function landVictim(b,cfg,w,carrier){
   b.carriedBy=null;b.carryGuarded=false;
   if(b.hp<=0)return;
   b.downed=true;b.downTime=cfg.knockdownDuration;b.downElapsed=.18;
-  b.crouch=false;b.aiming=false;b.blocking=false;b.roll=0;b.dive=false;b.attack=0;b.strike=null;
+  b.crouch=false;b.aiming=false;b.blocking=false;b.roll=0;b.dive=false;b.attack=0;b.strike=null;b.reload=0;b.burst=null;
   b.jumpBuffer=0;b.coyote=0;
   // The victim lies down at contact; a short landing skid, not another launch.
   if(b.ground){b.vx=b.type==='dummy'?0:direction*cfg.tackleKnockback*.18*(guarded?.28:1);b.vy=0;}

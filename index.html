@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#192f3e">
-  <title>Sandbox Engine — Training Grounds v0.3.6</title>
-  <link rel="stylesheet" href="./game/ui/game.css?v=0.3.6">
+  <title>Sandbox Engine — Training Grounds v0.4.0</title>
+  <link rel="stylesheet" href="./game/ui/game.css?v=0.4.0">
 </head>
 <body>
   <main id="game" aria-label="Sandbox Engine training playground">
@@ -15,10 +15,13 @@
       <div class="meter stamina"><span id="stamina"></span><b id="stamina-value">100 ST</b></div>
       <small id="status">Training • bots idle</small>
     </section>
-    <nav id="hotbar" aria-label="Weapons">
-      <button data-weapon="sword" aria-pressed="true"><span>⚔</span>Sword</button>
-      <button data-weapon="pistol" aria-pressed="false"><span>▰</span>Pistol</button>
-    </nav>
+    <div id="inventory-dock">
+      <div id="item-status" aria-live="off"><span id="equipped-label">Sword</span><span id="ammo-label"></span><button id="reload" data-action="reload" hidden>Reload</button></div>
+      <nav id="hotbar" aria-label="Inventory hotbar">
+        <button data-slot="0" aria-pressed="true"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="1" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="2" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="3" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="4" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="5" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button>
+        <button id="bag" aria-label="Open inventory"><span>▦</span>Bag</button>
+      </nav>
+    </div>
     <div id="tools"><button id="bots">Spar: off</button><button id="reset">Reset</button><button id="tune">Tune</button><button id="spawn">Spawn</button></div>
     <div id="touch" aria-label="Touch controls">
       <div id="move-stick" class="stick" aria-label="Movement joystick"><div class="knob"></div><span>MOVE</span></div>
@@ -42,9 +45,16 @@
       <div id="spawn-feedback" role="status">Objects appear near your character.</div>
       <div class="spawn-footer"><button id="heal">Restore health &amp; stamina</button><button id="clear-spawned">Clear spawned objects</button></div>
     </section>
+    <section id="inventory-panel" aria-label="Inventory" hidden>
+      <div class="panel-head"><h1>Inventory</h1><button id="inventory-close">Done</button></div>
+      <p class="pack-hint">Tap an item, then a slot to move or stack it. The first six slots are your hotbar.</p>
+      <div id="inventory-grid" aria-label="Inventory slots"></div>
+      <div id="inventory-detail" role="status">Select an item.</div>
+      <div class="spawn-footer"><button id="drop-one" disabled>Drop one</button><button id="drop-stack" disabled>Drop stack</button></div>
+    </section>
     <div id="error" role="alert" hidden></div>
   </main>
   <script>window.addEventListener('error',function(e){var el=document.getElementById('error');el.hidden=false;el.textContent='Game error: '+(e.message||'Unable to load the game. Refresh and try again.');});</script>
-  <script type="module" src="./game/engine/main.js?v=0.3.6"></script>
+  <script type="module" src="./game/engine/main.js?v=0.4.0"></script>
 </body>
 </html>

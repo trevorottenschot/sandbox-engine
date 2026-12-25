@@ -1,5 +1,7 @@
-import {pose} from '../characters/animation.js?v=0.3.6';
-import {rounded,ellipse} from './shapes.js?v=0.3.6';
+import {weapons} from '../data/items.js?v=0.4.0';
+import {drawItem} from './items.js?v=0.4.0';
+import {pose} from '../characters/animation.js?v=0.4.0';
+import {rounded,ellipse} from './shapes.js?v=0.4.0';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time){
@@ -33,7 +35,7 @@ export function drawActor(g,a,time){
     rounded(g,hx-6,hy-6,13,13,5,skin,outline);
   }else{
     g.save();g.translate(hx,hy);
-    if(weapon==='pistol'){
+    if(weapons[weapon]?.kind==='ranged'){
       g.rotate(localAim);g.scale(1,gunFlip);g.translate(-power*5,0);
       // Grip centered under the fist, with the heel visible below the fingers.
       rounded(g,-5,-4,10,17,2,'#344b58',outline);
@@ -41,13 +43,26 @@ export function drawActor(g,a,time){
       rounded(g,1,-12,24,3,1,'#8b9da4');
       rounded(g,5,-3,9,8,3,'#344b58',outline);
       rounded(g,7,-2,5,4,1,'#6d8695');
-    }else{
+      if(weapon==='rifle'){rounded(g,25,-12,22,8,2,'#526977',outline);rounded(g,45,-10,5,4,1,'#344b58',outline);rounded(g,10,-3,10,15,2,'#344b58',outline);rounded(g,-15,-11,10,8,3,'#344b58',outline);}
+    }else if(weapon==='sword'){
       // Pointed blade and a straight thrust, not an angular sweep.
       g.rotate(a.attack>0?localAim:-.85);
       g.beginPath();g.moveTo(8,-4.5);g.lineTo(41,-4.5);g.lineTo(48,0);g.lineTo(41,4.5);g.lineTo(8,4.5);g.closePath();
       g.fillStyle='#cfdde0';g.fill();g.strokeStyle=outline;g.lineWidth=1.7;g.stroke();
       rounded(g,13,-3.5,29,2.5,1,'#ffffff');rounded(g,4,-11,5,22,2,'#bd924d',outline);
       rounded(g,-6,-4,12,8,2,'#74503c',outline);
+    }else if(weapon==='axe'||weapon==='pickaxe'){
+      const d=weapons[weapon],active=d.windup/d.duration;
+      // Wind up and retract around the aim direction; align at the hit frame.
+      const sweep=p.progress<active?-.65*(1-p.progress/active):.45*(p.progress-active)/(1-active);
+      g.rotate(a.attack>0?localAim+sweep:-.85);
+      rounded(g,-7,-3,43,6,2,'#a87948',outline);
+      g.beginPath();
+      if(weapon==='axe'){g.moveTo(27,-4);g.lineTo(33,-17);g.lineTo(43,-20);g.lineTo(43,13);g.lineTo(33,10);g.lineTo(27,4);}
+      else{g.moveTo(29,-3);g.quadraticCurveTo(32,-15,42,-19);g.lineTo(38,-4);g.lineTo(38,4);g.lineTo(42,19);g.quadraticCurveTo(32,15,29,3);}
+      g.closePath();g.fillStyle='#cfdde0';g.fill();g.strokeStyle=outline;g.lineWidth=1.5;g.stroke();
+    }else{
+      g.translate(8,-2);drawItem(g,weapon);g.translate(-8,2);
     }
     rounded(g,-6,-6,12,12,5,skin,outline);g.restore();
   }

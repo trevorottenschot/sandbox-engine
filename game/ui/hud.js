@@ -1,7 +1,10 @@
-import {defaults,tuning} from '../data/config.js?v=0.3.6';
-import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.3.6';
+import {setupInventory} from './inventory.js?v=0.4.0';
+import {items,releaseAim} from '../data/items.js?v=0.4.0';
+import {defaults,tuning} from '../data/config.js?v=0.4.0';
+import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.4.0';
 export function setupUI(root,game,input,actions){
-  const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel');
+  const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel'),inventoryPanel=$('#inventory-panel');
+  const inventory=setupInventory(root,game);
   const controls=new Map();
   for(const [key,title,min,max,step] of tuning){
     const label=document.createElement('label'),name=document.createElement('span'),value=document.createElement('output'),slider=document.createElement('input');
@@ -9,8 +12,10 @@ export function setupUI(root,game,input,actions){
     value.textContent=slider.value;slider.oninput=()=>{game.config[key]=Number(slider.value);value.textContent=slider.value;};
     label.append(name,value,slider);sliders.append(label);controls.set(key,{slider,value});
   }
-  function panel(which){settings.hidden=which!=='tune';spawnPanel.hidden=which!=='spawn';input.pause(!!which);actions.pause(!!which);}
+  function panel(which){settings.hidden=which!=='tune';spawnPanel.hidden=which!=='spawn';inventoryPanel.hidden=which!=='inventory';inventory.clear();input.pause(!!which);actions.pause(!!which);inventory.update();}
   $('#tune').onclick=()=>panel('tune');$('#close').onclick=()=>panel(null);
+  $('#bag').onclick=()=>panel('inventory');$('#inventory-close').onclick=()=>panel(null);
+  window.addEventListener('keydown',e=>{if(e.repeat||e.target.matches?.('input,textarea,select'))return;if(e.code==='KeyI'&&settings.hidden&&spawnPanel.hidden){e.preventDefault();panel(inventoryPanel.hidden?'inventory':null);}else if(e.code==='Escape'&&!inventoryPanel.hidden)panel(null);});
   $('#spawn').onclick=()=>panel('spawn');$('#spawn-close').onclick=()=>panel(null);
   $('#reset').onclick=()=>{panel(null);input.reset();actions.reset();};
   $('#bots').onclick=()=>{game.world.botMode=game.world.botMode==='spar'?'idle':'spar';};
@@ -24,16 +29,16 @@ export function setupUI(root,game,input,actions){
   $('#heal').onclick=()=>{restoreTraining(game.world);$('#spawn-feedback').textContent='Actors restored';};
   $('#clear-spawned').onclick=()=>{clearSpawned(game.world);$('#spawn-feedback').textContent='Spawned objects removed';};
   return ()=>{
-    const w=game.world,p=w.player;input.syncWeapon(p.weapon);
+    const w=game.world,p=w.player;input.syncSelection(p);inventory.update();
     for(const [k,n] of [['health',p.hp],['stamina',p.stamina]]){
       $('#'+k).style.width='calc('+Math.max(0,n)+'% - '+(n/100*2)+'px)';
       $('#'+k+'-value').textContent=Math.ceil(n)+(k==='health'?' HP':' ST');
     }
-    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.3.6 • bots idle';
+    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.4.0 • bots idle';
     $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';$('#bots').setAttribute('aria-pressed',w.botMode==='spar');
     $('[data-action=dive]').textContent=p.crouch&&p.ground?'ROLL':'DIVE';
-    $('#aim-stick span').textContent=p.weapon==='pistol'?(p.aiming?'RELEASE':'AIM'):'ATTACK';
+    $('#aim-stick span').textContent=releaseAim(p.weapon)?(p.aiming?'RELEASE':p.weapon==='grenade'?'THROW':'AIM'):items[p.weapon]?.kind==='consumable'?'HEAL':items[p.weapon]?.kind==='melee'?'ATTACK':'USE';
     $('#move-stick span').textContent=p.blocking?'GUARD':'MOVE';
-    root.querySelectorAll('[data-weapon]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.weapon===p.weapon));
+
   };
 }

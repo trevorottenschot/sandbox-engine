@@ -1,4 +1,4 @@
-import {slots,weapons} from '../data/config.js?v=0.3.6';
+import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.4.0';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -8,9 +8,9 @@ export function stickVector(x,y,r,dead=.14){
 export function createInput(root,canvas,worldPoint,getPlayer){
   const keys=new Set(),edges=new Set(),held=new Set(),clearContacts=[];
   const neutral=()=>({x:0,y:0,magnitude:0});
-  let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,selected=slots[0],queuedWeapon=null,paused=false;
+  let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,selected=starterItems[0],selectedSlot=0,queuedSlot=null,queuedWeapon=null,paused=false;
   const attackKeys=new Set();
-  const isGun=()=>weapons[selected]?.kind==='ranged';
+  const isGun=()=>releaseAim(selected);
   function pointAim(){
     const p=getPlayer();
     if(!mousePoint)return p.face===-1?Math.PI:0;
@@ -24,7 +24,19 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   const nativeTouch='ontouchstart' in window || (typeof window.TouchEvent==='function'&&(window.navigator?.maxTouchPoints||0)>0);
   const touchList=list=>Array.from(list||[]);
   const prevent=e=>{if(e.cancelable!==false)e.preventDefault();};
-  function pick(id){if(slots.includes(id)){if(selected!==id)cancelAttacks();selected=id;queuedWeapon=id;}}
+  function pickSlot(i){
+    if(!Number.isInteger(i)||i<0||i>=HOTBAR_SIZE)return;
+    const inv=getPlayer()?.inventory;
+    const id=inv?inv.slots[i]?.id??null:starterItems[i]??null;
+    if(selected!==id||selectedSlot!==i)cancelAttacks();
+    selected=id;selectedSlot=i;queuedSlot=i;queuedWeapon=null;
+  }
+  // Legacy input clients may specify an item id; resolve it to an owned slot.
+  function pick(id){
+    const inv=getPlayer()?.inventory;
+    if(inv){const i=inv.slots.slice(0,HOTBAR_SIZE).findIndex(s=>s?.id===id);if(i>=0)pickSlot(i);}
+    else if(starterItems.includes(id)){if(selected!==id)cancelAttacks();selected=id;selectedSlot=starterItems.indexOf(id);queuedWeapon=id;}
+  }
   // A contact belongs to one control, even if a finger moves outside it.
   // iOS uses native touch identifiers; pointer capture remains the mouse/pen
   // and non-TouchEvent fallback. Window listeners catch releases outside a control.
@@ -128,16 +140,16 @@ export function createInput(root,canvas,worldPoint,getPlayer){
     if(!completed){edges.delete('attack');meleeAim=null;}
     stickAttack=null;
   });
-  const actionKeys={Space:'jump',KeyK:'dive',KeyL:'dive',KeyR:'interact',ArrowUp:'jump',KeyW:'jump'};
+  const actionKeys={Space:'jump',KeyK:'dive',KeyL:'dive',KeyR:'interact',KeyX:'reload',KeyQ:'dropItem',ArrowUp:'jump',KeyW:'jump'};
   window.addEventListener('keydown',e=>{
     if(paused||e.target.matches?.('input,textarea,select'))return;
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyE','Digit1','Digit2'].includes(e.code))e.preventDefault();
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyE','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].includes(e.code))e.preventDefault();
     keys.add(e.code);
     if(!e.repeat){
       if(actionKeys[e.code])edges.add(actionKeys[e.code]);
       if(e.code==='KeyJ'||e.code==='KeyF'){attackKeys.add(e.code);if(!isGun())edges.add('attack');}
-      if(e.code==='KeyE')pick(slots[(slots.indexOf(selected)+1)%slots.length]);
-      if(/^Digit[12]$/.test(e.code))pick(slots[Number(e.code.slice(-1))-1]);
+      if(e.code==='KeyE')pickSlot((selectedSlot+1)%HOTBAR_SIZE);
+      if(/^Digit[1-6]$/.test(e.code))pickSlot(Number(e.code.slice(-1))-1);
     }
   });
   window.addEventListener('keyup',e=>{
@@ -174,15 +186,15 @@ export function createInput(root,canvas,worldPoint,getPlayer){
       edges.add(a);held.add(a);
     },end:()=>held.delete(a)});
   });
-  root.querySelectorAll('[data-weapon]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.weapon)));
+  root.querySelectorAll('[data-slot]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.slot!==undefined)pickSlot(Number(b.dataset.slot));else pick(b.dataset.weapon);}));
   // Suppress browser gestures on gameplay, but keep settings and hotbar usable.
   for(const event of ['contextmenu','selectstart','dblclick','gesturestart','gesturechange','gestureend'])
-    root.addEventListener(event,e=>{if(!e.target.closest('#settings,#spawn-panel'))prevent(e);},{passive:false});
-  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings,#spawn-panel'))prevent(e);},{passive:false});
+    root.addEventListener(event,e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel'))prevent(e);},{passive:false});
+  root.addEventListener('touchmove',e=>{if(!e.target.closest('#settings,#spawn-panel,#inventory-panel'))prevent(e);},{passive:false});
   let touchTime=0,touchTarget=null;
   root.addEventListener('touchend',e=>{
     const now=Date.now(),target=e.target;
-    if(!target.closest('#settings,#spawn-panel,#hotbar,#tools')&&now-touchTime<350&&target===touchTarget)prevent(e);
+    if(!target.closest('#settings,#spawn-panel,#inventory-panel,#hotbar,#tools')&&now-touchTime<350&&target===touchTarget)prevent(e);
     touchTime=now;touchTarget=target;
   },{passive:false});
   function clear(){
@@ -190,7 +202,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
     releaseMouse();clearMove();clearAim();
     keys.clear();edges.clear();held.clear();attackKeys.clear();move=neutral();right=neutral();mousePoint=null;stickAttack=null;fireAim=null;meleeAim=null;
     root.querySelectorAll('.knob').forEach(k=>k.style.transform='');
-    touchTime=0;touchTarget=null;
+    touchTime=0;touchTarget=null;queuedSlot=null;queuedWeapon=null;
   }
   for(const event of ['blur','pagehide','pageshow','orientationchange'])window.addEventListener(event,clear);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
@@ -201,8 +213,8 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   }
   return {
     interrupt:clear,
-    syncWeapon(id){if(slots.includes(id)&&queuedWeapon===null&&id!==selected){cancelAttacks();selected=id;}},
-    reset(){clear();pick(slots[0]);},
+    syncSelection(a){if(queuedSlot===null&&queuedWeapon===null&&(a.weapon!==selected||a.inventory.selected!==selectedSlot)){cancelAttacks();selected=a.weapon;selectedSlot=a.inventory.selected;}},
+    reset(){clear();selected=starterItems[0];selectedSlot=0;},
     pause(value){paused=value;clear();},
     sample(){
       if(paused)return {};
@@ -211,13 +223,13 @@ export function createInput(root,canvas,worldPoint,getPlayer){
       const heldAttack=!!(stickAttack?.dragged&&(gun||right.magnitude>.30)||mouseAttack||attackKeys.size);
       const aim=stickAttack?.dragged?stickAttack.angle:pointAim();
       const out={move:move.x||kb,crouch:move.y>.6||keys.has('KeyS')||keys.has('ArrowDown'),
-        jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),interact:edges.has('interact'),
-        aim:(gun&&fireAim!==null)?fireAim:(selected==='sword'&&(heldAttack||edges.has('attack'))?(meleeAim??aim):heldAttack&&gun?aim:null),
+        jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),interact:edges.has('interact'),reload:edges.has('reload'),dropItem:edges.has('dropItem'),
+        aim:(gun&&fireAim!==null)?fireAim:(items[selected]?.kind==='melee'&&(heldAttack||edges.has('attack'))?(meleeAim??aim):heldAttack&&gun?aim:null),
         aiming:gun&&heldAttack,fire:gun&&fireAim!==null,
-        attack:!gun&&(heldAttack||edges.has('attack')),
-        weapon:queuedWeapon};
+        attack:!gun&&(edges.has('attack')||items[selected]?.kind==='melee'&&heldAttack),
+        slot:queuedSlot,weapon:queuedWeapon};
       fireAim=null;meleeAim=null;
-      edges.clear();queuedWeapon=null;return out;
+      edges.clear();queuedSlot=null;queuedWeapon=null;return out;
     }
   };
 }

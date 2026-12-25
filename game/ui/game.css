@@ -49,3 +49,29 @@ button:focus-visible{outline:2px solid white;outline-offset:2px}
 .spawn-footer{display:flex;flex-wrap:wrap;gap:6px}.spawn-footer button{padding:6px 9px;font-size:11px}
 @media (max-width:740px) and (orientation:landscape){#tools{gap:3px}#tools button{font-size:10px;padding:4px 6px}#hotbar button{width:45px;min-height:37px}#hotbar{left:45%}}
 @media (max-height:350px) and (orientation:landscape){#spawn-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}#spawn-grid button{min-height:42px;padding:5px}}
+
+/* Inventory lives between the sticks, not beside the top HUD and tool buttons. */
+#inventory-dock{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--safe-b);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:2;max-width:calc(100% - 2*var(--safe-l))}
+#hotbar{position:static;transform:none;display:flex;gap:3px}
+#hotbar button{position:relative;width:clamp(39px,5.9vw,54px);min-height:48px;padding:3px 2px;flex-shrink:0;line-height:1.05;font-size:9px}
+#hotbar button .slot-icon{font-size:19px;line-height:20px}
+#hotbar button .slot-name{font-size:9px;line-height:11px}
+.slot-count{position:absolute;right:3px;top:2px;font-size:9px;color:#f6da8c;text-shadow:0 1px 2px #182d3a}
+#hotbar button[aria-pressed=true]{background:#365e6deb}
+#item-status{display:flex;align-items:center;gap:8px;background:#203747e8;color:#f5f7f5;padding:3px 7px;border-radius:7px;font-size:11px;min-height:24px}
+#ammo-label{color:#f6d178;font-variant-numeric:tabular-nums}
+#reload{min-height:24px;padding:2px 8px;font-size:10px;touch-action:none}
+#inventory-panel{position:absolute;z-index:4;inset:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);margin:auto;width:min(570px,100%);height:max-content;max-height:calc(100% - var(--safe-t) - var(--safe-b));overflow:auto;padding:12px;background:#203747f7;border:1px solid #c7e2e575;border-radius:14px;touch-action:pan-y;overscroll-behavior:contain;color:#f0f6f6}
+.pack-hint{font-size:11px;color:#c9dce1;margin:7px 0 10px}
+#inventory-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#inventory-grid button{position:relative;min-width:0;min-height:47px;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;line-height:1.1;overflow:hidden}
+#inventory-grid button.hotbar-slot{border-color:#d7b66d}
+#inventory-grid button[aria-pressed=true]{background:#4b747a;border-color:#fff1b6}
+#inventory-grid button .slot-icon{font-size:20px;height:20px}
+#inventory-detail{margin:8px 0;color:#f3da9b;min-height:15px;font-size:11px}
+button:disabled{opacity:.45;cursor:default}
+@media (max-height:400px) and (orientation:landscape){#hotbar button{min-height:40px}#inventory-grid button{min-height:40px}#inventory-panel{padding:8px}#inventory-grid button .slot-icon{font-size:16px;height:16px}}
+@media (max-width:690px) and (orientation:landscape){#hotbar button{width:37px;font-size:8px}#hotbar button .slot-name{font-size:8px}#hotbar{gap:2px}#inventory-dock{bottom:calc(var(--safe-b) + 1px)}}
+@media (orientation:portrait) and (pointer:coarse){#inventory-dock{bottom:calc(var(--safe-b) + 150px);width:max-content}#hotbar button{width:clamp(33px,12vw,46px)}#orientation{bottom:calc(var(--safe-b) + 120px)}}
+
+#spawn-panel button,#inventory-panel button,#settings button{touch-action:pan-y}

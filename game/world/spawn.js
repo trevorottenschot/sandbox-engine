@@ -1,12 +1,13 @@
-import {createActor} from '../characters/actor.js?v=0.3.6';
-import {actors} from './world.js?v=0.3.6';
-import {slots} from '../data/config.js?v=0.3.6';
+import {createActor} from '../characters/actor.js?v=0.4.0';
+import {actors} from './world.js?v=0.4.0';
+import {items} from '../data/items.js?v=0.4.0';
+import {makeStack} from '../items/inventory.js?v=0.4.0';
+import {addPickup} from '../items/ground.js?v=0.4.0';
 export const spawnOptions=[
   {id:'bot',label:'Training bot',detail:'Fights when Spar is on',icon:'BOT'},
   {id:'dummy',label:'Practice dummy',detail:'Stationary target',icon:'DUMMY'},
   {id:'crate',label:'Wooden crate',detail:'Breakable object',icon:'BOX'},
-  {id:'sword',label:'Sword pickup',detail:'Tap right stick to equip',icon:'SWORD'},
-  {id:'pistol',label:'Pistol pickup',detail:'Tap right stick to equip',icon:'GUN'}
+  ...Object.entries(items).map(([id,item])=>({id,label:item.label+' pickup',detail:'Tap Use nearby to collect',icon:item.icon}))
 ];
 function spot(w,kind){
   const p=w.player,range=kind==='bot'||kind==='dummy'?40:24;
@@ -33,7 +34,7 @@ export function spawnEntity(w,kind){
     const a=createActor(id,pos.x,pos.y,kind);a.groundId=pos.groundId;a.face=-w.player.face;a.spawned=true;
     (kind==='bot'?w.bots:w.dummies).push(a);
   }else if(kind==='crate')w.crates.push({...pos,id,w:34,h:36,hp:3,spawned:true});
-  else if(slots.includes(kind))w.pickups.push({...pos,id,weapon:kind,spawned:true});
+  else if(items[kind])addPickup(w,makeStack(kind,kind==='ammo'?30:kind==='wood'||kind==='stone'?10:kind==='grenade'||kind==='potion'?3:1),pos.x,pos.y,true);
   return {ok:true,message:spawnOptions.find(o=>o.id===kind).label+' spawned'};
 }
 export function clearSpawned(w){
@@ -41,5 +42,5 @@ export function clearSpawned(w){
   w.shots=w.shots.filter(s=>!s.owner.startsWith('spawn-'));
 }
 export function restoreTraining(w){
-  for(const a of actors(w)){a.hp=100;a.stamina=100;a.flash=.13;a.hitstun=0;a.impact=0;a.vx=a.vy=0;a.strike=null;a.attack=0;a.roll=0;a.dive=false;a.blocking=false;a.aiming=false;a.downed=false;a.downTime=0;a.downElapsed=0;a.carriedBy=null;a.carryTarget=null;a.carryGuarded=false;}
+  for(const a of actors(w)){a.hp=100;a.stamina=100;a.flash=.13;a.hitstun=0;a.impact=0;a.vx=a.vy=0;a.strike=null;a.attack=0;a.reload=0;a.burst=null;a.roll=0;a.dive=false;a.blocking=false;a.aiming=false;a.downed=false;a.downTime=0;a.downElapsed=0;a.carriedBy=null;a.carryTarget=null;a.carryGuarded=false;}
 }

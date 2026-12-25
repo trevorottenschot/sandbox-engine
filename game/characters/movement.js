@@ -1,15 +1,15 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.6';
-import {weapons} from '../data/config.js?v=0.3.6';
-import {tickKnockdown} from './actor.js?v=0.3.6';
-import {advanceGait} from './animation.js?v=0.3.6';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.4.0';
+import {weapons,releaseAim} from '../data/items.js?v=0.4.0';
+import {tickKnockdown} from './actor.js?v=0.4.0';
+import {advanceGait} from './animation.js?v=0.4.0';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
-  a.staminaDelay=.35;a.strike=null;a.attack=0;
+  a.staminaDelay=.35;a.strike=null;a.attack=0;a.reload=0;a.burst=null;
 }
 function startDive(a,cfg,dir){
   a.dive=true;a.diveTime=0;a.diveDir=dir;a.face=dir;a.aiming=false;a.tackled=[];a.tackleActive=true;
-  a.stamina-=cfg.diveCost;a.staminaDelay=.4;a.strike=null;a.attack=0;a.jumpBuffer=0;
+  a.stamina-=cfg.diveCost;a.staminaDelay=.4;a.strike=null;a.attack=0;a.reload=0;a.burst=null;a.jumpBuffer=0;
   a.vy=a.ground?-205:Math.max(a.vy,145);a.ground=false;a.groundId=null;a.coyote=0;
 }
 export function moveActor(a,input,world,cfg,dt){
@@ -22,10 +22,10 @@ export function moveActor(a,input,world,cfg,dt){
   if(a.hp<=0||a.downed){input={};a.aim=null;a.roll=0;a.dive=false;a.strike=null;a.attack=0;a.jumpBuffer=0;a.coyote=0;}
   const dir=clamp(input.move||0,-1,1);
   a.aim=input.aim??null;
-  const gun=weapons[a.weapon]?.kind==='ranged';
-  a.aiming=!!(gun&&input.aiming&&a.aim!==null&&a.hp>0&&!a.dive&&a.roll<=0&&a.hitstun<=0&&!a.downed);
+  const gun=releaseAim(a.weapon);
+  a.aiming=!!(gun&&a.reload<=0&&input.aiming&&a.aim!==null&&a.hp>0&&!a.dive&&a.roll<=0&&a.hitstun<=0&&!a.downed);
   const aimLocksFacing=a.aim!==null&&(gun?(a.aiming||input.fire):!!weapons[a.weapon]&&input.attack);
-  const attackLocksFacing=a.attack>0&&a.attackKind!=='pistol'&&a.attackKind;
+  const attackLocksFacing=a.attack>0&&weapons[a.attackKind]?.kind==='melee'&&a.attackKind;
   if(a.dive)a.face=a.diveDir;
   else if(a.roll>0)a.face=a.rollDir;
   else if(attackLocksFacing)a.face=Math.cos(a.attackAngle)>=0?1:-1;

@@ -1,4 +1,4 @@
-import {weapons} from '../data/config.js?v=0.3.6';
+import {weapons} from '../data/items.js?v=0.4.0';
 // Independent local body transforms. Simulation owns hit timing, poses only visualize it.
 const TAU=Math.PI*2;
 export function gaitParameters(running){
@@ -44,21 +44,22 @@ export function pose(a,time){
   // Flip just the gun perpendicular to its aim axis when it points behind
   // the body. Body mirroring never turns the grip above the slide.
   const gunFlip=Math.cos(localAim)<-1e-8?-1:1;
-  if((a.aiming||a.attack>0&&a.attackKind==='pistol')&&!a.dive&&a.roll<=0&&a.hitstun<=0){
+  if((a.aiming&&weapons[a.weapon]?.kind==='ranged'||a.attack>0&&weapons[a.attackKind]?.kind==='ranged')&&!a.dive&&a.roll<=0&&a.hitstun<=0){
     // The grip is at the hand center; the slide sits eight units above it.
     // Offset the hand perpendicular to the shot so the muzzle follows the aim line.
     const origin=-(a.crouch?34:64)*.53;
     hands[1]=[19*Math.cos(localAim)-8*gunFlip*Math.sin(localAim),origin+19*Math.sin(localAim)+8*gunFlip*Math.cos(localAim)];
   }
-  if(a.attack>0&&a.attackKind==='sword'&&!a.dive&&!a.carriedBy&&!a.downed){
+  if(a.attack>0&&weapons[a.attackKind]?.kind==='melee'&&!a.dive&&!a.carriedBy&&!a.downed){
     // Extend exactly along the locked strike ray, reaching maximum extension
     // at the existing combat hit frame, then retract smoothly.
-    const active=weapons.sword.windup/weapons.sword.duration;
+    const d=weapons[a.attackKind],active=d.windup/d.duration;
     const t=Math.max(0,Math.min(1,progress<active?progress/active:(1-progress)/(1-active)));
-    const reach=16+24*(t*t*(3-2*t)),origin=-(a.crouch?34:64)*.53;
+    const reach=16+(a.attackKind==='sword'?24:18)*(t*t*(3-2*t)),origin=-(a.crouch?34:64)*.53;
     hands[1]=[reach*Math.cos(localAim),origin+reach*Math.sin(localAim)];
     hands[0]=[-19,bodyY];lean=.12*Math.cos(localAim)*t;
   }
+  if(a.aiming&&a.weapon==='grenade'){const origin=-(a.crouch?34:64)*.53;hands[1]=[22*Math.cos(localAim),origin+22*Math.sin(localAim)];}
   if(a.dive){headX=bodyX=0;headY=-48;bodyY=-20;feet=[[-8,2],[8,3]];hands=[[-18,-44],[18,-44]];rot=a.diveDir*Math.PI*.43;pivot=-22;lean=.06;}
   if(a.roll>0){headX=bodyX=0;const phase=1-a.roll/a.rollDuration;headY=-33;bodyY=-17;feet=[[-9,-5],[9,-5]];hands=[[-16,-20],[16,-20]];rot=phase*Math.PI*2*a.rollDir;pivot=-20;}
   if(a.impact>0&&!a.dive&&a.roll<=0){headX=bodyX=0;const n=Math.min(1,a.impact/.28);rot=a.hitDirection*.38*n;pivot=-25;hands=[[-24,-18],[22,-12]];feet=[[-13,-5],[15,-9]];}
