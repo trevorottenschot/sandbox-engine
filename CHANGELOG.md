@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.6 — Release to fire, Cancel to safely lower
+
+- Mobile firearms fire on normal joystick release and immediately restore normal movement. Fire remains available for shots while aiming; Cancel clears the contact so lifting it cannot shoot. Normal weapon cooldowns and burst rules still apply.
+- Interrupted/missing touches, incapacitation, reload, weapon changes and menus still cancel without a release shot. Center tap remains interaction. Explicit Fire and a lift in the same simulation frame coalesce into one shot.
+- Added tests for rifle release/cancel, ammo, movement and interruption.
+
 ## 0.4.5 — Release firearm aim to restore movement
 
 - Mobile firearm aim lasts only while the right stick is held. Releasing it clears aim, hides Fire/Cancel and restores normal walking acceleration without firing.

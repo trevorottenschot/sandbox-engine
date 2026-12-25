@@ -119,7 +119,7 @@ test('right stick tap interacts, deflection attacks with sword toward aim',()=>{
     assert.equal(input.sample().attack,false);
   }finally{h.cleanup();}
 });
-test('pistol touch lowers gun on release without shooting; explicit fire and cancel preserve movement',()=>{
+test('pistol touch fires once on release and lowers gun; explicit fire and cancel preserve movement',()=>{
   const h=setup(true),{input,right,left,weapon,fire,cancel,win}=h;
   try{
     weapon.fire('click');assert.equal(input.sample().weapon,'pistol');
@@ -132,8 +132,8 @@ test('pistol touch lowers gun on release without shooting; explicit fire and can
     win.fire('touchmove',{touches:[l,centered],changedTouches:[centered]});
     s=input.sample();assert.equal(s.aim,angle);assert.equal(s.aiming,true);assert.equal(s.fire,false);
     win.fire('touchend',{touches:[l],changedTouches:[centered]});
-    s=input.sample();assert.equal(s.fire,false);assert.equal(s.aim,null);assert.equal(s.aiming,false);assert.ok(s.move>0);
-    assert.equal(input.touchAiming(),false);
+    s=input.sample();assert.equal(s.fire,true);assert.equal(s.aim,angle);assert.equal(s.aiming,false);assert.ok(s.move>0);
+    assert.equal(input.sample().fire,false);assert.equal(input.touchAiming(),false);
     // A stale/hidden Fire button must not fire after aim release.
     const stale=finger(30,10,10);
     fire.fire('touchstart',{touches:[l,stale],changedTouches:[stale]});assert.equal(input.sample().fire,false);
@@ -149,7 +149,10 @@ test('pistol touch lowers gun on release without shooting; explicit fire and can
     const c=finger(4,10,10);
     cancel.fire('touchstart',{touches:[l,r,c],changedTouches:[c]});
     s=input.sample();assert.equal(s.fire,false);assert.equal(s.aiming,false);assert.equal(s.aim,null);assert.ok(s.move>0);
-    assert.equal(input.touchAiming(),false);win.fire('touchend',{touches:[l],changedTouches:[c]});
+    assert.equal(input.touchAiming(),false);
+    win.fire('touchend',{touches:[l,c],changedTouches:[r]});
+    s=input.sample();assert.equal(s.fire,false);assert.equal(s.aiming,false);assert.ok(s.move>0);
+    win.fire('touchend',{touches:[l],changedTouches:[c]});
     win.fire('touchend',{touches:[],changedTouches:[l]});
     assert.equal(input.sample().move,0);
   }finally{h.cleanup();}
@@ -224,7 +227,7 @@ test('three simultaneous fingers can fire while moving and actively adjusting pi
     win.fire('touchend',{touches:[],changedTouches:[l,reverse,c]});
   }finally{h.cleanup();}
 });
-test('fire while held consumes ammo once per press; release restores walking speed without firing',()=>{
+test('fire while held consumes ammo once per press; normal release fires one shot and restores walking speed',()=>{
   const g=createGame(),p=g.world.player;g.world.bots=[];g.world.dummies=[];g.world.crates=[];g.world.barrels=[];g.world.resources=[];
   const h=setup(false,p),{input,right,weapon,fire,cancel,left,win}=h;
   try{
@@ -241,11 +244,12 @@ test('fire while held consumes ammo once per press; release restores walking spe
     win.fire('pointerup',{pointerId:3});
     fire.fire('pointerdown',{pointerId:4});tick();assert.equal(p.inventory.slots[1].loaded,6);
     win.fire('pointerup',{pointerId:4});
+    for(let i=0;i<25;i++)tick(); // wait for regular pistol cooldown
     win.fire('pointerup',{pointerId:1});tick();
-    assert.equal(p.aiming,false);assert.equal(p.aim,null);assert.equal(p.inventory.slots[1].loaded,6);
+    assert.equal(p.aiming,false);assert.equal(p.aim,angle);assert.equal(p.inventory.slots[1].loaded,5);
     assert.equal(input.touchAiming(),false);
     for(let i=0;i<15;i++)tick();assert.ok(Math.abs(p.vx-g.config.speed)<.01);
-    assert.equal(p.inventory.slots[1].loaded,6);
+    assert.equal(p.aim,null);assert.equal(p.inventory.slots[1].loaded,5);
   }finally{h.cleanup();}
 });
 test('held gun aim is cleared by reload or incapacitation and never resumes automatically',()=>{
@@ -273,7 +277,7 @@ test('grenades retain throw on release and firearms retrigger aim after cancel',
     assert.equal(input.sample().fire,false);assert.equal(input.sample().aiming,false);
     right.fire('pointerdown',{pointerId:5,clientX:10,clientY:50});
     assert.equal(input.sample().aiming,true);assert.ok(input.touchAiming());
-    win.fire('pointerup',{pointerId:5});assert.equal(input.sample().aiming,false);
+    win.fire('pointerup',{pointerId:5});const release=input.sample();assert.equal(release.aiming,false);assert.equal(release.fire,true);
   }finally{h.cleanup();}
 });
 test('desktop aim cancels by Escape or right-click, releasing afterward cannot fire',()=>{
@@ -346,7 +350,7 @@ test('lost native gun touch is reconciled without slowing or firing while the mo
     assert.equal(w.shots.length,0);assert.equal(right.knob.style.transform,'');assert.equal(input.touchAiming(),false);
   }finally{h.cleanup();}
 });
-test('ordinary joystick lift preserves an explicit Fire already queued in the same frame, but touch cancel discards it',()=>{
+test('ordinary joystick lift and explicit Fire in the same frame coalesce, but touch cancel discards it',()=>{
   const h=setup(),{input,right,fire,weapon,win}=h;
   try{
     weapon.fire('click');input.sample();
@@ -360,5 +364,44 @@ test('ordinary joystick lift preserves an explicit Fire already queued in the sa
     fire.fire('pointerdown',{pointerId:4});
     win.fire('pointercancel',{pointerId:3});
     s=input.sample();assert.equal(s.fire,false);assert.equal(s.aiming,false);assert.equal(s.aim,null);
+  }finally{h.cleanup();}
+});
+
+test('a clean rifle joystick release fires one burst, restores normal speed, and Cancel blocks the next release',()=>{
+  const g=createGame(),p=g.world.player,w=g.world;p.x=550;w.bots=[];w.dummies=[];w.crates=[];w.barrels=[];w.resources=[];w.platforms=w.platforms.filter(q=>q.id==='ground');
+  const h=setup(true,p),{input,right,left,cancel,win}=h;
+  try{
+    const tick=()=>step(g,input.sample());
+    win.fire('keydown',{code:'Digit5'});tick();
+    const l=finger(1,95,50),r=finger(2,90,35),c=finger(3,10,10);
+    left.fire('touchstart',{touches:[l],changedTouches:[l]});
+    right.fire('touchstart',{touches:[l,r],changedTouches:[r]});
+    for(let i=0;i<15;i++)tick();
+    assert.equal(p.inventory.slots[4].loaded,25);assert.ok(p.aiming);
+    win.fire('touchend',{touches:[l],changedTouches:[r]});tick();
+    assert.equal(p.aiming,false);assert.equal(p.inventory.slots[4].loaded,24);
+    for(let i=0;i<48;i++)tick();
+    assert.equal(p.inventory.slots[4].loaded,20);assert.ok(Math.abs(p.vx-g.config.speed)<.01);
+    right.fire('touchstart',{touches:[l,r],changedTouches:[r]});tick();assert.ok(p.aiming);
+    cancel.fire('touchstart',{touches:[l,r,c],changedTouches:[c]});tick();assert.equal(p.aiming,false);
+    win.fire('touchend',{touches:[l,c],changedTouches:[r]});
+    win.fire('touchend',{touches:[l],changedTouches:[c]});
+    for(let i=0;i<15;i++)tick();
+    assert.equal(p.inventory.slots[4].loaded,20);assert.ok(Math.abs(p.vx-g.config.speed)<.01);
+  }finally{h.cleanup();}
+});
+test('firearm center tap is use, not shooting; incapacitated or reloading aim cannot fire on release',()=>{
+  const g=createGame(),p=g.world.player;
+  const h=setup(false,p),{input,right,weapon,win}=h;
+  try{
+    weapon.fire('click');step(g,input.sample());
+    right.fire('pointerdown',{pointerId:1,clientX:50,clientY:50});
+    win.fire('pointerup',{pointerId:1});
+    let s=input.sample();assert.equal(s.fire,false);assert.equal(s.interact,true);
+    right.fire('pointerdown',{pointerId:2,clientX:90,clientY:50});assert.ok(input.touchAiming());
+    p.reload=.5;win.fire('pointerup',{pointerId:2});
+    s=input.sample();assert.equal(s.fire,false);assert.equal(s.aiming,false);
+    p.reload=0;right.fire('pointerdown',{pointerId:3,clientX:90,clientY:50});assert.ok(input.touchAiming());
+    p.hitstun=.2;win.fire('pointerup',{pointerId:3});assert.equal(input.sample().fire,false);
   }finally{h.cleanup();}
 });

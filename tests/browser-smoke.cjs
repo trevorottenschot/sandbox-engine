@@ -116,12 +116,13 @@ const assert=require('node:assert/strict');
     await mobile.waitForFunction(()=>document.querySelector('#ammo-label').textContent==='7 / 80');
     assert.ok(await mobile.locator('#gun-actions').isVisible());
     await mobile.screenshot({path:'/tmp/sandbox-mobile-aim.png'});
+    await mobile.waitForTimeout(450); // normal pistol cooldown before release shot
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    await mobile.waitForTimeout(100);
+    await mobile.waitForFunction(()=>document.querySelector('#ammo-label').textContent==='6 / 80');
     for(const id of ['move-stick','aim-stick'])assert.equal(await mobile.locator('#'+id+' .knob').evaluate(k=>k.style.transform),'');
     assert.equal(await mobile.locator('#aim-stick span').innerText(),'AIM');
     assert.ok(!(await mobile.locator('#gun-actions').isVisible()));
-    assert.match(await mobile.locator('#ammo-label').innerText(),/7 \/ 80/);
+    assert.match(await mobile.locator('#ammo-label').innerText(),/6 \/ 80/);
     // Re-engage aiming before testing the explicit Cancel button.
     await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[right]});
     await mobile.waitForFunction(()=>!document.querySelector('#gun-actions').hidden);
@@ -130,9 +131,9 @@ const assert=require('node:assert/strict');
     await mobile.waitForFunction(()=>document.querySelector('#gun-actions').hidden);
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     assert.equal(await mobile.locator('#aim-stick span').innerText(),'AIM');
-    assert.match(await mobile.locator('#ammo-label').innerText(),/7 \/ 80/);
+    assert.match(await mobile.locator('#ammo-label').innerText(),/6 \/ 80/);
     await mobile.locator('#reload').tap();
-    await mobile.waitForFunction(()=>document.querySelector('#ammo-label').textContent==='8 / 79');
+    await mobile.waitForFunction(()=>document.querySelector('#ammo-label').textContent==='8 / 78');
     await mobile.locator('[data-action=jump]').tap();await mobile.locator('[data-action=jump]').tap();
     assert.equal(await mobile.evaluate(()=>window.getSelection().toString()),'');
     assert.equal(await mobile.evaluate(()=>visualViewport.scale),1);

@@ -1,4 +1,4 @@
-import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.4.5';
+import {starterItems,items,HOTBAR_SIZE,releaseAim} from '../data/items.js?v=0.4.6';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -11,7 +11,7 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
   let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,touchGunAim=null,selected=starterItems[0],selectedSlot=0,queuedSlot=null,queuedWeapon=null,paused=false,desktopBurstTracking=false;
   const attackKeys=new Set();
   const isGun=()=>releaseAim(selected);
-  // Touch firearms aim only during a live stick contact; Fire and Cancel are explicit.
+  // Touch firearms aim only while held and fire on release or explicit Fire; Cancel disarms the contact.
   // Grenades and desktop hold/release retain their established behavior.
   const isFirearm=()=>items[selected]?.kind==='ranged';
   function canAimGun(){
@@ -147,12 +147,16 @@ export function createInput(root,canvas,worldPoint,getPlayer,building={active:()
     }
   },()=>{desktopBurstTracking=false;touchGunAim=null;stickAttack={dragged:false,angle:0,start:Date.now()};},completed=>{
     if(completed&&stickAttack){
-      if(stickAttack.dragged&&isGun()&&!isFirearm()&&!building.active())fireAim=stickAttack.angle;
-      else if(!stickAttack.dragged&&Date.now()-stickAttack.start<400)edges.add('interact');
+      if(stickAttack.dragged&&isGun()&&!building.active()){
+        if(isFirearm()){
+          // Only a valid, completed aim contact can fire on lift.
+          // Coalesce an explicit Fire press in the same simulation frame.
+          if(touchGunAim!==null&&canAimGun())fireAim??=touchGunAim;
+        }else fireAim=stickAttack.angle;
+      }else if(!stickAttack.dragged&&Date.now()-stickAttack.start<400)edges.add('interact');
     }
-    // A normal lift lowers the gun without queuing a shot. Keep an
-    // explicit Fire press that was already queued in this frame, but discard
-    // it on interrupted/canceled contact. Other sticks remain independent.
+    // Release always ends active aiming immediately. Cancel and missed or
+    // interrupted contacts cannot queue a release shot. Other sticks remain independent.
     touchGunAim=null;
     if(!completed){edges.delete('attack');meleeAim=null;if(isFirearm())fireAim=null;}
     stickAttack=null;
