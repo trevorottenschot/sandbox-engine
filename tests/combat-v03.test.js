@@ -222,7 +222,7 @@ test('backward gun recoil after facing changes keeps grip down and muzzle on sho
 test('slower dive and roll take longer while retaining approximately the same travel distances',()=>{
   const measure=(settings,action,dir)=>{
     const g=createGame(settings),w=g.world,p=w.player;
-    w.bots=[];w.dummies=[];w.platforms=w.platforms.filter(x=>x.id==='ground');
+    w.bots=[];w.dummies=[];w.crates=[];w.barrels=[];w.resources=[];w.platforms=w.platforms.filter(x=>x.id==='ground');
     p.x=1100;const start=p.x;
     step(g,{move:dir,dive:true,crouch:action==='roll'});
     const speed=Math.abs(p.vx);let frames=1;

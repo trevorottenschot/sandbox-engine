@@ -12,6 +12,8 @@ export const trainingArena = {
     {id:'p6',x:1980,y:305,w:215,h:18,kind:'oneWay'}
   ],
   crates:[{x:530,y:430},{x:1050,y:430},{x:1630,y:365},{x:2130,y:430}],
+  barrels:[{x:870,y:430},{x:1365,y:300},{x:2025,y:430}],
+  resources:[{type:"tree",x:390,y:430},{type:"rock",x:810,y:430},{type:"tree",x:1160,y:430},{type:"rock",x:1550,y:430},{type:"tree",x:2215,y:430}],
   bots:[{x:680,y:430},{x:1450,y:430}],
   dummies:[{x:145,y:430}]
 };

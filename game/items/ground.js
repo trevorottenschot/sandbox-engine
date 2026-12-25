@@ -1,6 +1,7 @@
-import {items} from '../data/items.js?v=0.4.0';
-import {addItem,syncEquipment,takeSlot} from './inventory.js?v=0.4.0';
-import {segmentBox} from '../physics/collision.js?v=0.4.0';
+import {items} from '../data/items.js?v=0.4.1';
+import {addItem,syncEquipment,takeSlot} from './inventory.js?v=0.4.1';
+import {propSurfaces} from '../world/objects.js?v=0.4.1';
+import {segmentBox} from '../physics/collision.js?v=0.4.1';
 export function addPickup(w,stack,x,y,spawned=false){
   if(!stack||!items[stack.id])return null;
   const item={id:'item-'+w.nextEntityId++,stack:{...stack},x,y,vy:0,spawned};w.pickups.push(item);return item;
@@ -24,7 +25,7 @@ export function dropSlot(w,index,count=Infinity){
 export function updatePickups(w,dt,gravity){
   for(const p of w.pickups){
     const old=p.y;p.vy+=gravity*dt;let next=old+p.vy*dt;
-    const surface=w.platforms.filter(q=>p.x>=q.x&&p.x<=q.x+q.w&&old<=q.y+.01&&next>=q.y).sort((a,b)=>a.y-b.y)[0];
+    const surface=[...w.platforms,...propSurfaces(w)].filter(q=>p.x>=q.x&&p.x<=q.x+q.w&&old<=q.y+.01&&next>=q.y).sort((a,b)=>a.y-b.y)[0];
     if(surface){next=surface.y;p.vy=0;}p.y=next;
   }
   w.pickups=w.pickups.filter(p=>p.y<w.level.height+150);

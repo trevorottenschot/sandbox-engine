@@ -1,7 +1,7 @@
-import {setupInventory} from './inventory.js?v=0.4.0';
-import {items,releaseAim} from '../data/items.js?v=0.4.0';
-import {defaults,tuning} from '../data/config.js?v=0.4.0';
-import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.4.0';
+import {setupInventory} from './inventory.js?v=0.4.1';
+import {items,releaseAim} from '../data/items.js?v=0.4.1';
+import {defaults,tuning} from '../data/config.js?v=0.4.1';
+import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.4.1';
 export function setupUI(root,game,input,actions){
   const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel'),inventoryPanel=$('#inventory-panel');
   const inventory=setupInventory(root,game);
@@ -34,7 +34,7 @@ export function setupUI(root,game,input,actions){
       $('#'+k).style.width='calc('+Math.max(0,n)+'% - '+(n/100*2)+'px)';
       $('#'+k+'-value').textContent=Math.ceil(n)+(k==='health'?' HP':' ST');
     }
-    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.4.0 • bots idle';
+    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.4.1 • bots idle';
     $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';$('#bots').setAttribute('aria-pressed',w.botMode==='spar');
     $('[data-action=dive]').textContent=p.crouch&&p.ground?'ROLL':'DIVE';
     $('#aim-stick span').textContent=releaseAim(p.weapon)?(p.aiming?'RELEASE':p.weapon==='grenade'?'THROW':'AIM'):items[p.weapon]?.kind==='consumable'?'HEAL':items[p.weapon]?.kind==='melee'?'ATTACK':'USE';

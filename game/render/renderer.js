@@ -1,9 +1,10 @@
-import {items,weapons} from '../data/items.js?v=0.4.0';
-import {drawItem} from './items.js?v=0.4.0';
-import {actors} from '../world/world.js?v=0.4.0';
-import {rounded,ellipse} from './shapes.js?v=0.4.0';
-import {heightOf} from '../characters/actor.js?v=0.4.0';
-import {drawActor} from './character.js?v=0.4.0';
+import {drawEnvironment} from './environment.js?v=0.4.1';
+import {items,weapons} from '../data/items.js?v=0.4.1';
+import {drawItem} from './items.js?v=0.4.1';
+import {actors} from '../world/world.js?v=0.4.1';
+import {rounded,ellipse} from './shapes.js?v=0.4.1';
+import {heightOf} from '../characters/actor.js?v=0.4.1';
+import {drawActor} from './character.js?v=0.4.1';
 function background(g,c){
   const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,500);
@@ -38,14 +39,7 @@ function terrain(g,w,c){
     if(x<c.x-20||x>c.x+c.width+20)continue;
     const h=5+(x%11);g.strokeStyle='#57864f';g.lineWidth=1.7;g.beginPath();g.moveTo(x,430);g.lineTo(x-3,430-h*.65);g.moveTo(x,430);g.lineTo(x+4,430-h);g.stroke();
   }
-  for(const q of w.crates){
-    if(q.hp<=0)continue;
-    const x=q.x-q.w/2,y=q.y-q.h;
-    rounded(g,x,y,q.w,q.h,3,'#caa270','#6a513d',2);
-    rounded(g,x+4,y+4,q.w-8,q.h-8,2,'#ac8457','#8e693f',1);
-    g.strokeStyle='#77573d';g.lineWidth=3;g.beginPath();g.moveTo(x+5,y+5);g.lineTo(x+q.w-5,y+q.h-5);g.moveTo(x+q.w-5,y+5);g.lineTo(x+5,y+q.h-5);g.stroke();
-    if(q.hp<3){g.lineWidth=1.5;g.strokeStyle='#503e31';g.beginPath();g.moveTo(x+q.w*.7,y);g.lineTo(x+q.w*.45,y+13);g.lineTo(x+q.w*.75,y+20);g.stroke();}
-  }
+
 }
 // The slide ends 47 units along the aim axis. Put the crosshair just
 // beyond it, rather than indicating a long trajectory.
@@ -55,7 +49,7 @@ export function aimReticle(p){
 }
 export function render(g,w,c){
   g.setTransform(c.scale,0,0,c.scale,0,0);background(g,c);
-  g.save();g.translate(-c.x,0);terrain(g,w,c);
+  g.save();g.translate(-c.x,0);terrain(g,w,c);drawEnvironment(g,w,c);
   for(const item of w.pickups)drawPickup(g,item,w.time);
   for(const b of w.grenades){g.save();g.translate(b.x,b.y);g.rotate(w.time*8);drawItem(g,'grenade');g.restore();}
   for(const a of actors(w).sort((a,b)=>a.y-b.y))drawActor(g,a,w.time);

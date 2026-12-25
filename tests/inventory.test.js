@@ -8,7 +8,7 @@ import {attack,interact,updateCombat,startReload} from '../game/combat/combat.js
 import {spawnEntity} from '../game/world/spawn.js';
 import {aimReticle} from '../game/render/renderer.js';
 const tick=(g,n,input={})=>{for(let i=0;i<n;i++)step(g,input);};
-function isolated(){const g=createGame();g.world.bots=[];g.world.dummies=[];g.world.platforms=g.world.platforms.filter(p=>p.id==='ground');return g;}
+function isolated(){const g=createGame();g.world.bots=[];g.world.dummies=[];g.world.barrels=[];g.world.resources=[];g.world.platforms=g.world.platforms.filter(p=>p.id==='ground');return g;}
 test('starter inventory has six hotbar slots, twelve bag slots and independent item state',()=>{
   const g=createGame(),h=createGame(),p=g.world.player;
   assert.equal(p.inventory.slots.length,INVENTORY_SIZE);

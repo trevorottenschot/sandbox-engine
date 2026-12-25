@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1 — Interactive environment and harvesting
+
+- Crates and explosive barrels have mass-scaled impulses, gravity, friction, swept terrain/prop collisions, standing support, stack collisions, and damaging high-speed impacts.
+- Added barrel chain explosions using a shared blast queue with solid-terrain shielding; grenades bounce off props and can ignite barrels.
+- Added trees and stone deposits, correct-tool harvesting, depleted visuals, wood/stone drops and collection through the inventory.
+- Added object types to the training arena and Spawn menu, a Tune setting for object friction, and automated object/harvesting regressions.
+- Motion remains axis-aligned rather than a general rotating rigid-body solver. Crafting and resource persistence are future steps.
+
 ## 0.4.0 — Item and inventory foundation
 
 - Added a shared item catalog, six-slot hotbar and 18-slot inventory total with stack limits, slot swaps, partial pickup, dropping and per-instance magazine state.

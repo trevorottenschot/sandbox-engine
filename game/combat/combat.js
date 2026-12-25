@@ -1,14 +1,16 @@
-import {items,weapons} from '../data/items.js?v=0.4.0';
-import {activeStack,consumeActive,countItem,removeItem,makeStack} from '../items/inventory.js?v=0.4.0';
-import {addPickup,collectNearby} from '../items/ground.js?v=0.4.0';
-import {throwGrenade,updateGrenades} from './grenades.js?v=0.4.0';
-import {heightOf} from '../characters/actor.js?v=0.4.0';
-import {segmentBox} from '../physics/collision.js?v=0.4.0';
-import {releaseCarry} from './tackle.js?v=0.4.0';
-export {resolveTackles} from './tackle.js?v=0.4.0';
-import {actors} from '../world/world.js?v=0.4.0';
+import {items,weapons} from '../data/items.js?v=0.4.1';
+import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.4.1';
+import {collectNearby} from '../items/ground.js?v=0.4.1';
+import {allObjects,objectBox} from '../world/objects.js?v=0.4.1';
+import {damageObject,resolveBlasts} from './environment.js?v=0.4.1';
+export {damageObject} from './environment.js?v=0.4.1';
+import {throwGrenade,updateGrenades} from './grenades.js?v=0.4.1';
+import {heightOf} from '../characters/actor.js?v=0.4.1';
+import {segmentBox} from '../physics/collision.js?v=0.4.1';
+import {releaseCarry} from './tackle.js?v=0.4.1';
+export {resolveTackles} from './tackle.js?v=0.4.1';
+import {actors} from '../world/world.js?v=0.4.1';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
-const crateBox=c=>({x:c.x-c.w/2,y:c.y-c.h,w:c.w,h:c.h});
 function effect(w,x,y,color,kind='impact',label=''){
   w.effects.push({x,y,t:kind==='text'?.65:.25,max:kind==='text'?.65:.25,color,kind,label});
 }
@@ -42,14 +44,13 @@ export function hitActor(a,damage,dir,cfg,w,{strength=1,stun=.23,launch=-140,tac
   effect(w,a.x,a.y-heightOf(a)-8,color,'text',tackle?'TAKEDOWN':blocked?'BLOCK '+damage:String(damage));
   return true;
 }
-function hitCrate(c,w,damage=1){if(c.hp<=0)return;c.hp=Math.max(0,c.hp-damage);effect(w,c.x,c.y-c.h/2,'#dbad75');if(!c.hp)addPickup(w,makeStack('wood',2),c.x,c.y-6);}
 function targets(a,w){return actors(w).filter(b=>b!==a&&b.hp>0&&(a.type==='player'?b.type!=='player':b.type==='player'));}
 function strikeMelee(a,w,cfg,move){
   const {angle,range,damage}=move,dx=Math.cos(angle),dy=Math.sin(angle);
   const y=a.y-heightOf(a)*.53,endX=a.x+dx*range,endY=y+dy*range;
   const candidates=w.platforms.map(p=>({box:p,wall:true}));
   for(const b of targets(a,w))candidates.push({box:bodyBox(b),actor:b});
-  if(a.type==='player')for(const c of w.crates)if(c.hp>0)candidates.push({box:crateBox(c),crate:c});
+  for(const c of allObjects(w))if(a.type==='player'||c.type==='crate'||c.type==='barrel')candidates.push({box:objectBox(c),object:c});
   let nearest=null,best=Infinity;
   for(const c of candidates){
     const pad=c.wall?0:9,b=c.box;
@@ -58,7 +59,7 @@ function strikeMelee(a,w,cfg,move){
   }
   const dir=Math.sign(dx)||a.face,impactX=a.x+dx*range*Math.min(1,best),impactY=y+dy*range*Math.min(1,best);
   if(nearest?.actor)hitActor(nearest.actor,damage,dir,cfg,w,{strength:1.12,stun:.23,launch:-140});
-  if(nearest?.crate)hitCrate(nearest.crate,w,weapons[move.kind]?.crateDamage??1);
+  if(nearest?.object)damageObject(nearest.object,w,weapons[move.kind]?.crateDamage??1,{source:'melee',tool:move.kind,dx:dx*210,dy:dy*160-65});
   if(nearest?.wall)effect(w,impactX,impactY,'#c7c5b0');
 }
 const incapacitated=a=>a.hp<=0||a.roll>0||a.dive||a.downed||a.carriedBy||a.hitstun>0;
@@ -126,19 +127,19 @@ export function updateCombat(w,cfg,dt){
     const nx=s.x+s.vx*dt,ny=s.y+s.vy*dt;
     const owner=actors(w).find(a=>a.id===s.owner);
     const candidates=w.platforms.map(p=>({box:p}));
-    for(const c of w.crates)if(c.hp>0)candidates.push({box:crateBox(c),crate:c});
+    for(const c of allObjects(w))candidates.push({box:objectBox(c),object:c});
     if(owner)for(const b of targets(owner,w))candidates.push({box:bodyBox(b),actor:b});
     let nearest=null,best=Infinity;
     for(const c of candidates){const t=segmentBox(s.x,s.y,nx,ny,c.box);if(t<best){best=t;nearest=c;}}
     if(nearest){
       s.x+=(nx-s.x)*best;s.y+=(ny-s.y)*best;s.t=0;
       if(nearest.actor)hitActor(nearest.actor,s.damage,Math.sign(s.vx)||1,cfg,w);
-      if(nearest.crate)hitCrate(nearest.crate,w);
+      if(nearest.object)damageObject(nearest.object,w,1,{source:'shot',dx:Math.sign(s.vx)*115,dy:Math.sign(s.vy)*45-25});
       effect(w,s.x,s.y,'#fff1af');
     }else{s.x=nx;s.y=ny;s.t-=dt;}
   }
   w.shots=w.shots.filter(s=>s.t>0&&s.x>=0&&s.x<=w.level.width&&s.y>-100&&s.y<w.level.height+100);
-  updateGrenades(w,cfg,dt,hitActor,hitCrate);
+  updateGrenades(w,cfg,dt);resolveBlasts(w,cfg,hitActor);
   w.effects=w.effects.filter(e=>(e.t-=dt)>0);
 }
 export function interact(w){

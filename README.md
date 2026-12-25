@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.4.0
+# Sandbox Engine · v0.4.1
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -29,10 +29,17 @@ Bots start idle so you can test movement safely. Turn on **Spar** when ready. A 
 
 - Six actual hotbar slots and twelve additional bag slots. Items stack up to their catalog limit; weapons occupy individual slots and retain their loaded ammunition when moved or dropped.
 - Starter hotbar: sword, pistol, axe, pickaxe, rifle and four grenades. The bag has three health potions, eight wood, eight stone and 80 reserve rounds. These are a testing loadout, not permanent grants.
-- Tap a bag item, then another slot to swap or merge; drop a single unit or the entire stack. Items fall onto terrain and remain in the world until collected. If the inventory fills, any uncollected remainder stays in the world.
+- Tap a bag item, then another slot to swap or merge; drop a single unit or the entire stack. Items fall onto terrain or solid props and remain in the world until collected. If the inventory fills, any uncollected remainder stays in the world.
 - Pistol: 8-round magazine, one shot per release. Rifle: 25-round magazine, up to five rounds per release using a locked direction. Both draw from the shared starter ammo stack; reload transfers reserve rounds on completion. Changing equipment, diving, rolling or getting hit interrupts reloading and bursts.
-- Grenades throw on aim release, bounce and explode after a short fuse; damage nearby characters (including the player) and crates, blocked by solid terrain. Health potions heal up to 35 HP per use. Axe breaks crates faster; broken crates drop wood. Pickaxe combat works; mining and recipes are not implemented yet.
+- Grenades throw on aim release, bounce and explode after a short fuse; damage nearby characters (including the player) and props, blocked by solid terrain. Health potions heal up to 35 HP per use. Axe breaks crates faster; broken crates drop wood. Axe and pickaxe harvest their matching resource nodes.
 - Spawn offers every catalog item and the existing training objects. Reset restores the starting loadout. There is no save/persistence yet.
+
+## Interactive environment
+
+- Crates and red explosive barrels are movable, solid, axis-aligned physics objects. Walk against one to push it slowly, jump onto it, or strike it to impart momentum. They obey gravity, friction, solid walls and one-way platform landings. Fast impacts can injure nearby characters; resting or slow contact does not. Object friction is adjustable in Tune.
+- Crates have three durability points; when destroyed, they drop two wood. Axes remove two points per hit. Barrels detonate when damaged, with radial damage and impulses, and may trigger adjacent barrels. Solid terrain blocks blasts; sufficiently hard impacts can detonate a barrel.
+- Trees and stone deposits are nonblocking resource nodes rather than destructible terrain. Equip the axe for a tree or pickaxe for stone, approach and aim the right joystick at it. Four hits deplete the node, dropping six wood or five stone. Tap Use near the drop to collect it. Other weapons cannot harvest nodes.
+- The arena includes examples of each object type; Spawn adds more. Reset restores the original objects and resources; Clear spawned removes only spawned objects and pickups.
 
 ## Development
 
@@ -52,6 +59,9 @@ No npm installation is required for the game or simulation tests. Node 18+ and P
 - `game/engine/main.js`: browser orchestration only; fixed 60 Hz simulation steps, rendering and camera.
 - `game/engine/simulation.js`: pure game-state construction, reset and stepping; inputs are plain command objects.
 - `game/data/config.js`: numeric physics settings.
+- `game/data/objects.js`: reusable object definitions, durability, mass, loot and matching harvesting tools.
+- `game/world/objects.js`: object state and collision-surface queries.
+- `game/physics/props.js`: swept prop movement, terrain collisions, stacking, riders, pushing and impact feedback.
 - `game/data/items.js`: stable item IDs, stack caps, weapon/tool stats, ammo and consumables.
 - `game/items/inventory.js`: inventory and per-instance state, adding/removing, slot swaps and equipment selection.
 - `game/items/ground.js`: dropping, collecting and terrain-aware item movement.
@@ -59,8 +69,9 @@ No npm installation is required for the game or simulation tests. Node 18+ and P
 - `game/world/world.js`: world state and actor inventory.
 - `game/characters/actor.js`, `movement.js`, `animation.js`: actor state, movement and independent local body poses.
 - `game/physics/collision.js`: AABB collision, one-way platforms, swept segments.
-- `game/combat/combat.js`: damage, weapon cooldowns, magazines, reloading, bursts, projectile and crate interactions.
-- `game/combat/grenades.js`: throwable physics and radial damage.
+- `game/combat/combat.js`: damage, weapon cooldowns, magazines, reloading, bursts, projectile and environment interactions.
+- `game/combat/environment.js`: durability, harvest loot, impulses and queued explosion chains.
+- `game/combat/grenades.js`: throwable physics and blast events.
 - `game/combat/tackle.js`: dive contact, carried-actor attachment, terrain-aware landing and takedown recovery.
 - `game/ai/bot.js`: simple AI command generation using the same movement and attack simulation.
 - `game/controls/input.js`: keyboard, mouse and multitouch intent sampling.
@@ -76,7 +87,7 @@ The root index and all module imports use relative paths, so the existing GitHub
 
 ## Current limitations
 
-The simulation is fixed-step but not network synchronized; multiplayer, controller support, inventory persistence, crafting, resource gathering, full terrain destruction, and editors are later milestones. AI is simple local pursuit, not general pathfinding, and crates are breakable but not rigid bodies. Knockback and defeats have procedural hit poses, not a full ragdoll simulation. Touch protections are designed for Safari, not guaranteed to suppress operating-system gestures outside the page. Test on physical iPhone Safari before declaring mobile controls final.
+The simulation is fixed-step but not network synchronized; multiplayer, controller support, inventory persistence, crafting, procedural resource placement, full terrain destruction, and editors are later milestones. AI is simple local pursuit, not general pathfinding, and solid props use axis-aligned simulation rather than general rotating rigid bodies. Resource nodes do not regenerate yet. Knockback and defeats have procedural hit poses, not a full ragdoll simulation. Touch protections are designed for Safari, not guaranteed to suppress operating-system gestures outside the page. Test on physical iPhone Safari before declaring mobile controls final.
 
 ### Mobile rotation and input recovery
 
@@ -87,5 +98,5 @@ The game continuously matches Canvas backing dimensions to the actual rendered C
 - A single Dive action dives in the movement direction when upright, rolls when crouched, and is reserved when upright and idle. Moving aerial dives also work. A dive costs stamina and automatically finishes with a roll on landing. Dive speed is 430 units/s with 80% regular gravity; rolls use 360 units/s over 0.48 seconds. Both speeds, dive gravity and roll duration are adjustable in Tune. Contact grabs one enemy per dive and carries them until ground or platform contact. The victim lands knocked down without damage while the diver finishes their landing roll. A knocked-down fighter cannot move or attack, and recovers after landing and lying flat for 0.9 seconds (adjustable in Tune). Training dummies can also be carried and recover at their new location.
 - Living upright character bodies separate horizontally, and solid terrain limits separation. Training dummies are anchored except during a carry or airborne knockdown; defeated, carried and knocked-down characters are non-solid. The dummy starts behind the player so rightward movement is clear.
 - Crouching automatically guards, reducing front-facing damage and knockback at a stamina cost. Rear attacks are not blocked. Attacking or aiming temporarily lowers guard; a guarded tackle still carries and knocks down but with a reduced landing skid.
-- Spawn opens a paused playground panel: place training bots, dummies, breakable crates and any item pickup nearby. A center tap of the right stick collects pickups into actual inventory slots. Restore health/stamina or clear only spawned objects.
-- Rigid-body objects, resource extraction, crafting, advanced AI and physical ragdolls are planned rather than implemented.
+- Spawn opens a paused playground panel: place training bots, dummies, crates, barrels, resource nodes and any item pickup nearby. A center tap of the right stick collects pickups into actual inventory slots. Restore health/stamina or clear only spawned objects.
+- Full rotating rigid bodies, persistent world resources, crafting, advanced AI and physical ragdolls are planned rather than implemented.

@@ -1,7 +1,7 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.4.0';
-import {weapons,releaseAim} from '../data/items.js?v=0.4.0';
-import {tickKnockdown} from './actor.js?v=0.4.0';
-import {advanceGait} from './animation.js?v=0.4.0';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.4.1';
+import {weapons,releaseAim} from '../data/items.js?v=0.4.1';
+import {tickKnockdown} from './actor.js?v=0.4.1';
+import {advanceGait} from './animation.js?v=0.4.1';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -42,7 +42,7 @@ export function moveActor(a,input,world,cfg,dt){
   }
   // One context-sensitive action: crouch rolls; moving upright dives;
   // a stationary upright press is intentionally reserved for a future move.
-  a.crouch=!a.downed&&(!a.dive&&!!(input.crouch&&a.ground)||!canStand(a,world.platforms));
+  a.crouch=!a.downed&&(!a.dive&&!!(input.crouch&&a.ground)||!canStand(a,world));
   const dashDir=Math.abs(dir)>.15?Math.sign(dir):a.face;
   if(free&&(input.dive||input.roll)){
     if(a.crouch&&a.ground&&a.stamina>=cfg.rollCost)startRoll(a,cfg,dashDir);
