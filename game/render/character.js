@@ -1,7 +1,7 @@
-import {weapons} from '../data/items.js?v=0.4.2';
-import {drawItem} from './items.js?v=0.4.2';
-import {pose} from '../characters/animation.js?v=0.4.2';
-import {rounded,ellipse} from './shapes.js?v=0.4.2';
+import {weapons} from '../data/items.js?v=0.4.3';
+import {drawItem} from './items.js?v=0.4.3';
+import {pose,eyeGeometry} from '../characters/animation.js?v=0.4.3';
+import {rounded,ellipse} from './shapes.js?v=0.4.3';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time,building=false){
@@ -37,9 +37,7 @@ export function drawActor(g,a,time,building=false){
     rounded(g,-9,10,18,18,7,'#a97d46',outline,1.4);ellipse(g,0,19,5,5,'#f6e6ad');
   }else{
     const eyeY=headH*.43,blink=Math.sin(time*1.7+a.id.length)> .995;
-    const farX=-7+9*p.profile,nearX=8+5*p.profile,farW=4-1.8*p.profile;
-    rounded(g,farX-farW/2,eyeY+.65*p.profile,farW,blink?2:8-1.3*p.profile,2,outline);
-    rounded(g,nearX-2,eyeY,4,blink?2:8,2,outline);
+    for(const eye of eyeGeometry(p.profile))rounded(g,eye.x-eye.w/2,eyeY+eye.dy,eye.w,blink?2:eye.h,2,outline);
     const mouthX=10*p.profile;
     g.beginPath();g.moveTo(mouthX,headH*.78);g.quadraticCurveTo(mouthX+5-2*p.profile,headH*.82,mouthX+9-3*p.profile,headH*.77);g.strokeStyle='#8c6552';g.lineWidth=1.5;g.stroke();
   }

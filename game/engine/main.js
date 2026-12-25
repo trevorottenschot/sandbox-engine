@@ -1,10 +1,12 @@
-import {createGame,resetGame,step,STEP} from './simulation.js?v=0.4.2';
-import {createCamera,resizeCamera,cameraTarget,updateCamera,screenToWorld} from './camera.js?v=0.4.2';
-import {createInput} from '../controls/input.js?v=0.4.2';
-import {render} from '../render/renderer.js?v=0.4.2';
-import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.4.2';
-import {setupUI} from '../ui/hud.js?v=0.4.2';
+import {createGame,resetGame,step,STEP} from './simulation.js?v=0.4.3';
+import {createCamera,resizeCamera,cameraTarget,updateCamera,screenToWorld} from './camera.js?v=0.4.3';
+import {createInput} from '../controls/input.js?v=0.4.3';
+import {render} from '../render/renderer.js?v=0.4.3';
+import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.4.3';
+import {setupUI} from '../ui/hud.js?v=0.4.3';
 const root=document.querySelector('#game'),canvas=document.querySelector('#canvas'),g=canvas.getContext('2d');
+// Opt-in desktop layout preview for development and playtesting touch controls.
+if(new URLSearchParams(location.search).get('touch')==='1')root.dataset.touchPreview='';
 const game=createGame(),camera=createCamera();
 const input=createInput(root,canvas,(x,y)=>screenToWorld(camera,canvas,x,y),()=>game.world.player,{active:()=>!!game.world.build,target:pt=>setBuildTarget(game.world,pt),direction:v=>setBuildDirection(game.world,v)});
 let paused=false,last=performance.now(),accumulator=0,viewportWidth=0,viewportHeight=0;

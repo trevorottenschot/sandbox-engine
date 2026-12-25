@@ -1,6 +1,6 @@
-import {createObject} from './objects.js?v=0.4.2';
-import {trainingArena} from '../data/arena.js?v=0.4.2';
-import {createActor} from '../characters/actor.js?v=0.4.2';
+import {createObject} from './objects.js?v=0.4.3';
+import {trainingArena} from '../data/arena.js?v=0.4.3';
+import {createActor} from '../characters/actor.js?v=0.4.3';
 export function createWorld(level=trainingArena) {
   return {
     level, platforms:level.platforms.map(p=>({...p})),

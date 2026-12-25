@@ -1,9 +1,9 @@
-import {setupCrafting} from './crafting.js?v=0.4.2';
-import {beginBuild,cancelBuild} from '../building/placement.js?v=0.4.2';
-import {setupInventory} from './inventory.js?v=0.4.2';
-import {items,releaseAim} from '../data/items.js?v=0.4.2';
-import {defaults,tuning} from '../data/config.js?v=0.4.2';
-import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.4.2';
+import {setupCrafting} from './crafting.js?v=0.4.3';
+import {beginBuild,cancelBuild} from '../building/placement.js?v=0.4.3';
+import {setupInventory} from './inventory.js?v=0.4.3';
+import {items,releaseAim} from '../data/items.js?v=0.4.3';
+import {defaults,tuning} from '../data/config.js?v=0.4.3';
+import {spawnOptions,spawnEntity,clearSpawned,restoreTraining} from '../world/spawn.js?v=0.4.3';
 export function setupUI(root,game,input,actions){
   const $=s=>root.querySelector(s),settings=$('#settings'),sliders=$('#sliders'),spawnPanel=$('#spawn-panel'),inventoryPanel=$('#inventory-panel'),craftPanel=$('#craft-panel');
   const inventory=setupInventory(root,game);
@@ -48,10 +48,12 @@ export function setupUI(root,game,input,actions){
       $('#'+k).style.width='calc('+Math.max(0,n)+'% - '+(n/100*2)+'px)';
       $('#'+k+'-value').textContent=Math.ceil(n)+(k==='health'?' HP':' ST');
     }
-    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.4.2 • bots idle';
+    $('#status').textContent=p.hp<=0?'Defeated — reset to retry':w.botMode==='spar'?'Sparring • '+w.bots.filter(b=>b.hp>0).length+' bots':'v0.4.3 • bots idle';
     $('#bots').textContent=w.botMode==='spar'?'Spar: on':'Spar: off';$('#bots').setAttribute('aria-pressed',w.botMode==='spar');
     $('[data-action=dive]').textContent=p.crouch&&p.ground?'ROLL':'DIVE';
-    $('#aim-stick span').textContent=w.build?'TARGET':releaseAim(p.weapon)?(p.aiming?'RELEASE':p.weapon==='grenade'?'THROW':'AIM'):items[p.weapon]?.kind==='consumable'?'HEAL':items[p.weapon]?.kind==='melee'?'ATTACK':'USE';
+    const firearm=items[p.weapon]?.kind==='ranged',latched=firearm&&input.touchAiming()&&p.aiming&&!w.build;
+    $('#gun-actions').hidden=!latched;
+    $('#aim-stick span').textContent=w.build?'TARGET':firearm?(p.aiming?'AIMING':'AIM'):releaseAim(p.weapon)?(p.aiming?'RELEASE':'THROW'):items[p.weapon]?.kind==='consumable'?'HEAL':items[p.weapon]?.kind==='melee'?'ATTACK':'USE';
     $('#move-stick span').textContent=p.blocking?'GUARD':'MOVE';
 
   };

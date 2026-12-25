@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 — Latched mobile gun aim and directional eyes
+
+- Corrected side-facing eye geometry: the forward eye narrows while the rear eye retains its full width, mirrored in both directions. Idle is unchanged.
+- Touch firearms now lock their last aim direction after the right stick is released, without firing. Fire and Cancel buttons appear above the movement joystick; Fire keeps aiming, Cancel exits aim without an extra shot. Grenades and desktop hold/release remain unchanged; desktop Escape/right-click cancels.
+- Aim clears on reload, dive, roll, hitstun, weapon changes, input interruption and panels. Added an opt-in desktop touch-HUD preview (`?touch=1`) and regression tests for simultaneous move/aim/fire/cancel.
+
 ## 0.4.2 — Crafting, building and expressive movement
 
 - Added configurable wood/stone platform and wall recipes with atomic material consumption and inventory output.

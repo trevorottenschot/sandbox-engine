@@ -105,11 +105,24 @@ const assert=require('node:assert/strict');
       const transform=await mobile.locator('#'+id+' .knob').evaluate(k=>k.style.transform);
       assert.ok(transform.includes('translate'),id+' is engaged');
     }
-    assert.equal(await mobile.locator('#aim-stick span').innerText(),'RELEASE');
+    assert.equal(await mobile.locator('#aim-stick span').innerText(),'AIMING');
+    assert.ok(await mobile.locator('#gun-actions').isVisible());
+    const fireBox=await mobile.locator('#fire-gun').boundingBox(),cancelBox=await mobile.locator('#cancel-aim').boundingBox();
+    assert.ok(fireBox.y+fireBox.height<=l.y&&cancelBox.y+cancelBox.height<=l.y,'gun actions sit above movement stick');
+    assert.ok(fireBox.x+fireBox.width<=cancelBox.x,'fire and cancel do not overlap');
+    const f={id:3,x:fireBox.x+fireBox.width/2,y:fireBox.y+fireBox.height/2};
+    // A third finger fires without stopping either stick.
+    await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[left,right,f]});
+    await mobile.waitForFunction(()=>document.querySelector('#ammo-label').textContent==='7 / 80');
+    assert.ok(await mobile.locator('#gun-actions').isVisible());
     await mobile.screenshot({path:'/tmp/sandbox-mobile-aim.png'});
     await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     await mobile.waitForTimeout(100);
     for(const id of ['move-stick','aim-stick'])assert.equal(await mobile.locator('#'+id+' .knob').evaluate(k=>k.style.transform),'');
+    assert.equal(await mobile.locator('#aim-stick span').innerText(),'AIMING');
+    assert.match(await mobile.locator('#ammo-label').innerText(),/7 \/ 80/);
+    await mobile.locator('#cancel-aim').tap();
+    await mobile.waitForFunction(()=>document.querySelector('#gun-actions').hidden);
     assert.equal(await mobile.locator('#aim-stick span').innerText(),'AIM');
     assert.match(await mobile.locator('#ammo-label').innerText(),/7 \/ 80/);
     await mobile.locator('#reload').tap();
@@ -127,6 +140,6 @@ const assert=require('node:assert/strict');
     await mobile.locator('#tune').tap();assert.ok(await mobile.locator('#settings').isVisible());
     await mobile.locator('#close').tap();assert.ok(!(await mobile.locator('#settings').isVisible()));
     assert.deepEqual(errors,[]);
-    console.log('PASS: desktop rendering and keyboard, weapon hotbar, sparring, tuning/reset, mobile layout, simultaneous two-finger sticks, release, double tap, mobile menu; no page errors.');
+    console.log('PASS: desktop rendering and keyboard, weapon hotbar, sparring, tuning/reset, mobile layout, simultaneous sticks and third-finger explicit fire, latched aim and cancel, double tap, mobile menu; no page errors.');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

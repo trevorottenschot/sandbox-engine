@@ -1,15 +1,15 @@
-import {items,weapons} from '../data/items.js?v=0.4.2';
-import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.4.2';
-import {collectNearby} from '../items/ground.js?v=0.4.2';
-import {allObjects,objectBox} from '../world/objects.js?v=0.4.2';
-import {damageObject,resolveBlasts} from './environment.js?v=0.4.2';
-export {damageObject} from './environment.js?v=0.4.2';
-import {throwGrenade,updateGrenades} from './grenades.js?v=0.4.2';
-import {heightOf} from '../characters/actor.js?v=0.4.2';
-import {segmentBox} from '../physics/collision.js?v=0.4.2';
-import {releaseCarry} from './tackle.js?v=0.4.2';
-export {resolveTackles} from './tackle.js?v=0.4.2';
-import {actors} from '../world/world.js?v=0.4.2';
+import {items,weapons} from '../data/items.js?v=0.4.3';
+import {activeStack,consumeActive,countItem,removeItem} from '../items/inventory.js?v=0.4.3';
+import {collectNearby} from '../items/ground.js?v=0.4.3';
+import {allObjects,objectBox} from '../world/objects.js?v=0.4.3';
+import {damageObject,resolveBlasts} from './environment.js?v=0.4.3';
+export {damageObject} from './environment.js?v=0.4.3';
+import {throwGrenade,updateGrenades} from './grenades.js?v=0.4.3';
+import {heightOf} from '../characters/actor.js?v=0.4.3';
+import {segmentBox} from '../physics/collision.js?v=0.4.3';
+import {releaseCarry} from './tackle.js?v=0.4.3';
+export {resolveTackles} from './tackle.js?v=0.4.3';
+import {actors} from '../world/world.js?v=0.4.3';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
 function effect(w,x,y,color,kind='impact',label=''){
   w.effects.push({x,y,t:kind==='text'?.65:.25,max:kind==='text'?.65:.25,color,kind,label});

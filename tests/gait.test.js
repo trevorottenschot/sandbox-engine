@@ -60,3 +60,14 @@ test('jump ascent, apex and landing generate distinct shapes without modifying p
   const landed=pose(p,g.world.time);assert.ok(landed.squash>.8);
   for(let i=0;i<20;i++)step(g,{});assert.equal(pose(p,g.world.time).squash,0);
 });
+test('side profile narrows the forward eye symmetrically and preserves the original idle eyes',async()=>{
+  const {eyeGeometry}=await import('../game/characters/animation.js');
+  const idle=eyeGeometry(0),side=eyeGeometry(1);
+  assert.equal(idle[0].w,idle[1].w);assert.equal(idle[0].h,idle[1].h);
+  assert.ok(side[1].x>side[0].x&&side[1].w<side[0].w&&side[1].h<side[0].h);
+  for(const facing of [-1,1]){
+    const forwardEye=side[1],rearEye=side[0];
+    assert.ok((forwardEye.x-rearEye.x)*facing*facing>0);
+    assert.ok(forwardEye.w<rearEye.w);
+  }
+});

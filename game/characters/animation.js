@@ -1,4 +1,4 @@
-import {weapons} from '../data/items.js?v=0.4.2';
+import {weapons} from '../data/items.js?v=0.4.3';
 // Independent local body transforms. Simulation owns hit timing, poses only visualize it.
 const TAU=Math.PI*2;
 export function gaitParameters(running){
@@ -16,6 +16,13 @@ function footfall(phase,g){
   const swing=(t-g.stance)/(1-g.stance);
   const ease=swing*swing*(3-2*swing);
   return [g.reach*(2*ease-1),-5-g.lift*Math.sin(Math.PI*swing)];
+}
+// Local +X points toward the character's face. The eye closest to that
+// forward edge turns away from the camera, while the rear/visible eye stays
+// broad. Actor mirroring handles both directions without separate poses.
+export function eyeGeometry(profile){
+  const t=Math.max(0,Math.min(1,profile));
+  return [{x:-7+9*t,w:4,h:8,dy:0},{x:8+5*t,w:4-1.8*t,h:8-1.3*t,dy:.65*t}];
 }
 export function pose(a,time){
   const speed=Math.abs(a.vx);

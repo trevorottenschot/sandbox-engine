@@ -1,11 +1,11 @@
-import {drawStructure,drawBuildPreview} from './building.js?v=0.4.2';
-import {drawEnvironment} from './environment.js?v=0.4.2';
-import {items,weapons} from '../data/items.js?v=0.4.2';
-import {drawItem} from './items.js?v=0.4.2';
-import {actors} from '../world/world.js?v=0.4.2';
-import {rounded,ellipse} from './shapes.js?v=0.4.2';
-import {heightOf} from '../characters/actor.js?v=0.4.2';
-import {drawActor} from './character.js?v=0.4.2';
+import {drawStructure,drawBuildPreview} from './building.js?v=0.4.3';
+import {drawEnvironment} from './environment.js?v=0.4.3';
+import {items,weapons} from '../data/items.js?v=0.4.3';
+import {drawItem} from './items.js?v=0.4.3';
+import {actors} from '../world/world.js?v=0.4.3';
+import {rounded,ellipse} from './shapes.js?v=0.4.3';
+import {heightOf} from '../characters/actor.js?v=0.4.3';
+import {drawActor} from './character.js?v=0.4.3';
 function background(g,c){
   const sky=g.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,500);
