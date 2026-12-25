@@ -1,4 +1,4 @@
-import {slots,weapons} from '../data/config.js?v=0.3.5';
+import {slots,weapons} from '../data/config.js?v=0.3.6';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};

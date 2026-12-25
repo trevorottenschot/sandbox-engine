@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.6 — Slower dives and rolls
+
+- Reduced dive speed from 540 to 430 and roll speed from 460 to 360 units/s; lengthened roll duration from 0.38 to 0.48 seconds.
+- Dive gravity is now 80% of regular gravity (adjustable in Tune), giving the dive longer airtime and roughly preserving its reach without affecting ordinary jumps.
+- Stamina costs, carry-and-landing takedowns, and automatic landing rolls are retained.
+
 ## 0.3.5 — Use joystick fix
 
 - Center-tap Use and keyboard R no longer toggle sparring when nothing is nearby. Pickups and dummy restoration are unchanged; the Spar and Spawn buttons retain their own actions.

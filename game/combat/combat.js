@@ -1,9 +1,9 @@
-import {weapons} from '../data/config.js?v=0.3.5';
-import {heightOf} from '../characters/actor.js?v=0.3.5';
-import {segmentBox} from '../physics/collision.js?v=0.3.5';
-import {releaseCarry} from './tackle.js?v=0.3.5';
-export {resolveTackles} from './tackle.js?v=0.3.5';
-import {actors} from '../world/world.js?v=0.3.5';
+import {weapons} from '../data/config.js?v=0.3.6';
+import {heightOf} from '../characters/actor.js?v=0.3.6';
+import {segmentBox} from '../physics/collision.js?v=0.3.6';
+import {releaseCarry} from './tackle.js?v=0.3.6';
+export {resolveTackles} from './tackle.js?v=0.3.6';
+import {actors} from '../world/world.js?v=0.3.6';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
 const crateBox=c=>({x:c.x-c.w/2,y:c.y-c.h,w:c.w,h:c.h});
 function effect(w,x,y,color,kind='impact',label=''){

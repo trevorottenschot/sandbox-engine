@@ -1,7 +1,7 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.5';
-import {weapons} from '../data/config.js?v=0.3.5';
-import {tickKnockdown} from './actor.js?v=0.3.5';
-import {advanceGait} from './animation.js?v=0.3.5';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.3.6';
+import {weapons} from '../data/config.js?v=0.3.6';
+import {tickKnockdown} from './actor.js?v=0.3.6';
+import {advanceGait} from './animation.js?v=0.3.6';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -66,7 +66,8 @@ export function moveActor(a,input,world,cfg,dt){
     a.vx=approach(a.vx,target,rate*dt);
   }else a.vx=approach(a.vx,0,120*dt);
   const oldX=a.x;
-  a.vy+=cfg.gravity*dt;
+  // Slightly softer gravity lengthens dives without altering ordinary jumps.
+  a.vy+=cfg.gravity*(a.dive?cfg.diveGravityMultiplier:1)*dt;
   moveAndCollide(a,world,dt);
   // A successful dive always ends in a ground roll without charging stamina twice.
   if(a.dive&&a.ground){a.dive=false;a.diveLanded=true;startRoll(a,cfg,a.diveDir,true);}

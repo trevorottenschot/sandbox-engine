@@ -217,3 +217,33 @@ test('backward gun recoil after facing changes keeps grip down and muzzle on sho
     assert.equal(Math.sign(Math.cos(q.localAim)*p.face),-dir);
   }
 });
+
+
+test('slower dive and roll take longer while retaining approximately the same travel distances',()=>{
+  const measure=(settings,action,dir)=>{
+    const g=createGame(settings),w=g.world,p=w.player;
+    w.bots=[];w.dummies=[];w.platforms=w.platforms.filter(x=>x.id==='ground');
+    p.x=1100;const start=p.x;
+    step(g,{move:dir,dive:true,crouch:action==='roll'});
+    const speed=Math.abs(p.vx);let frames=1;
+    while((action==='roll'?p.roll>0:p.dive)&&frames<120){step(g,{});frames++;}
+    return {speed,time:frames/60,distance:Math.abs(p.x-start),stamina:p.stamina};
+  };
+  const previous={diveSpeed:540,diveGravityMultiplier:1,rollSpeed:460,rollDuration:.38};
+  for(const action of ['dive','roll'])for(const dir of [-1,1]){
+    const before=measure(previous,action,dir),after=measure({},action,dir);
+    assert.ok(after.speed<before.speed*.85);
+    assert.ok(after.time>before.time*1.15);
+    assert.ok(Math.abs(after.distance/before.distance-1)<.12);
+    assert.equal(after.stamina,before.stamina);
+  }
+});
+test('dive gravity adjustment does not change a normal jump',()=>{
+  const g=createGame(),h=createGame({diveGravityMultiplier:1});
+  for(const x of [g,h]){x.world.dummies=[];x.world.bots=[];step(x,{jump:true});}
+  for(let i=0;i<60;i++){
+    assert.equal(g.world.player.y,h.world.player.y);
+    assert.equal(g.world.player.vy,h.world.player.vy);
+    step(g,{});step(h,{});
+  }
+});
