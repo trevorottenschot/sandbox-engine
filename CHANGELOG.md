@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2 — Simplified combat controls
+
+- Disabled sprint and consolidated dive/roll into one context action; idle standing press is reserved.
+- Removed USE and HIT buttons. Right-stick deflection attacks; center tap interacts.
+- Fists and aerial kicks hit straight ahead instead of following the aim stick. Sword remains directional.
+- Gun aim slows movement (default 25% speed) and fires once on a normal release; aborted contacts and weapon switches cancel without firing.
+- Pistol slide, grip and trigger guard align with the holding hand and the aim line.
+
 ## 0.3.1 — Directional gait
 
 - Grounded feet sweep back relative to travel and lift forward; walking and running use distance-based strides.

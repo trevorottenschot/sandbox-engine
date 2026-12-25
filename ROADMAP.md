@@ -1,7 +1,7 @@
 # Roadmap
 
 1. **Foundation 0.2:** modular code, dependable movement, original procedural character graphics, mobile input, tests.
-2. **Combat feel:** v0.3 implements body collisions, attack windups, kicks, guard, dive/tackle, hit reactions and a spawn menu. Next: mobile playtesting and balance, weapon ammo/reload, physical ragdolls and interactive objects.
+2. **Combat feel:** v0.3 implements body collisions, attack windups, kicks, guard, dive/tackle, hit reactions and a spawn menu. v0.3.2 simplifies touch combat, disables sprint, adds contextual dive/roll and gun aim/release. Idle Dive is reserved for a future move. Next: mobile playtesting and balance, weapon ammo/reload, physical ragdolls and interactive objects.
 3. **World systems:** ladders, slopes, water, map/object schema, destructible terrain and editable level loading.
 4. **Items:** stackable inventory, equipment, item and recipe definitions, resource harvesting/crafting.
 5. **Creation tools:** map, item/weapon and character editors with import/export and immediate playtest.

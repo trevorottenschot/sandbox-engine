@@ -23,22 +23,30 @@ test('solid block stops horizontal movement',()=>{
 test('crouch slows and roll uses stamina',()=>{
   const g=createGame(),p=g.world.player;tick(g,20,{move:1,crouch:true});
   assert.equal(p.crouch,true);assert.ok(p.vx<g.config.speed);
-  step(g,{roll:true,move:-1});assert.ok(p.roll>0&&p.vx<0);assert.equal(p.stamina,80);
+  step(g,{dive:true,crouch:true,move:-1});assert.ok(p.roll>0&&p.vx<0);assert.equal(p.stamina,80);
   tick(g,65);assert.equal(p.roll,0);assert.ok(p.stamina>80);
 });
-test('sprint drains stamina and exhaustion prevents repeated flicker',()=>{
-  const g=createGame(),p=g.world.player;p.stamina=1;tick(g,6,{move:1,run:true});
-  assert.equal(p.exhausted,true);assert.ok(!p.run);tick(g,10,{move:1,run:true});assert.ok(!p.run);
+test('walking no longer consumes stamina or responds to sprint',()=>{
+  const g=createGame(),p=g.world.player;p.stamina=40;g.world.bots=[];g.world.dummies=[];
+  tick(g,60,{move:1,run:true});
+  assert.equal(p.run,false);assert.equal(p.vx,g.config.speed);assert.ok(p.stamina>40);
 });
-test('simultaneous movement and directional pistol fire',()=>{
-  const g=createGame(),p=g.world.player,x=p.x;g.world.dummies=[];
-  tick(g,10,{move:1,aim:Math.PI,weapon:'pistol',attack:true});
-  assert.ok(p.x>x);assert.equal(p.face,-1);assert.ok(g.world.shots.some(s=>s.vx<0));
+test('gun aim slows movement and only a release fires',()=>{
+  const g=createGame(),p=g.world.player,x=p.x;g.world.dummies=[];g.world.bots=[];
+  tick(g,15,{move:1});assert.equal(p.vx,g.config.speed);
+  tick(g,30,{move:1,aim:Math.PI,aiming:true,weapon:'pistol',attack:true});
+  assert.ok(p.x>x);assert.equal(p.face,-1);assert.ok(p.aiming);
+  assert.equal(p.vx,g.config.speed*g.config.aimSpeedMultiplier);assert.equal(g.world.shots.length,0);
+  step(g,{move:1,aim:Math.PI,fire:true});assert.equal(p.aiming,false);
+  assert.equal(g.world.shots.length,1);assert.ok(g.world.shots[0].vx<0);
+  tick(g,12,{move:1});assert.equal(p.vx,g.config.speed);assert.equal(g.world.shots.length,1);
 });
-test('melee only strikes in intended direction',()=>{
-  const g=createGame(),w=g.world,p=w.player,d=w.dummies[0];p.x=d.x+40;p.aim=0;
-  attack(p,w,g.config);assert.equal(d.hp,100);updateCombat(w,g.config,.12);assert.equal(d.hp,100);p.cool=0;p.aim=Math.PI;
-  attack(p,w,g.config);assert.equal(d.hp,100);p.aim=0;updateCombat(w,g.config,.12);assert.equal(d.hp,88);
+test('unarmed melee only hits in front regardless of input aim',()=>{
+  const g=createGame(),w=g.world,p=w.player,d=w.dummies[0];
+  p.x=d.x+40;p.face=1;p.aim=Math.PI;
+  attack(p,w,g.config);assert.equal(d.hp,100);updateCombat(w,g.config,.12);assert.equal(d.hp,100);
+  p.cool=0;p.face=-1;p.aim=0;
+  attack(p,w,g.config);assert.equal(d.hp,100);updateCombat(w,g.config,.12);assert.equal(d.hp,88);
 });
 test('swept projectile hits crate rather than target behind it',()=>{
   const g=createGame(),w=g.world,b=w.bots[0],c=w.crates[0];

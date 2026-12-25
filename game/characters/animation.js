@@ -38,8 +38,14 @@ export function pose(a,time){
   if(a.blocking){headX=bodyX=0;hands=[[11,bodyY-4],[23,bodyY-12]];lean=-.14;}
   const progress=a.attackDuration?1-a.attack/a.attackDuration:1;
   const power=a.attack>0?Math.sin(Math.PI*Math.min(1,Math.max(0,progress))):0;
-  const aim=a.attack>0?a.attackAngle:(a.aim??(a.face===1?0:Math.PI));
+  const aim=a.aiming&&a.aim!==null?a.aim:a.attack>0?a.attackAngle:(a.weapon==='fists'?(a.face===1?0:Math.PI):(a.aim??(a.face===1?0:Math.PI)));
   const localAim=a.face===1?aim:Math.PI-aim;
+  if((a.aiming||a.attack>0&&a.attackKind==='pistol')&&!a.dive&&a.roll<=0&&a.hitstun<=0){
+    // The grip is at the hand center; the slide sits eight units above it.
+    // Offset the hand perpendicular to the shot so the muzzle follows the aim line.
+    const origin=-(a.crouch?34:64)*.53;
+    hands[1]=[19*Math.cos(localAim)-8*Math.sin(localAim),origin+19*Math.sin(localAim)+8*Math.cos(localAim)];
+  }
   if(a.attack>0&&a.attackKind==='kick'&&!a.dive){
     feet=[[-18,-9],[12+Math.cos(localAim)*29*power,-13+Math.sin(localAim)*23*power]];
     hands=[[-21,-39],[12,-39]];lean=-.24*power;

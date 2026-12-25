@@ -1,5 +1,5 @@
-import {pose} from '../characters/animation.js?v=0.3.1';
-import {rounded,ellipse} from './shapes.js?v=0.3.1';
+import {pose} from '../characters/animation.js?v=0.3.2';
+import {rounded,ellipse} from './shapes.js?v=0.3.2';
 const outline='#283c49';
 const palette={player:['#4c98c7','#3678a6'],bot:['#d47760','#b24d41'],dummy:['#d5ad6a','#a8834d']};
 export function drawActor(g,a,time){
@@ -34,9 +34,12 @@ export function drawActor(g,a,time){
     g.save();g.translate(hx,hy);
     if(weapon==='pistol'){
       g.rotate(localAim);g.translate(-power*5,0);
-      rounded(g,0,-8,30,11,3,'#526977',outline);
-      rounded(g,5,-7,23,4,1,'#8b9da4');
-      rounded(g,2,1,9,13,2,'#344b58',outline);
+      // Grip centered under the fist, with the heel visible below the fingers.
+      rounded(g,-5,-4,10,17,2,'#344b58',outline);
+      rounded(g,-5,-13,33,10,3,'#526977',outline);
+      rounded(g,1,-12,24,3,1,'#8b9da4');
+      rounded(g,5,-3,9,8,3,'#344b58',outline); // trigger guard ahead of the grip
+      rounded(g,7,-2,5,4,1,'#6d8695');
     }else{
       const sweep=a.attack>0?(-1.1+2.2*progress):-.85;
       g.rotate(localAim+sweep);rounded(g,8,-5,40,10,3,'#cfdde0',outline);

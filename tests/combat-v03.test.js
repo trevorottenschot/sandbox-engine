@@ -35,17 +35,17 @@ test('jump kick extends independent foot pose',()=>{
   attack(p,g.world,g.config);p.attack=p.attackDuration*.5;
   const kick=pose(p,0);assert.ok(kick.feet[1][0]>30);
 });
-test('sprint + roll dives, consumes stamina once and lands in a roll',()=>{
+test('walking + dive dives, consumes stamina once and lands in a roll',()=>{
   const g=createGame(),p=g.world.player;g.world.bots=[];g.world.dummies=[];
-  step(g,{run:true,roll:true,move:1});assert.equal(p.dive,true);assert.equal(p.stamina,100-g.config.diveCost);assert.ok(p.vx>0);
+  step(g,{dive:true,move:1});assert.equal(p.dive,true);assert.equal(p.stamina,100-g.config.diveCost);assert.ok(p.vx>0);
   let landed=false;
   for(let i=0;i<100;i++){step(g,{});if(!p.dive&&p.roll>0){landed=true;assert.ok(p.ground);assert.equal(p.stamina,100-g.config.diveCost);break;}}
   assert.ok(landed);tick(g,60);assert.equal(p.roll,0);assert.ok(p.stamina>100-g.config.diveCost);
 });
 test('dive from air moves down and low stamina prevents dive',()=>{
   const g=createGame(),p=g.world.player;step(g,{jump:true});assert.ok(p.vy<0);
-  step(g,{roll:true,move:1});assert.ok(p.dive&&p.vy>0);
-  const h=createGame();h.world.player.stamina=5;step(h,{dive:true});assert.equal(h.world.player.dive,false);
+  step(g,{dive:true,move:1});assert.ok(p.dive&&p.vy>0);
+  const h=createGame();h.world.player.stamina=5;step(h,{dive:true,move:1});assert.equal(h.world.player.dive,false);
 });
 test('tackle knocks enemy back without damage, once per dive',()=>{
   const g=createGame(),w=g.world,p=w.player,b=w.bots[0];
@@ -71,4 +71,33 @@ test('spawned weapons equip via interaction, and restore training preserves aren
   const g=createGame(),w=g.world,p=w.player;assert.equal(spawnEntity(w,'sword').ok,true);
   const item=w.pickups[0];p.x=item.x;p.y=item.y;step(g,{interact:true});assert.equal(p.weapon,'sword');assert.equal(w.pickups.length,0);
   p.hp=12;p.stamina=5;p.hitstun=.4;restoreTraining(w);assert.equal(p.hp,100);assert.equal(p.stamina,100);assert.equal(p.hitstun,0);
+});
+
+test('stationary dive reserved; crouched dive rolls even while stationary; moving dives in either direction',()=>{
+  const g=createGame(),p=g.world.player;g.world.bots=[];g.world.dummies=[];
+  step(g,{dive:true});assert.equal(p.dive,false);assert.equal(p.roll,0);assert.equal(p.stamina,100);
+  step(g,{dive:true,crouch:true});assert.ok(p.roll>0);assert.equal(p.dive,false);assert.equal(p.stamina,100-g.config.rollCost);
+  for(const dir of [-1,1]){
+    const h=createGame(),a=h.world.player;h.world.dummies=[];h.world.bots=[];
+    step(h,{dive:true,move:dir});assert.ok(a.dive);assert.equal(a.diveDir,dir);
+    assert.equal(a.face,dir);assert.equal(a.stamina,100-h.config.diveCost);
+  }
+});
+test('air kick ignores stick angle and extends in front of facing direction',()=>{
+  for(const face of [-1,1]){
+    const g=createGame(),p=g.world.player;
+    p.face=face;p.ground=false;p.aim=face===1?Math.PI:0;
+    assert.equal(attack(p,g.world,g.config),true);assert.equal(p.attackKind,'kick');
+    assert.equal(Math.sign(Math.cos(p.attackAngle)),face);
+    p.attack=p.attackDuration*.5;assert.ok(pose(p,0).feet[1][0]>30);
+  }
+});
+test('pistol aim grip anchors slide to the aim line in either facing',()=>{
+  for(const face of [-1,1])for(const angle of [0,Math.PI/4,-Math.PI/2,Math.PI]){
+    const g=createGame(),p=g.world.player;p.face=face;p.weapon='pistol';p.aiming=true;p.aim=angle;
+    const q=pose(p,0),[hx,hy]=q.hands[1],c=Math.cos(q.localAim),s=Math.sin(q.localAim);
+    const muzzleX=(hx+28*c+8*s)*face,muzzleY=hy+28*s-8*c+64*.53;
+    assert.ok(Math.abs(muzzleX*Math.sin(angle)-muzzleY*Math.cos(angle))<1e-6);
+    assert.ok(muzzleX*Math.cos(angle)+muzzleY*Math.sin(angle)>46);
+  }
 });

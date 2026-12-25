@@ -5,5 +5,5 @@ export function botIntent(bot,world){
   if(Math.abs(dx)>560)return {};
   return {move:Math.abs(dx)>47?Math.sign(dx)*.65:0,
     jump:bot.ground&&dy<-65&&Math.abs(dx)<130,
-    aim:Math.atan2(dy,dx),attack:Math.abs(dx)<58&&Math.abs(dy)<45};
+    face:Math.sign(dx),attack:Math.abs(dx)<58&&Math.abs(dy)<45};
 }

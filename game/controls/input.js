@@ -1,4 +1,4 @@
-import {slots} from '../data/config.js?v=0.3.1';
+import {slots,weapons} from '../data/config.js?v=0.3.2';
 export function stickVector(x,y,r,dead=.14){
   const raw=Math.hypot(x,y)/Math.max(1,r);
   if(raw<=dead)return {x:0,y:0,magnitude:0};
@@ -8,24 +8,35 @@ export function stickVector(x,y,r,dead=.14){
 export function createInput(root,canvas,worldPoint,getPlayer){
   const keys=new Set(),edges=new Set(),held=new Set(),clearContacts=[];
   const neutral=()=>({x:0,y:0,magnitude:0});
-  let move=neutral(),right=neutral(),sprint=false,mouseAim=null,mousePoint=null,mouseAttack=false,selected='fists',queuedWeapon=null,paused=false;
+  let move=neutral(),right=neutral(),mousePoint=null,mousePointer=null,mouseAttack=false,stickAttack=null,fireAim=null,meleeAim=null,selected='fists',queuedWeapon=null,paused=false;
+  const attackKeys=new Set();
+  const isGun=()=>weapons[selected]?.kind==='ranged';
+  function pointAim(){
+    const p=getPlayer();
+    if(!mousePoint)return p.face===-1?Math.PI:0;
+    const pt=worldPoint(mousePoint.x,mousePoint.y);
+    return Math.atan2(pt.y-(p.y-(p.crouch?18:34)),pt.x-p.x);
+  }
+  function cancelAttacks(){
+    stickAttack=null;releaseMouse();attackKeys.clear();edges.delete('attack');fireAim=null;meleeAim=null;
+  }
   const $=s=>root.querySelector(s);
   const nativeTouch='ontouchstart' in window || (typeof window.TouchEvent==='function'&&(window.navigator?.maxTouchPoints||0)>0);
   const touchList=list=>Array.from(list||[]);
   const prevent=e=>{if(e.cancelable!==false)e.preventDefault();};
-  function pick(id){if(slots.includes(id)){selected=id;queuedWeapon=id;}}
+  function pick(id){if(slots.includes(id)){if(selected!==id)cancelAttacks();selected=id;queuedWeapon=id;}}
   // A contact belongs to one control, even if a finger moves outside it.
   // iOS uses native touch identifiers; pointer capture remains the mouse/pen
   // and non-TouchEvent fallback. Window listeners catch releases outside a control.
   function bindContact(el,{start,move:change,end}){
     let active=null;
-    function release(){
+    function release(completed=false){
       if(!active)return;
       const previous=active;active=null;
       if(previous.kind==='pointer'){
         try{if(el.hasPointerCapture?.(previous.id))el.releasePointerCapture(previous.id);}catch{}
       }
-      end?.();
+      end?.(completed);
     }
     function matchesPointer(e){return active?.kind==='pointer'&&active.id===e.pointerId;}
     function pointerDown(e){
@@ -40,7 +51,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
       if(e.pointerType==='mouse'&&e.buttons===0){release();return;}
       change?.(e);
     }
-    function pointerEnd(e){if(matchesPointer(e))release();}
+    function pointerEnd(e){if(matchesPointer(e))release(e.type==='pointerup');}
     el.addEventListener('pointerdown',pointerDown);
     el.addEventListener('pointermove',pointerMove);
     window.addEventListener('pointermove',pointerMove,true);
@@ -67,7 +78,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
       }
       function touchEnd(e){
         if(active?.kind!=='touch')return;
-        if(touchList(e.changedTouches).some(t=>t.identifier===active.id))release();
+        if(touchList(e.changedTouches).some(t=>t.identifier===active.id))release(e.type==='touchend');
         else reconcile(e);
       }
       el.addEventListener('touchstart',touchStart,{passive:false});
@@ -83,7 +94,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
     clearContacts.push(release);
     return release;
   }
-  function bindStick(el,cb){
+  function bindStick(el,cb,begin,end){
     let up=false,down=false,lastDown=0;
     const knob=el.querySelector('.knob');
     function change(e){
@@ -96,48 +107,71 @@ export function createInput(root,canvas,worldPoint,getPlayer){
         up=v.y<-.65;down=v.y>.7;
       }
     }
-    bindContact(el,{move:change,end:()=>{up=down=false;knob.style.transform='';cb(neutral());}});
+    bindContact(el,{start:begin,move:change,end:completed=>{up=down=false;knob.style.transform='';end?.(completed);cb(neutral());}});
     return ()=>{lastDown=0;up=down=false;};
   }
-  const clearMove=bindStick($('#move-stick'),v=>move=v),clearAim=bindStick($('#aim-stick'),v=>right=v);
-  const actionKeys={Space:'jump',KeyK:'roll',KeyL:'dive',KeyJ:'attack',KeyF:'attack',KeyR:'interact',ArrowUp:'jump',KeyW:'jump'};
+  const clearMove=bindStick($('#move-stick'),v=>move=v);
+  const clearAim=bindStick($('#aim-stick'),v=>{
+    right=v;
+    if(!stickAttack)return;
+    if(v.magnitude>.30){
+      if(!stickAttack.dragged&&!isGun())edges.add('attack');
+      stickAttack.dragged=true;
+      stickAttack.angle=Math.atan2(v.y,v.x);
+      if(!isGun())meleeAim=stickAttack.angle;
+    }else if(stickAttack.dragged&&v.magnitude>.12){stickAttack.angle=Math.atan2(v.y,v.x);if(!isGun())meleeAim=stickAttack.angle;}
+  },()=>{stickAttack={dragged:false,angle:0,start:Date.now()};},completed=>{
+    if(completed&&stickAttack){
+      if(stickAttack.dragged&&isGun())fireAim=stickAttack.angle;
+      else if(!stickAttack.dragged&&Date.now()-stickAttack.start<400)edges.add('interact');
+    }
+    if(!completed){edges.delete('attack');meleeAim=null;}
+    stickAttack=null;
+  });
+  const actionKeys={Space:'jump',KeyK:'dive',KeyL:'dive',KeyR:'interact',ArrowUp:'jump',KeyW:'jump'};
   window.addEventListener('keydown',e=>{
     if(paused||e.target.matches?.('input,textarea,select'))return;
-    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'ShiftLeft','ShiftRight','KeyB','KeyE','Digit1','Digit2','Digit3'].includes(e.code))e.preventDefault();
+    if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyW','KeyA','KeyS','KeyD',...Object.keys(actionKeys),'KeyJ','KeyF','KeyB','KeyE','Digit1','Digit2','Digit3'].includes(e.code))e.preventDefault();
     keys.add(e.code);
     if(!e.repeat){
       if(actionKeys[e.code])edges.add(actionKeys[e.code]);
+      if(e.code==='KeyJ'||e.code==='KeyF'){attackKeys.add(e.code);if(!isGun())edges.add('attack');}
       if(e.code==='KeyE')pick(slots[(slots.indexOf(selected)+1)%slots.length]);
       if(/^Digit[123]$/.test(e.code))pick(slots[Number(e.code.slice(-1))-1]);
     }
   });
-  window.addEventListener('keyup',e=>keys.delete(e.code));
+  window.addEventListener('keyup',e=>{
+    keys.delete(e.code);
+    if(attackKeys.delete(e.code)&&attackKeys.size===0&&isGun()&&!paused)fireAim=pointAim();
+  });
   canvas.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch'||paused)return;
-    if(e.pointerType==='mouse'&&e.buttons===0)mouseAttack=false;
+    if(e.pointerType==='mouse'&&e.buttons===0&&mouseAttack)releaseMouse();
     mousePoint={x:e.clientX,y:e.clientY};
   });
-  let mousePointer=null;
   function releaseMouse(e){
     if(e&&e.pointerId!==mousePointer)return;
+    if(e?.type==='pointerup'&&mouseAttack&&isGun()&&!paused){
+      if(Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))mousePoint={x:e.clientX,y:e.clientY};
+      fireAim=pointAim();
+    }
     const previous=mousePointer;mousePointer=null;mouseAttack=false;
     try{if(previous!==null&&canvas.hasPointerCapture?.(previous))canvas.releasePointerCapture(previous);}catch{}
   }
   canvas.addEventListener('pointerdown',e=>{
     if(e.pointerType==='touch'||paused||e.button!==0)return;
     mousePoint={x:e.clientX,y:e.clientY};mouseAttack=true;mousePointer=e.pointerId;
-    try{canvas.setPointerCapture(e.pointerId);}catch{}edges.add('attack');
+    try{canvas.setPointerCapture(e.pointerId);}catch{}if(!isGun())edges.add('attack');
   });
   for(const event of ['pointerup','pointercancel']){
     canvas.addEventListener(event,releaseMouse);window.addEventListener(event,releaseMouse,true);
   }
   canvas.addEventListener('lostpointercapture',releaseMouse);
-  canvas.addEventListener('pointerleave',()=>{if(!mouseAttack){mouseAim=null;mousePoint=null;}});
+  canvas.addEventListener('pointerleave',()=>{if(!mouseAttack)mousePoint=null;});
   root.querySelectorAll('[data-action]').forEach(b=>{
     const a=b.dataset.action;
     bindContact(b,{start:()=>{
-      if(a==='run'){sprint=!sprint;b.setAttribute('aria-pressed',sprint);}
-      else{edges.add(a);held.add(a);}
+      edges.add(a);held.add(a);
     },end:()=>held.delete(a)});
   });
   root.querySelectorAll('[data-weapon]').forEach(b=>b.addEventListener('click',()=>pick(b.dataset.weapon)));
@@ -154,7 +188,7 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   function clear(){
     for(const release of clearContacts)release();
     releaseMouse();clearMove();clearAim();
-    keys.clear();edges.clear();held.clear();move=neutral();right=neutral();mousePoint=null;mouseAim=null;
+    keys.clear();edges.clear();held.clear();attackKeys.clear();move=neutral();right=neutral();mousePoint=null;stickAttack=null;fireAim=null;meleeAim=null;
     root.querySelectorAll('.knob').forEach(k=>k.style.transform='');
     touchTime=0;touchTarget=null;
   }
@@ -163,24 +197,26 @@ export function createInput(root,canvas,worldPoint,getPlayer){
   // Pointer-only fallback: a final native touch ending is also proof that no
   // touch pointer should remain latched, even if Safari omitted pointerup.
   if(!nativeTouch){
-    for(const event of ['touchend','touchcancel'])window.addEventListener(event,e=>{if(e.touches?.length===0)clear();},{capture:true,passive:true});
+    for(const event of ['touchend','touchcancel'])window.addEventListener(event,e=>{if(e.touches?.length===0)for(const release of clearContacts)release();},{capture:true,passive:true});
   }
   return {
     interrupt:clear,
-    syncWeapon(id){if(slots.includes(id)&&queuedWeapon===null)selected=id;},
-    reset(){clear();sprint=false;$('#actions [data-action=run]').setAttribute('aria-pressed','false');pick('fists');},
+    syncWeapon(id){if(slots.includes(id)&&queuedWeapon===null&&id!==selected){cancelAttacks();selected=id;}},
+    reset(){clear();pick('fists');},
     pause(value){paused=value;clear();},
     sample(){
       if(paused)return {};
-      if(mousePoint){const p=getPlayer(),pt=worldPoint(mousePoint.x,mousePoint.y);mouseAim=Math.atan2(pt.y-(p.y-34),pt.x-p.x);}
       const kb=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));
+      const gun=isGun();
+      const heldAttack=!!(stickAttack?.dragged&&(gun||right.magnitude>.30)||mouseAttack||attackKeys.size);
+      const aim=stickAttack?.dragged?stickAttack.angle:pointAim();
       const out={move:move.x||kb,crouch:move.y>.6||keys.has('KeyS')||keys.has('ArrowDown'),
-        run:sprint||keys.has('ShiftLeft')||keys.has('ShiftRight'),
-        jump:edges.has('jump'),drop:edges.has('drop'),roll:edges.has('roll'),dive:edges.has('dive'),block:held.has('block')||keys.has('KeyB'),interact:edges.has('interact'),
-        aim:right.magnitude>.12?Math.atan2(right.y,right.x):mouseAim,
-        aiming:right.magnitude>.12||mouseAttack,
-        attack:right.magnitude>.3||mouseAttack||held.has('attack')||edges.has('attack')||keys.has('KeyJ')||keys.has('KeyF'),
+        jump:edges.has('jump'),drop:edges.has('drop'),dive:edges.has('dive'),block:held.has('block')||keys.has('KeyB'),interact:edges.has('interact'),
+        aim:(gun&&fireAim!==null)?fireAim:(selected==='sword'&&(heldAttack||edges.has('attack'))?(meleeAim??aim):heldAttack&&gun?aim:null),
+        aiming:gun&&heldAttack,fire:gun&&fireAim!==null,
+        attack:!gun&&(heldAttack||edges.has('attack')),
         weapon:queuedWeapon};
+      fireAim=null;meleeAim=null;
       edges.clear();queuedWeapon=null;return out;
     }
   };

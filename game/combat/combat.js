@@ -1,8 +1,8 @@
-import {weapons,aerialKick} from '../data/config.js?v=0.3.1';
-import {heightOf} from '../characters/actor.js?v=0.3.1';
-import {segmentBox,clamp} from '../physics/collision.js?v=0.3.1';
-import {verticallyOverlap,bodySeparation} from '../physics/bodies.js?v=0.3.1';
-import {actors} from '../world/world.js?v=0.3.1';
+import {weapons,aerialKick} from '../data/config.js?v=0.3.2';
+import {heightOf} from '../characters/actor.js?v=0.3.2';
+import {segmentBox,clamp} from '../physics/collision.js?v=0.3.2';
+import {verticallyOverlap,bodySeparation} from '../physics/bodies.js?v=0.3.2';
+import {actors} from '../world/world.js?v=0.3.2';
 const bodyBox=a=>({x:a.x-19,y:a.y-heightOf(a),w:38,h:heightOf(a)});
 const crateBox=c=>({x:c.x-c.w/2,y:c.y-c.h,w:c.w,h:c.h});
 function effect(w,x,y,color,kind='impact',label=''){
@@ -18,7 +18,7 @@ export function hitActor(a,damage,dir,cfg,w,{strength=1,stun=.23,launch=-140,tac
   a.hp=Math.max(0,a.hp-damage);a.flash=.15;a.impact=blocked?.13:.28;a.hitDirection=dir||1;
   if(a.type!=='dummy'){
     a.vx=dir*cfg.knockback*strength;a.vy=launch;a.hitstun=stun;a.roll=0;a.dive=false;a.tackleActive=false;
-    a.strike=null;a.attack=0;a.blocking=false;
+    a.strike=null;a.attack=0;a.blocking=false;a.aiming=false;
     if(launch<0){a.ground=false;a.coyote=0;}
   }
   const color=blocked?'#82d6f7':tackle?'#fff0a2':'#ffe0a0';
@@ -48,12 +48,12 @@ function strikeMelee(a,w,cfg,move){
 export function attack(a,w,cfg){
   if(a.hp<=0||a.cool>0||a.roll>0||a.dive||a.hitstun>0||a.blocking)return false;
   const weapon=a.weapon==='fists'&&!a.ground?aerialKick:weapons[a.weapon]||weapons.fists;
-  const angle=a.aim??(a.face===1?0:Math.PI),dx=Math.cos(angle),dy=Math.sin(angle),y=a.y-heightOf(a)*.53;
+  const angle=a.weapon==='fists'?(a.face===1?0:Math.PI):(a.aim??(a.face===1?0:Math.PI)),dx=Math.cos(angle),dy=Math.sin(angle),y=a.y-heightOf(a)*.53;
   a.cool=weapon.cooldown;a.attack=a.attackDuration=weapon.duration;a.attackKind=weapon.move;a.attackAngle=angle;
   if(Math.abs(dx)>.12)a.face=Math.sign(dx);
   if(weapon.kind==='ranged'){
     w.shots.push({owner:a.id,x:a.x+dx*17,y:y+dy*17,vx:dx*weapon.speed,vy:dy*weapon.speed,t:1.8,damage:weapon.damage});
-    effect(w,a.x+dx*36,y+dy*36,'#fff5bd');
+    effect(w,a.x+dx*47,y+dy*47,'#fff5bd');
   }else{
     // Direction is locked through the wind-up and the active hit frame.
     a.strike={time:weapon.windup,angle,range:weapon.range,damage:weapon.damage,kind:weapon.move};

@@ -1,12 +1,12 @@
-import {createActor} from '../characters/actor.js?v=0.3.1';
-import {actors} from './world.js?v=0.3.1';
-import {slots} from '../data/config.js?v=0.3.1';
+import {createActor} from '../characters/actor.js?v=0.3.2';
+import {actors} from './world.js?v=0.3.2';
+import {slots} from '../data/config.js?v=0.3.2';
 export const spawnOptions=[
   {id:'bot',label:'Training bot',detail:'Fights when Spar is on',icon:'BOT'},
   {id:'dummy',label:'Practice dummy',detail:'Stationary target',icon:'DUMMY'},
   {id:'crate',label:'Wooden crate',detail:'Breakable object',icon:'BOX'},
-  {id:'sword',label:'Sword pickup',detail:'Use to equip',icon:'SWORD'},
-  {id:'pistol',label:'Pistol pickup',detail:'Use to equip',icon:'GUN'}
+  {id:'sword',label:'Sword pickup',detail:'Tap right stick to equip',icon:'SWORD'},
+  {id:'pistol',label:'Pistol pickup',detail:'Tap right stick to equip',icon:'GUN'}
 ];
 function spot(w,kind){
   const p=w.player,range=kind==='bot'||kind==='dummy'?40:24;
@@ -41,5 +41,5 @@ export function clearSpawned(w){
   w.shots=w.shots.filter(s=>!s.owner.startsWith('spawn-'));
 }
 export function restoreTraining(w){
-  for(const a of actors(w)){a.hp=100;a.stamina=100;a.flash=.13;a.hitstun=0;a.impact=0;a.vx=a.vy=0;a.strike=null;a.attack=0;a.roll=0;a.dive=false;a.blocking=false;}
+  for(const a of actors(w)){a.hp=100;a.stamina=100;a.flash=.13;a.hitstun=0;a.impact=0;a.vx=a.vy=0;a.strike=null;a.attack=0;a.roll=0;a.dive=false;a.blocking=false;a.aiming=false;}
 }
