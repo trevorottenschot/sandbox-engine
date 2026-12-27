@@ -1,8 +1,8 @@
-import {items} from '../data/items.js?v=0.6.2';
-import {recipes} from '../data/recipes.js?v=0.6.2';
-import {countItem} from '../items/inventory.js?v=0.6.2';
-import {canCraft,craft} from '../building/crafting.js?v=0.6.2';
-import {buildPreview} from '../building/placement.js?v=0.6.2';
+import {items} from '../data/items.js?v=0.7.0';
+import {recipes} from '../data/recipes.js?v=0.7.0';
+import {countItem} from '../items/inventory.js?v=0.7.0';
+import {canCraft,craft} from '../building/crafting.js?v=0.7.0';
+import {buildPreview} from '../building/placement.js?v=0.7.0';
 
 const txt=(el,value)=>{if(el.textContent!==value)el.textContent=value;};
 export function setupCrafting(root,game,{select,place,cancel}){

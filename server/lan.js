@@ -6,9 +6,9 @@ import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {networkInterfaces} from 'node:os';
-import {modes} from '../game/match/definitions.js?v=0.6.2';
-import {createMatch,stepMatch} from '../game/match/match.js?v=0.6.2';
-import {createInputBuffer} from '../game/match/input-buffer.js?v=0.6.2';
+import {modes} from '../game/match/definitions.js?v=0.7.0';
+import {createMatch,stepMatch} from '../game/match/match.js?v=0.7.0';
+import {createInputBuffer} from '../game/match/input-buffer.js?v=0.7.0';
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const MAX_ROOMS=12, MAX_BODY=4096, ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
@@ -125,7 +125,7 @@ export function createLanServer(){
       if(req.method!=='GET'&&req.method!=='HEAD')throw error(405,'Method not allowed');
       // Serve only the public web game. Never expose server files or repository metadata.
       const relative=p==='/'?'index.html':decodeURIComponent(p.slice(1));
-      if(relative!=='index.html'&&!/^game\/[a-z0-9_/-]+\.(js|css)$/i.test(relative))throw error(404,'Not found');
+      if(!['index.html','play.html','explore.html'].includes(relative)&&!/^game\/[a-z0-9_/-]+\.(js|css)$/i.test(relative))throw error(404,'Not found');
       const file=path.resolve(ROOT,relative);
       if(!file.startsWith(ROOT+path.sep))throw error(404,'Not found');
       const meta=await stat(file).catch(()=>null);if(!meta?.isFile())throw error(404,'Not found');

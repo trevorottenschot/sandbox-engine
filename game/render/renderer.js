@@ -1,15 +1,15 @@
-import {defaults} from '../data/config.js?v=0.6.2';
-import {grenadeTrajectory} from '../combat/grenades.js?v=0.6.2';
-import {drawStructure,drawBuildPreview} from './building.js?v=0.6.2';
-import {drawEnvironment} from './environment.js?v=0.6.2';
-import {items,weapons} from '../data/items.js?v=0.6.2';
-import {drawItem} from './items.js?v=0.6.2';
-import {actors} from '../world/world.js?v=0.6.2';
-import {rounded,ellipse} from './shapes.js?v=0.6.2';
-import {heightOf} from '../characters/actor.js?v=0.6.2';
-import {drawMatchWorld,drawMatchActors} from './match.js?v=0.6.2';
-import {drawCourseScenery,drawCourse} from './course.js?v=0.6.2';
-import {drawActor} from './character.js?v=0.6.2';
+import {defaults} from '../data/config.js?v=0.7.0';
+import {grenadeTrajectory} from '../combat/grenades.js?v=0.7.0';
+import {drawStructure,drawBuildPreview} from './building.js?v=0.7.0';
+import {drawEnvironment} from './environment.js?v=0.7.0';
+import {items,weapons} from '../data/items.js?v=0.7.0';
+import {drawItem} from './items.js?v=0.7.0';
+import {actors} from '../world/world.js?v=0.7.0';
+import {rounded,ellipse} from './shapes.js?v=0.7.0';
+import {heightOf} from '../characters/actor.js?v=0.7.0';
+import {drawMatchWorld,drawMatchActors} from './match.js?v=0.7.0';
+import {drawCourseScenery,drawCourse} from './course.js?v=0.7.0';
+import {drawActor} from './character.js?v=0.7.0';
 function background(g,c,w){
   const sky=g.createLinearGradient(0,0,0,c.height);sky.addColorStop(0,w.course?'#76c9e4':'#80c4e5');sky.addColorStop(1,w.course?'#fff2c8':'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,c.height);

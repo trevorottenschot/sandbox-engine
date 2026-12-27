@@ -1,12 +1,12 @@
-import {createCourse,stepCourse} from '../course/course.js?v=0.6.2';
-import {createMatch,stepMatch,localPerspective,defaultPlayers} from '../match/match.js?v=0.6.2';
-import {createLanClient} from '../match/client.js?v=0.6.2';
-import {createGame,resetGame,loadLevel,step,STEP} from './simulation.js?v=0.6.2';
-import {createCamera,resizeCamera,cameraTarget,cameraTargetY,updateCamera,screenToWorld} from './camera.js?v=0.6.2';
-import {createInput} from '../controls/input.js?v=0.6.2';
-import {render} from '../render/renderer.js?v=0.6.2';
-import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.6.2';
-import {setupUI} from '../ui/hud.js?v=0.6.2';
+import {createCourse,stepCourse} from '../course/course.js?v=0.7.0';
+import {createMatch,stepMatch,localPerspective,defaultPlayers} from '../match/match.js?v=0.7.0';
+import {createLanClient} from '../match/client.js?v=0.7.0';
+import {createGame,resetGame,loadLevel,step,STEP} from './simulation.js?v=0.7.0';
+import {createCamera,resizeCamera,cameraTarget,cameraTargetY,updateCamera,screenToWorld} from './camera.js?v=0.7.0';
+import {createInput} from '../controls/input.js?v=0.7.0';
+import {render} from '../render/renderer.js?v=0.7.0';
+import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.7.0';
+import {setupUI} from '../ui/hud.js?v=0.7.0';
 const root=document.querySelector('#game'),canvas=document.querySelector('#canvas'),g=canvas.getContext('2d');
 // Opt-in desktop layout preview for development and playtesting touch controls.
 if(new URLSearchParams(location.search).get('touch')==='1')root.dataset.touchPreview='';
@@ -36,6 +36,8 @@ const ui=setupUI(root,game,input,{
   reset:()=>{if(lan.session)return;if(game.world.course)Object.assign(game,createCourse());else if(game.world.match)Object.assign(game,createMatch(game.world.match.mode,practiceRoster??defaultPlayers()));else resetGame(game);snapCamera();},
   load:level=>{if(game.world.course)Object.assign(game,createGame({},level));else loadLevel(game,level);snapCamera();}
 });
+document.querySelector('#game-home').onclick=async()=>{await lan.leave();location.assign('./');};
+if(new URLSearchParams(location.search).get('arcade')==='1')document.querySelector('#arcade').click();
 function snapCamera(){camera.x=cameraTarget(camera,game.world);camera.y=cameraTargetY(camera,game.world);}
 function syncViewport(){
   // Dynamic Safari toolbars and rotation can resize the visible viewport after

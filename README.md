@@ -1,8 +1,20 @@
-# Sandbox Engine · v0.6.2
+# Sandbox Engine · v0.7.0
 
-An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
+An original mobile-first collection of 2D combat, platforming and exploration prototypes built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
 **Play:** https://trevorottenschot.github.io/sandbox-engine/
+
+## Game selection hub · v0.7.0
+
+The root GitHub Pages URL opens a selection screen for **Wildroot Explorer**, **Sunridge Trail**, **Multiplayer Arcade**, and **Training Grounds**. The previous side-scrolling interface is now at `play.html`; original `?course=1` links redirect there. Use **Games** to return to the hub. For LAN play, choose Multiplayer Arcade first, then create or join a room as before.
+
+## Wildroot Explorer · top-down exploration prototype
+
+Open [Wildroot Explorer](https://trevorottenschot.github.io/sandbox-engine/explore.html). This is an original, independent portrait-friendly prototype that uses the Sandbox character design in four directions. A seeded 54×54 tile island contains diggable soil, stone and grass patches, wooded groves, shoreline, enemies and a guardian. Use the centered movement joystick or WASD/arrows; stop over a marked square to dig, approach trees and rocks to gather automatically, and fight enemies automatically when they come into range (combat takes priority). Camp heals you and is the place you return to after defeat; materials are retained.
+
+Craft stone/copper picks, a copper blade, a defensive vest and a berry tonic with earned resources. Equipment is applied automatically. Dig sites, materials, upgrades, defeated enemies and current position are saved locally on the device every few seconds; **Craft → New island** creates a new seed and resets progress after confirmation. Moving enemies' exact positions/partial health are regenerated on reload. Multiplayer and full survival/building mechanics are intentionally not part of this prototype yet.
+
+The independent simulation lives in `game/explore/world.js`, renderer in `game/explore/render.js` and browser controls/UI in `game/explore/main.js`. It shares the existing Canvas shape helpers without altering the side-scrolling simulation. No paid services or external assets.
 
 ## Sunridge Trail · single-player platforming playground
 
@@ -28,7 +40,7 @@ All four are playable as practice against bots on GitHub Pages. For human multip
 1. Install Node.js 20 or newer if it is not already installed. Download/clone this GitHub repository and open a terminal in its root folder.
 2. Run `npm run lan`. There are no package dependencies to install.
 3. The terminal normally prints a local address such as `http://192.168.1.42:8080`. On each phone or computer connected to the same Wi-Fi, open that actual address in its web browser. On the host computer, `http://localhost:8080` also works. If no LAN address is printed, look up the host computer’s IPv4 address in its network settings and append `:8080`.
-4. Tap **Arcade** on the host, choose a mode, enter a name and select **Host LAN room**. Share the five-character room code. Other players enter their names and code, then tap **Join room**.
+4. Choose **Multiplayer Arcade** from the game hub (or tap **Arcade** inside a side-scrolling game) on the host, choose a mode, enter a name and select **Host LAN room**. Share the five-character room code. Other players enter their names and code, then tap **Join room**.
 5. Host taps **Start match**. With Fill empty slots enabled, bots occupy unfilled seats. Disable it for a human-only match (Flag Raid requires 2 or 4 entrants).
 6. The host can open Arcade and select Rematch after a match ends. Leave the room and start another to change modes. The host computer's terminal needs to remain open.
 

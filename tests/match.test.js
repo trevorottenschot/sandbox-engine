@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {modes,modesList} from '../game/match/definitions.js?v=0.6.2';
-import {createMatch,stepMatch,localPerspective} from '../game/match/match.js?v=0.6.2';
-import {validatePlayable} from '../game/world/levels.js?v=0.6.2';
-import {actors,canFight} from '../game/world/world.js?v=0.6.2';
-import {attack,hitActor} from '../game/combat/combat.js?v=0.6.2';
-import {createInputBuffer,cleanInput} from '../game/match/input-buffer.js?v=0.6.2';
+import {modes,modesList} from '../game/match/definitions.js?v=0.7.0';
+import {createMatch,stepMatch,localPerspective} from '../game/match/match.js?v=0.7.0';
+import {validatePlayable} from '../game/world/levels.js?v=0.7.0';
+import {actors,canFight} from '../game/world/world.js?v=0.7.0';
+import {attack,hitActor} from '../game/combat/combat.js?v=0.7.0';
+import {createInputBuffer,cleanInput} from '../game/match/input-buffer.js?v=0.7.0';
 const roster=[{name:'Alice'},{name:'Bob'}];
 const ready=(mode,players=roster)=>{const g=createMatch(mode,players);g.world.match.countdown=0;for(const a of actors(g.world))a.invulnerable=0;return g;};
 test('all four arcade maps are independent, valid and have playable spawn points',()=>{

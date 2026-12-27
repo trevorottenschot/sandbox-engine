@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#192f3e">
+  <title>Sandbox Engine — Training Grounds v0.7.0</title>
+  <link rel="stylesheet" href="./game/ui/game.css?v=0.7.0">
+</head>
+<body>
+  <main id="game" aria-label="Sandbox Engine training playground">
+    <canvas id="canvas" aria-label="Training arena"></canvas>
+    <section id="hud" aria-label="Player status">
+      <div class="meter health"><span id="health"></span><b id="health-value">100 HP</b></div>
+      <div class="meter stamina"><span id="stamina"></span><b id="stamina-value">100 ST</b></div>
+      <small id="status">Training • bots idle</small>
+    </section>
+    <div id="inventory-dock">
+      <div id="item-status" aria-live="off"><span id="equipped-label">Sword</span><span id="ammo-label"></span><button id="reload" data-action="reload" hidden>Reload</button></div>
+      <nav id="hotbar" aria-label="Inventory hotbar">
+        <button data-slot="0" aria-pressed="true"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="1" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="2" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="3" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="4" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button><button data-slot="5" aria-pressed="false"><span class="slot-icon"></span><span class="slot-name"></span><b class="slot-count"></b></button>
+        <button id="bag" aria-label="Open inventory"><span>▦</span>Bag</button>
+      </nav>
+    </div>
+    <button id="game-home">◀ Games</button>
+    <div id="tools"><button id="bots">Spar: off</button><button id="reset">Reset</button><button id="tune">Tune</button><button id="spawn">Spawn</button><button id="craft">Craft</button><button id="maps">Maps</button><button id="arcade">Arcade</button></div>
+    <div id="course-hud" hidden><strong>Sunridge Trail</strong><div id="course-stats"></div><span id="course-message"></span><div id="course-progress"><i></i></div></div>
+    <div id="match-hud" aria-live="off" hidden><strong id="match-title"></strong><span id="match-timer"></span><div id="match-scores"></div><div id="crystal-radar" hidden aria-label="Loop radar"></div><strong id="match-result" hidden></strong></div>
+    <div id="build-mode" hidden><div id="build-status" role="status"></div><div class="build-actions"><button id="place-piece">Place</button><button id="cancel-build">Cancel</button></div></div>
+    <div id="touch" aria-label="Touch controls">
+      <div id="gun-actions" hidden aria-label="Gun controls">
+        <button id="fire-gun" data-action="gunFire" aria-label="Fire gun">FIRE</button>
+        <button id="cancel-aim" data-action="aimCancel" aria-label="Cancel aim">CANCEL</button>
+      </div>
+      <div id="move-stick" class="stick" aria-label="Movement joystick"><div class="knob"></div><span>MOVE</span></div>
+      <div id="actions">
+        <button data-action="dive">DIVE</button>
+        <button data-action="jump">JUMP</button>
+        <div id="aim-stick" class="stick" aria-label="Combat joystick: drag to attack or aim, tap center to interact"><small class="stick-hint">TAP: USE</small><div class="knob"></div><span>ATTACK</span></div>
+      </div>
+    </div>
+    <div id="orientation">Rotate your phone for the best view.</div>
+    <div id="notice" role="status" hidden></div>
+    <section id="settings" aria-label="Physics settings" hidden>
+      <div class="panel-head"><h1>Engine tuning</h1><button id="close">Done</button></div>
+      <p>Adjust live physics. The arena is paused while this panel is open.</p>
+      <div id="sliders"></div>
+      <button id="defaults">Restore defaults</button>
+    </section>
+    <section id="spawn-panel" aria-label="Sandbox spawn menu" hidden>
+      <div class="panel-head"><h1>Spawn objects</h1><button id="spawn-close">Done</button></div>
+      <div id="spawn-grid"></div>
+      <div id="spawn-feedback" role="status">Objects appear near your character.</div>
+      <div class="spawn-footer"><button id="heal">Restore health &amp; stamina</button><button id="clear-spawned">Clear spawned objects</button></div>
+    </section>
+    <section id="inventory-panel" aria-label="Inventory" hidden>
+      <div class="panel-head"><h1>Inventory</h1><button id="inventory-close">Done</button></div>
+      <p class="pack-hint">Tap an item, then a slot to move or stack it. The first six slots are your hotbar.</p>
+      <div id="inventory-grid" aria-label="Inventory slots"></div>
+      <div id="inventory-detail" role="status">Select an item.</div>
+      <div class="spawn-footer"><button id="drop-one" disabled>Drop one</button><button id="drop-stack" disabled>Drop stack</button></div>
+    </section>
+    <section id="craft-panel" aria-label="Crafting and building" hidden>
+      <div class="panel-head"><h1>Craft &amp; build</h1><button id="craft-close">Done</button></div>
+      <div id="craft-materials"></div>
+      <div id="recipe-list"></div>
+      <div id="craft-feedback" role="status">Craft pieces, then choose Build to place them.</div>
+    </section>
+    <section id="arcade-panel" aria-label="Multiplayer arcade" hidden>
+      <div class="panel-head"><h1>Arcade</h1><button id="arcade-close">Done</button></div>
+      <div id="arcade-setup">
+        <button id="arcade-course"><strong>Sunridge Trail</strong><small>Solo platforming test course</small></button><div id="mode-grid" aria-label="Game modes"></div>
+        <div class="arcade-form"><label>Player name <input id="arcade-name" maxlength="18" value="Player" autocomplete="off"></label><label><input type="checkbox" id="arcade-fill" checked> Fill empty slots with bots</label></div>
+        <div class="arcade-actions"><label id="practice-size">Chase players <select id="practice-count"><option value="2">2 (duel)</option><option value="3">3</option><option value="4">4</option></select></label><button id="arcade-practice">Practice vs bots</button><button id="arcade-host">Host LAN room</button></div>
+        <div class="arcade-join"><label>Room code <input id="arcade-code" maxlength="5" placeholder="ABCDE" autocomplete="off" autocapitalize="characters"></label><button id="arcade-join">Join room</button></div>
+        <div id="lan-hint"></div>
+      </div>
+      <div id="arcade-lobby" hidden>
+        <div id="room-title"></div><div id="room-players"></div>
+        <div class="arcade-actions"><button id="room-start" hidden>Start match</button><button id="room-leave">Leave room</button></div>
+      </div>
+      <div id="arcade-feedback" role="status"></div>
+      <div class="arcade-actions"><button id="arcade-training">Return to training</button></div>
+    </section>
+    <section id="maps-panel" aria-label="Map selection" hidden>
+      <div class="panel-head"><h1>Maps</h1><button id="maps-close">Done</button></div>
+      <div class="map-actions"><button id="new-map">+ New map</button><button id="resume-edit" hidden>Resume editor</button></div>
+      <div id="map-list"></div>
+      <details><summary>Import / export map JSON</summary>
+        <textarea id="map-json" aria-label="Map JSON" placeholder="Paste a map JSON file here to import it." rows="4"></textarea>
+        <div class="map-actions"><button id="map-import">Import to editor</button><button id="map-copy">Copy JSON</button></div>
+      </details>
+      <div id="map-feedback" role="status"></div>
+    </section>
+    <section id="level-editor" aria-label="Level editor" hidden>
+      <header class="editor-header">
+        <div class="editor-row"><button id="editor-back">Maps</button><input id="editor-name" maxlength="60" aria-label="Map name"><button id="editor-save">Save</button><button id="editor-play">Playtest</button><button id="editor-export">Export</button></div>
+        <div class="editor-row"><label>W <input id="editor-width" type="number" min="640" max="12000" step="16" aria-label="Map width"></label><label>H <input id="editor-height" type="number" min="500" max="2400" step="16" aria-label="Map height"></label><button id="editor-resize">Resize</button><button id="editor-undo">Undo</button><button id="editor-redo">Redo</button></div>
+      </header>
+      <div class="editor-body">
+        <nav id="editor-palette" aria-label="Placement tools"></nav>
+        <div class="editor-viewport"><canvas id="editor-canvas" aria-label="Map editing viewport"></canvas><div id="editor-coords"></div></div>
+      </div>
+      <footer class="editor-footer"><div class="editor-nav"><button data-pan="-1,0" aria-label="Pan left">←</button><button data-pan="0,-1" aria-label="Pan up">↑</button><button data-pan="0,1" aria-label="Pan down">↓</button><button data-pan="1,0" aria-label="Pan right">→</button><button id="editor-minus" aria-label="Zoom out">−</button><button id="editor-plus" aria-label="Zoom in">+</button></div><div id="editor-feedback" role="status"></div></footer>
+    </section>
+    <div id="error" role="alert" hidden></div>
+  </main>
+  <script>window.addEventListener('error',function(e){var el=document.getElementById('error');el.hidden=false;el.textContent='Game error: '+(e.message||'Unable to load the game. Refresh and try again.');});</script>
+  <script type="module" src="./game/engine/main.js?v=0.7.0"></script>
+</body>
+</html>

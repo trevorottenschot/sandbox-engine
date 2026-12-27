@@ -1,6 +1,6 @@
 // Original single-player platforming test course. Terrain uses the standard
 // map format; course objectives and interactive pieces are separate data.
-import {normalizeLevel} from '../world/levels.js?v=0.6.2';
+import {normalizeLevel} from '../world/levels.js?v=0.7.0';
 const solid=(id,x,y,w,h=120)=>({id,x,y,w,h,kind:'solid'});
 const ledge=(id,x,y,w)=>({id,x,y,w,h:18,kind:'oneWay'});
 export const courseLevel=normalizeLevel({

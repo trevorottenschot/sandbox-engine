@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createCourse,stepCourse} from '../game/course/course.js?v=0.6.2';
-import {courseLevel} from '../game/course/level.js?v=0.6.2';
-import {validatePlayable} from '../game/world/levels.js?v=0.6.2';
-import {createMatch} from '../game/match/match.js?v=0.6.2';
+import {createCourse,stepCourse} from '../game/course/course.js?v=0.7.0';
+import {courseLevel} from '../game/course/level.js?v=0.7.0';
+import {validatePlayable} from '../game/world/levels.js?v=0.7.0';
+import {createMatch} from '../game/match/match.js?v=0.7.0';
 const ready=()=>createCourse();
 function place(g,x,y,ground=true,groundId=null){
   Object.assign(g.world.player,{x,y,vx:0,vy:0,ground,groundId,coyote:ground?.09:0,dive:false,roll:0,drop:0,crystalSlam:false});

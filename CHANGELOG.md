@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — Game hub and Wildroot Explorer
+
+- Added a startup selection screen with live-engine preview art for four game experiences; legacy course links continue working.
+- Added an independent, original top-down island exploration prototype with 360° movement, directional square-headed sprites, dig sites, resource groves, enemy combat, crafting, equipment, a safe camp and local saves.
+- Preserved all side-scrolling games and LAN rooms; updated public static routing and regression coverage.
+
 ## 0.6.2 — Sunridge Trail platforming test course
 
 - Added an original standalone single-player level with optional upper routes, four gaps, gems, stompable patrol buds, spring launch, bonus block, slam-breakable slab, checkpoints and finish gate.

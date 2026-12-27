@@ -12,3 +12,5 @@
 Each milestone should preserve playability on GitHub Pages and be tested on mobile. Avoid adding major systems until movement and combat feel right.
 
 - **v0.6.2:** Sunridge Trail is a solo platforming playground for movement, stomps, gems, block interactions, spring launches and checkpoint playtesting. Next: tune jump feel, add moving platforms and expand the course mechanics into original multiplayer levels.
+
+- **v0.7.0:** Multi-prototype hub and Wildroot Explorer top-down testbed; next: tune digging and combat, add progression, biome transitions, gear variety, building and cooperative exploration after playtesting.

@@ -9,7 +9,7 @@ test('LAN host serves browser and synchronizes two independent client inputs and
   const post=async(path,data)=>{const r=await fetch(root+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {status:r.status,body:await r.json()};};
   const abort1=new AbortController(),abort2=new AbortController();
   try{
-    const index=await (await fetch(root+'/')).text();assert.match(index,/Multiplayer arcade/);
+    const index=await (await fetch(root+'/')).text();assert.match(index,/Multiplayer Arcade/);assert.match(await (await fetch(root+'/play.html')).text(),/Multiplayer arcade/);assert.match(await (await fetch(root+'/explore.html')).text(),/Wildroot Explorer/);
     assert.equal((await fetch(root+'/server/lan.js')).status,404);
     assert.deepEqual(await (await fetch(root+'/api/status')).json(),{lan:true});
     let {status,body:p1}=await post('/api/rooms',{mode:'brawl',name:'Host',fill:false});assert.equal(status,201);

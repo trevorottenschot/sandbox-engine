@@ -1,5 +1,5 @@
-import {modes} from '../match/definitions.js?v=0.6.2';
-import {rounded,ellipse} from './shapes.js?v=0.6.2';
+import {modes} from '../match/definitions.js?v=0.7.0';
+import {rounded,ellipse} from './shapes.js?v=0.7.0';
 const colors=['#438fc7','#d45d59'];
 function text(g,label,x,y,color='#eff9f4',size=11){
   g.font='bold '+size+'px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#233b48';g.strokeText(label,x,y);g.fillStyle=color;g.fillText(label,x,y);

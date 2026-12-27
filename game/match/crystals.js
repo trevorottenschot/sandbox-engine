@@ -1,7 +1,7 @@
 // Crystal Rush is a weaponless, host-authoritative platform chase.
 // The regular actor movement/collision system still owns terrain physics.
-import {heightOf} from '../characters/actor.js?v=0.6.2';
-import {actors} from '../world/world.js?v=0.6.2';
+import {heightOf} from '../characters/actor.js?v=0.7.0';
+import {actors} from '../world/world.js?v=0.7.0';
 export const wrapX=(x,width)=>((x%width)+width)%width;
 export function loopDelta(from,to,width){return wrapX(to-from+width/2,width)-width/2;}
 const distance=(a,b,w)=>Math.hypot(loopDelta(a.x,b.x,w.level.width),a.y-b.y);

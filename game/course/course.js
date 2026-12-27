@@ -1,9 +1,9 @@
-import {courseLevel,courseData} from './level.js?v=0.6.2';
-import {createGame,step,STEP} from '../engine/simulation.js?v=0.6.2';
-import {modes} from '../match/definitions.js?v=0.6.2';
-import {chaseCommand} from '../match/crystals.js?v=0.6.2';
-import {createActor,heightOf} from '../characters/actor.js?v=0.6.2';
-import {syncEquipment} from '../items/inventory.js?v=0.6.2';
+import {courseLevel,courseData} from './level.js?v=0.7.0';
+import {createGame,step,STEP} from '../engine/simulation.js?v=0.7.0';
+import {modes} from '../match/definitions.js?v=0.7.0';
+import {chaseCommand} from '../match/crystals.js?v=0.7.0';
+import {createActor,heightOf} from '../characters/actor.js?v=0.7.0';
+import {syncEquipment} from '../items/inventory.js?v=0.7.0';
 
 const fresh=x=>JSON.parse(JSON.stringify(x));
 function makePlayer(pos){

@@ -187,3 +187,6 @@ button:disabled{opacity:.45;cursor:default}
 #course-progress i{display:block;height:100%;background:#f3d582;border-radius:4px}
 @media(max-height:430px){#course-hud{padding:4px 7px;gap:2px;font-size:10px}#course-hud strong{font-size:11px}}
 @media(max-width:560px) and (orientation:portrait){#course-hud{top:34px;max-width:95%}}
+
+#game-home{position:absolute;left:var(--safe-l);top:calc(var(--safe-t) + 64px);padding:5px 8px;min-height:32px;font-size:11px;z-index:2}
+#game[data-crystals] #game-home,#game[data-course] #game-home{top:calc(var(--safe-t) + 25px)}

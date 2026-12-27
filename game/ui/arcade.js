@@ -1,4 +1,4 @@
-import {modes,modesList} from '../match/definitions.js?v=0.6.2';
+import {modes,modesList} from '../match/definitions.js?v=0.7.0';
 export function setupArcade(root,game,{lan,show,practice,training,course,events}){
   const $=s=>root.querySelector(s);let mode='crystals',available=false,room=null,feedback='',busy=false,signature='';
   const setMessage=s=>{feedback=s;$('#arcade-feedback').textContent=s;};

@@ -1,6 +1,6 @@
-import {clamp,approach,horizontalPosition} from '../physics/collision.js?v=0.6.2';
-import {propSurfaces} from '../world/objects.js?v=0.6.2';
-import {halfWidth} from './actor.js?v=0.6.2';
+import {clamp,approach,horizontalPosition} from '../physics/collision.js?v=0.7.0';
+import {propSurfaces} from '../world/objects.js?v=0.7.0';
+import {halfWidth} from './actor.js?v=0.7.0';
 // Ladders have no collision volume. They only suspend gravity while grabbed.
 export function tryClimb(a,input,world,cfg,dt){
   const vertical=clamp(input.climb||0,-1,1),horizontal=input.move||0;
