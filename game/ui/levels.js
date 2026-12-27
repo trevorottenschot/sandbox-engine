@@ -1,9 +1,9 @@
-import {builtInLevels,normalizeLevel,copyLevel,newLevel,parseLevel,exportLevel,validatePlayable,GRID} from '../world/levels.js?v=0.6.1';
-import {applyEdit,createHistory,editorTools,piecePreview,resizeLevel} from '../editor/operations.js?v=0.6.1';
-import {readMaps,saveMap,deleteMap} from '../editor/storage.js?v=0.6.1';
-import {createWorld} from '../world/world.js?v=0.6.1';
-import {render} from '../render/renderer.js?v=0.6.1';
-import {clamp} from '../physics/collision.js?v=0.6.1';
+import {builtInLevels,normalizeLevel,copyLevel,newLevel,parseLevel,exportLevel,validatePlayable,GRID} from '../world/levels.js?v=0.6.2';
+import {applyEdit,createHistory,editorTools,piecePreview,resizeLevel} from '../editor/operations.js?v=0.6.2';
+import {readMaps,saveMap,deleteMap} from '../editor/storage.js?v=0.6.2';
+import {createWorld} from '../world/world.js?v=0.6.2';
+import {render} from '../render/renderer.js?v=0.6.2';
+import {clamp} from '../physics/collision.js?v=0.6.2';
 
 const uid=()=> 'map-'+(globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random().toString(36).slice(2));
 export function setupLevelUI(root,game,{show,play}){

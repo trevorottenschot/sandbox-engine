@@ -1,6 +1,6 @@
-import {createObject} from './objects.js?v=0.6.1';
-import {trainingArena} from '../data/arena.js?v=0.6.1';
-import {createActor} from '../characters/actor.js?v=0.6.1';
+import {createObject} from './objects.js?v=0.6.2';
+import {trainingArena} from '../data/arena.js?v=0.6.2';
+import {createActor} from '../characters/actor.js?v=0.6.2';
 export function createWorld(level=trainingArena) {
   level=JSON.parse(JSON.stringify(level));
   const actor=(id,pos,type)=>{

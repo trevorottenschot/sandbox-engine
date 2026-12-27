@@ -1,6 +1,6 @@
 // Original arcade layouts authored in the same world-space format as the
 // level editor. Rules use separate objective data, not hardcoded map positions.
-import {normalizeLevel} from '../world/levels.js?v=0.6.1';
+import {normalizeLevel} from '../world/levels.js?v=0.6.2';
 const surface=(id,x,y,w,kind='oneWay',h=18)=>({id,x,y,w,h,kind});
 const floor=(w,y=430)=>surface('ground',0,y,w,'solid',100);
 const map=(id,name,width,platforms,spawns,props={})=>normalizeLevel({

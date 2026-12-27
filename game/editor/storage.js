@@ -1,4 +1,4 @@
-import {MAP_LIMITS,normalizeLevel,copyLevel} from '../world/levels.js?v=0.6.1';
+import {MAP_LIMITS,normalizeLevel,copyLevel} from '../world/levels.js?v=0.6.2';
 export const STORAGE_KEY='sandbox-engine-maps-v1';
 export function readMaps(storage){
   const raw=storage.getItem(STORAGE_KEY);

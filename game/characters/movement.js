@@ -1,8 +1,8 @@
-import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.6.1';
-import {weapons,releaseAim} from '../data/items.js?v=0.6.1';
-import {tickKnockdown} from './actor.js?v=0.6.1';
-import {tryClimb} from './ladder.js?v=0.6.1';
-import {advanceGait} from './animation.js?v=0.6.1';
+import {approach,clamp,canStand,moveAndCollide} from '../physics/collision.js?v=0.6.2';
+import {weapons,releaseAim} from '../data/items.js?v=0.6.2';
+import {tickKnockdown} from './actor.js?v=0.6.2';
+import {tryClimb} from './ladder.js?v=0.6.2';
+import {advanceGait} from './animation.js?v=0.6.2';
 function startRoll(a,cfg,dir,paid=false){
   a.rollDuration=a.roll=cfg.rollDuration;a.rollDir=dir;a.face=dir;a.aiming=false;
   if(!paid)a.stamina-=cfg.rollCost;
@@ -52,8 +52,8 @@ export function moveActor(a,input,world,cfg,dt){
   }
   // Ducking automatically guards; starting an attack or aiming lowers guard
   // temporarily so crouched combat is still available.
-  a.blocking=!!(world.match?.mode!=='crystals'&&a.crouch&&a.ground&&a.roll<=0&&!a.dive&&!a.downed&&a.attack<=0&&a.hitstun<=0&&a.stamina>=8&&a.hp>0&&!input.attack&&!input.fire&&!a.aiming);
-  a.run=world.match?.mode==='crystals'&&Math.abs(dir)>.65&&!a.crouch; // Chase uses a brisk platforming gait; no sprint input.
+  a.blocking=!!(!world.course&&world.match?.mode!=='crystals'&&a.crouch&&a.ground&&a.roll<=0&&!a.dive&&!a.downed&&a.attack<=0&&a.hitstun<=0&&a.stamina>=8&&a.hp>0&&!input.attack&&!input.fire&&!a.aiming);
+  a.run=(!!world.course||world.match?.mode==='crystals')&&Math.abs(dir)>.65&&!a.crouch; // Chase uses a brisk platforming gait; no sprint input.
   if(a.staminaDelay<=0&&a.roll<=0&&!a.dive&&!a.blocking)a.stamina+=cfg.staminaRegen*dt;
   a.stamina=clamp(a.stamina,0,100);
   const movementMultiplier=Math.min(a.crouch||a.blocking?cfg.crouchMultiplier:1,a.aiming?cfg.aimSpeedMultiplier:1);
@@ -80,7 +80,7 @@ export function moveActor(a,input,world,cfg,dt){
   a.profile=approach(a.profile??0,turnTarget,dt*(turnTarget>(a.profile??0)?13:8));
   // A successful dive always ends in a ground roll without charging stamina twice.
   if(a.dive&&a.ground){a.dive=false;a.diveLanded=true;startRoll(a,cfg,a.diveDir,true);}
-  if(a.y>world.level.height+150){a.x=world.level.spawn.x;a.y=world.level.spawn.y;a.vx=a.vy=0;a.climbing=null;a.dive=false;a.roll=0;a.downed=false;a.downTime=0;a.downElapsed=0;}
+  if(!world.course&&a.y>world.level.height+150){a.x=world.level.spawn.x;a.y=world.level.spawn.y;a.vx=a.vy=0;a.climbing=null;a.dive=false;a.roll=0;a.downed=false;a.downTime=0;a.downElapsed=0;}
   if(!a.dive&&!a.downed&&a.roll<=0&&a.hitstun<=0&&!attackLocksFacing&&!aimLocksFacing&&Math.abs(a.vx)>8)
     a.face=Math.sign(a.vx);
   if(a.ground&&!a.dive&&!a.downed&&a.roll<=0&&a.hp>0)

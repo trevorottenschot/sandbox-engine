@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.2 — Sunridge Trail platforming test course
+
+- Added an original standalone single-player level with optional upper routes, four gaps, gems, stompable patrol buds, spring launch, bonus block, slam-breakable slab, checkpoints and finish gate.
+- Shares the chase movement profile and touch controls; accessible directly with `?course=1` or from Arcade. No changes to LAN match rules.
+- Added regression coverage for all course interactions, falls and checkpoint preservation, and a full scripted traversal without teleporting.
+
 ## 0.6.1 — Crystal Rush platform chase
 
 - Replaced the first crystal arena with the original Skyroot Circuit, featuring looping edge gates, lower and elevated routes, and a dedicated fast platforming movement profile.

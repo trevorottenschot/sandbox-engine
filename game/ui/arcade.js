@@ -1,5 +1,5 @@
-import {modes,modesList} from '../match/definitions.js?v=0.6.1';
-export function setupArcade(root,game,{lan,show,practice,training,events}){
+import {modes,modesList} from '../match/definitions.js?v=0.6.2';
+export function setupArcade(root,game,{lan,show,practice,training,course,events}){
   const $=s=>root.querySelector(s);let mode='crystals',available=false,room=null,feedback='',busy=false,signature='';
   const setMessage=s=>{feedback=s;$('#arcade-feedback').textContent=s;};
   for(const m of modesList){
@@ -27,6 +27,7 @@ export function setupArcade(root,game,{lan,show,practice,training,events}){
     show('arcade');renderLobby();
     if(!lan.session){available=await lan.available();$('#lan-hint').textContent=available?'Share this computer’s LAN game address with friends, then share the room code.':'Online practice is available here. Start the LAN server on a computer to host or join with other devices on your Wi-Fi.';renderLobby();}
   }
+  $('#arcade-course').onclick=()=>{course();show(null);};
   $('#arcade-practice').onclick=()=>{practice(mode,$('#arcade-name').value,mode==='crystals'?Number($('#practice-count').value):4);show(null);};
   $('#arcade-host').onclick=()=>attempt(()=>lan.host(mode,$('#arcade-name').value,$('#arcade-fill').checked));
   $('#arcade-join').onclick=()=>attempt(()=>lan.join($('#arcade-code').value,$('#arcade-name').value));

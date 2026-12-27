@@ -163,10 +163,10 @@ button:disabled{opacity:.45;cursor:default}
 #game[data-race] #aim-stick{display:none}#game[data-race] #actions{height:var(--action)}
 
 /* Crystal Rush is intentionally a two-button, weaponless platform chase. */
-#game[data-crystals] #inventory-dock,#game[data-crystals] #aim-stick,#game[data-crystals] #hud .meter{display:none}
-#game[data-crystals] #actions{--chase-button:clamp(54px,calc(var(--view-height,100vh)*.18),76px);width:calc(2 * var(--chase-button) + 14px);height:var(--chase-button)}
-#game[data-crystals] #actions button{width:var(--chase-button);height:var(--chase-button);font-size:12px;font-weight:700}
-#game[data-crystals] #actions [data-action=jump]{background:#286c779e}
+#game[data-course] #inventory-dock,#game[data-course] #aim-stick,#game[data-course] #hud .meter,#game[data-crystals] #inventory-dock,#game[data-crystals] #aim-stick,#game[data-crystals] #hud .meter{display:none}
+#game[data-course] #actions,#game[data-crystals] #actions{--chase-button:clamp(54px,calc(var(--view-height,100vh)*.18),76px);width:calc(2 * var(--chase-button) + 14px);height:var(--chase-button)}
+#game[data-course] #actions button,#game[data-crystals] #actions button{width:var(--chase-button);height:var(--chase-button);font-size:12px;font-weight:700}
+#game[data-course] #actions [data-action=jump],#game[data-crystals] #actions [data-action=jump]{background:#286c779e}
 #crystal-radar{position:relative;flex-basis:100%;width:100%;min-width:148px;height:14px;margin:2px 0 0;border:1px solid #9bb6bc;border-radius:20px;background:#112b38;box-shadow:inset 0 0 0 2px #385962}
 #crystal-radar i{position:absolute;top:50%;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #e7ffff}
 #crystal-radar .local{width:10px;height:10px;border:2px solid white;z-index:2}
@@ -176,3 +176,14 @@ button:disabled{opacity:.45;cursor:default}
 
 #practice-size{display:flex;align-items:center;gap:6px;font-size:11px}
 #practice-count{background:#142b38;border:1px solid #7896a0;border-radius:6px;padding:6px;color:white;font:inherit;touch-action:auto}
+
+#arcade-course{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;background:#396f60;border-color:#a6d6b1;margin:5px 0}
+#arcade-course small{color:#d9f1df;font-weight:500}
+#course-hud{position:absolute;z-index:2;left:50%;top:var(--safe-t);transform:translateX(-50%);display:grid;gap:4px;min-width:230px;max-width:70%;text-align:center;padding:7px 12px;border-radius:9px;border:1px solid #e2f1d6;background:#264c47e5;color:#f5fff1;font-size:11px;pointer-events:none}
+#course-hud strong{font-size:13px;color:#f8e5a8}
+#course-stats{font-variant-numeric:tabular-nums}
+#course-message{font-weight:500;color:#daf9ec}
+#course-progress{height:5px;background:#112b3899;border-radius:4px;overflow:hidden}
+#course-progress i{display:block;height:100%;background:#f3d582;border-radius:4px}
+@media(max-height:430px){#course-hud{padding:4px 7px;gap:2px;font-size:10px}#course-hud strong{font-size:11px}}
+@media(max-width:560px) and (orientation:portrait){#course-hud{top:34px;max-width:95%}}

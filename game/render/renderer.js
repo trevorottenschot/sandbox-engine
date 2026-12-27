@@ -1,16 +1,17 @@
-import {defaults} from '../data/config.js?v=0.6.1';
-import {grenadeTrajectory} from '../combat/grenades.js?v=0.6.1';
-import {drawStructure,drawBuildPreview} from './building.js?v=0.6.1';
-import {drawEnvironment} from './environment.js?v=0.6.1';
-import {items,weapons} from '../data/items.js?v=0.6.1';
-import {drawItem} from './items.js?v=0.6.1';
-import {actors} from '../world/world.js?v=0.6.1';
-import {rounded,ellipse} from './shapes.js?v=0.6.1';
-import {heightOf} from '../characters/actor.js?v=0.6.1';
-import {drawMatchWorld,drawMatchActors} from './match.js?v=0.6.1';
-import {drawActor} from './character.js?v=0.6.1';
+import {defaults} from '../data/config.js?v=0.6.2';
+import {grenadeTrajectory} from '../combat/grenades.js?v=0.6.2';
+import {drawStructure,drawBuildPreview} from './building.js?v=0.6.2';
+import {drawEnvironment} from './environment.js?v=0.6.2';
+import {items,weapons} from '../data/items.js?v=0.6.2';
+import {drawItem} from './items.js?v=0.6.2';
+import {actors} from '../world/world.js?v=0.6.2';
+import {rounded,ellipse} from './shapes.js?v=0.6.2';
+import {heightOf} from '../characters/actor.js?v=0.6.2';
+import {drawMatchWorld,drawMatchActors} from './match.js?v=0.6.2';
+import {drawCourseScenery,drawCourse} from './course.js?v=0.6.2';
+import {drawActor} from './character.js?v=0.6.2';
 function background(g,c,w){
-  const sky=g.createLinearGradient(0,0,0,c.height);sky.addColorStop(0,'#80c4e5');sky.addColorStop(1,'#e4f1ca');
+  const sky=g.createLinearGradient(0,0,0,c.height);sky.addColorStop(0,w.course?'#76c9e4':'#80c4e5');sky.addColorStop(1,w.course?'#fff2c8':'#e4f1ca');
   g.fillStyle=sky;g.fillRect(0,0,c.width,c.height);
   ellipse(g,c.width*.78,85-(c.y??0)*.3,42,42,'#fff0b7bf');
   for(let layer=0;layer<2;layer++){
@@ -93,7 +94,7 @@ function drawGrenadeGuide(g,points){
 }
 export function render(g,w,c,cfg=defaults){
   g.setTransform(c.scale,0,0,c.scale,0,0);background(g,c,w);
-  g.save();g.translate(-c.x,-(c.y??0));terrain(g,w,c);ladders(g,w,c);drawMatchWorld(g,w);drawEnvironment(g,w,c);
+  g.save();g.translate(-c.x,-(c.y??0));drawCourseScenery(g,w,c);terrain(g,w,c);ladders(g,w,c);drawCourse(g,w);drawMatchWorld(g,w);drawEnvironment(g,w,c);
   for(const item of w.pickups)drawPickup(g,item,w.time);
   for(const b of w.grenades){g.save();g.translate(b.x,b.y);g.rotate(w.time*8);drawItem(g,'grenade');g.restore();}
   for(const a of actors(w).sort((a,b)=>a.y-b.y))drawActor(g,a,w.time,a===w.player&&!!w.build);

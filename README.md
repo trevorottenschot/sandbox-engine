@@ -1,8 +1,14 @@
-# Sandbox Engine · v0.6.1
+# Sandbox Engine · v0.6.2
 
 An original mobile-first 2D side-view combat playground built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
 **Play:** https://trevorottenschot.github.io/sandbox-engine/
+
+## Sunridge Trail · single-player platforming playground
+
+Open [the course directly](https://trevorottenschot.github.io/sandbox-engine/?course=1), or choose **Arcade → Sunridge Trail**. This original course is an untimed, left-to-right platforming test using the Crystal Rush movement profile. Explore four gaps, elevated and optional routes, three patrolling bud enemies, 25 gems, a bonus block, a slam-breakable slab, a spring pad, two checkpoints and a finish gate. Gems are optional; reaching the finish completes the course. Side contact or pit falls restart at the most recent checkpoint while preserving collected items, defeated enemies and activated/broken blocks. Reset restores the entire course.
+
+**Controls:** left stick or A/D, Jump or Space, Burst/Slam or K/L, and down + jump to drop through one-way platforms. Weapons are disabled. The course does not change the four multiplayer modes or require a server. Its terrain and objective definitions live in `game/course/level.js`, and its mechanic rules in `game/course/course.js`.
 
 ## Arcade multiplayer (v0.6)
 

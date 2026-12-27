@@ -1,15 +1,16 @@
-import {createMatch,stepMatch,localPerspective,defaultPlayers} from '../match/match.js?v=0.6.1';
-import {createLanClient} from '../match/client.js?v=0.6.1';
-import {createGame,resetGame,loadLevel,step,STEP} from './simulation.js?v=0.6.1';
-import {createCamera,resizeCamera,cameraTarget,cameraTargetY,updateCamera,screenToWorld} from './camera.js?v=0.6.1';
-import {createInput} from '../controls/input.js?v=0.6.1';
-import {render} from '../render/renderer.js?v=0.6.1';
-import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.6.1';
-import {setupUI} from '../ui/hud.js?v=0.6.1';
+import {createCourse,stepCourse} from '../course/course.js?v=0.6.2';
+import {createMatch,stepMatch,localPerspective,defaultPlayers} from '../match/match.js?v=0.6.2';
+import {createLanClient} from '../match/client.js?v=0.6.2';
+import {createGame,resetGame,loadLevel,step,STEP} from './simulation.js?v=0.6.2';
+import {createCamera,resizeCamera,cameraTarget,cameraTargetY,updateCamera,screenToWorld} from './camera.js?v=0.6.2';
+import {createInput} from '../controls/input.js?v=0.6.2';
+import {render} from '../render/renderer.js?v=0.6.2';
+import {setBuildTarget,setBuildDirection} from '../building/placement.js?v=0.6.2';
+import {setupUI} from '../ui/hud.js?v=0.6.2';
 const root=document.querySelector('#game'),canvas=document.querySelector('#canvas'),g=canvas.getContext('2d');
 // Opt-in desktop layout preview for development and playtesting touch controls.
 if(new URLSearchParams(location.search).get('touch')==='1')root.dataset.touchPreview='';
-const game=createGame(),camera=createCamera();
+const game=new URLSearchParams(location.search).get('course')==='1'?createCourse():createGame(),camera=createCamera();
 const input=createInput(root,canvas,(x,y)=>screenToWorld(camera,canvas,x,y),()=>game.world.player,{active:()=>!!game.world.build,target:pt=>setBuildTarget(game.world,pt),direction:v=>setBuildDirection(game.world,v)});
 let paused=false,last=performance.now(),accumulator=0,viewportWidth=0,viewportHeight=0;
 let arcadeEvents={},networkStarted=false,networkRound=0,practiceRoster=null;
@@ -27,12 +28,13 @@ function practice(mode,name,count=4){
   practiceRoster=defaultPlayers(count);practiceRoster[0].name=String(name||'You').trim().slice(0,18)||'You';
   Object.assign(game,createMatch(mode,practiceRoster));input.reset();snapCamera();
 }
+function course(){networkStarted=false;practiceRoster=null;Object.assign(game,createCourse());input.reset();snapCamera();}
 function training(){networkStarted=false;practiceRoster=null;Object.assign(game,createGame());input.reset();snapCamera();}
 const ui=setupUI(root,game,input,{
-  lan,arcadeEvents:events=>{arcadeEvents=events;},practice,training,
+  lan,arcadeEvents:events=>{arcadeEvents=events;},practice,training,course,
   pause:v=>{paused=v;accumulator=0;lan.interrupt();},
-  reset:()=>{if(lan.session)return;if(game.world.match)Object.assign(game,createMatch(game.world.match.mode,practiceRoster??defaultPlayers()));else resetGame(game);snapCamera();},
-  load:level=>{loadLevel(game,level);snapCamera();}
+  reset:()=>{if(lan.session)return;if(game.world.course)Object.assign(game,createCourse());else if(game.world.match)Object.assign(game,createMatch(game.world.match.mode,practiceRoster??defaultPlayers()));else resetGame(game);snapCamera();},
+  load:level=>{if(game.world.course)Object.assign(game,createGame({},level));else loadLevel(game,level);snapCamera();}
 });
 function snapCamera(){camera.x=cameraTarget(camera,game.world);camera.y=cameraTargetY(camera,game.world);}
 function syncViewport(){
@@ -72,7 +74,7 @@ function frame(now){
     lan.send(!paused&&!document.hidden?input.sample():{});updateCamera(camera,game.world,dt);accumulator=0;
   }else if(!paused&&!document.hidden){
     accumulator+=dt;
-    while(accumulator>=STEP){const i=input.sample();if(game.world.match)stepMatch(game,{player:i});else step(game,i);updateCamera(camera,game.world,STEP);accumulator-=STEP;}
+    while(accumulator>=STEP){const i=input.sample();if(game.world.course){const old=game.world.player;stepCourse(game,i);if(old!==game.world.player)snapCamera();}else if(game.world.match)stepMatch(game,{player:i});else step(game,i);updateCamera(camera,game.world,STEP);accumulator-=STEP;}
   }else accumulator=0;
   render(g,game.world,camera,game.config);ui();requestAnimationFrame(frame);
 }
