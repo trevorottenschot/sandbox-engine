@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createExplorer,stepExplorer,serializeExplorer,restoreExplorer,craft,canAfford,recipes,tileAt,TILE,SIZE,CAMP,respawnPatches} from '../game/explore/world.js';
 import {toolPose} from '../game/explore/render.js';
+import {SLOT_NAMES,GEAR,equipItem,unequipItem,itemCount,useItem,equipmentStats} from '../game/explore/item-data.js';
 const tick=(w,n,input={})=>{for(let i=0;i<n;i++)stepExplorer(w,input);};
 test('island generator is deterministic with walkable camp, coast and varied resources',()=>{
   const a=createExplorer(818),b=createExplorer(818),c=createExplorer(819);
@@ -46,7 +47,7 @@ test('crafting spends resources and enforces prerequisites and equipped items',(
   const w=createExplorer();assert.equal(craft(w,'stonePick'),false);w.inventory.wood=10;w.inventory.stone=12;w.inventory.ore=9;
   assert.ok(!canAfford(w,recipes.find(r=>r.id==='copperPick')));assert.equal(craft(w,'stonePick'),true);assert.equal(w.inventory.wood,5);assert.equal(craft(w,'stonePick'),false);
   assert.equal(craft(w,'copperPick'),true);assert.ok(w.upgrades.copperPick);
-  w.inventory.berries=3;w.player.hp=20;assert.equal(craft(w,'heartyMeal'),true);assert.equal(w.player.hp,65);
+  w.inventory.berries=3;w.player.hp=20;assert.equal(craft(w,'heartyMeal'),true);assert.equal(w.player.hp,20);assert.equal(itemCount(w,'heartyMeal'),1);assert.equal(useItem(w,'heartyMeal'),true);assert.equal(w.player.hp,65);assert.equal(itemCount(w,'heartyMeal'),0);
 });
 test('save regenerates terrain and restores dug patches, depleted nodes, equipment and materials',()=>{
   const w=createExplorer();tick(w,18,{x:1});tick(w,100);w.nodes[0].depleted=true;w.enemies[0].dead=true;w.upgrades.stonePick=true;
@@ -110,4 +111,53 @@ test('wide overhead swings raise the actual grip above the shoulders in every di
     const recovery=toolPose({...p,lastTool:{kind:'mine',angle:raised.aim,remaining:.18}},null);
     assert.ok(Math.abs(recovery.x-end.x)<1e-8&&Math.abs(recovery.y-end.y)<1e-8,'impact and recovery connect');
   }
+});
+
+test('gear crafting owns items, equipping applies stats and swaps without destroying old gear',()=>{
+  const w=createExplorer();
+  assert.deepEqual(Object.keys(w.equipment),Object.keys(SLOT_NAMES));
+  assert.equal(w.equipment.weapon,'starterBlade');assert.equal(equipItem(w,'copperBlade'),false);
+  for(const id of Object.keys(w.inventory))w.inventory[id]=100;
+  for(const id of ['copperBlade','hideVest','copperHelmet','trailShoes','workGloves','gemPendant','stonePick','copperPick'])assert.ok(craft(w,id),id);
+  assert.equal(equipmentStats(w).damage,12);
+  for(const id of ['copperBlade','hideVest','copperHelmet','trailShoes','workGloves','gemPendant'])assert.ok(equipItem(w,id),id);
+  const stats=equipmentStats(w);
+  assert.equal(stats.damage,28);assert.ok(Math.abs(stats.defense-.48)<.0001);
+  assert.equal(stats.moveRate,1.12);assert.equal(stats.gatherRate,2.3);assert.equal(w.player.maxHp,115);
+  assert.equal(equipItem(w,'copperPick'),false);assert.equal(itemCount(w,'starterBlade'),1);
+  w.player.hp=115;assert.ok(unequipItem(w,'trinket'));assert.equal(w.player.hp,100);
+  assert.ok(unequipItem(w,'weapon'));assert.equal(w.equipment.weapon,'starterBlade');assert.equal(itemCount(w,'copperBlade'),1);
+  assert.ok(!unequipItem(w,'fake'));
+});
+test('tonics can be crafted at full health, stored, and only consumed when healing is useful',()=>{
+  const w=createExplorer();w.inventory.berries=6;
+  assert.ok(craft(w,'heartyMeal'));assert.ok(craft(w,'heartyMeal'));assert.equal(itemCount(w,'heartyMeal'),2);
+  assert.equal(useItem(w,'heartyMeal'),false);assert.equal(itemCount(w,'heartyMeal'),2);
+  w.player.hp=90;assert.ok(useItem(w,'heartyMeal'));assert.equal(w.player.hp,100);assert.equal(itemCount(w,'heartyMeal'),1);
+  assert.equal(craft(w,'heartyMeal'),false);assert.equal(w.inventory.berries,0);
+});
+test('v3 gear and bag persist; v2 auto-equipped upgrades migrate without losing ownership or supplies',()=>{
+  const w=createExplorer();for(const id of Object.keys(w.inventory))w.inventory[id]=100;
+  for(const id of ['copperBlade','hideVest','gemPendant','heartyMeal'])assert.ok(craft(w,id));
+  equipItem(w,'gemPendant');w.player.hp=110;
+  const data=serializeExplorer(w),a=restoreExplorer(JSON.parse(JSON.stringify(data)));
+  assert.equal(data.version,3);assert.equal(a.equipment.weapon,'starterBlade');assert.ok(a.upgrades.copperBlade);
+  assert.equal(a.equipment.trinket,'gemPendant');assert.equal(a.player.maxHp,115);assert.equal(a.player.hp,110);
+  assert.equal(itemCount(a,'heartyMeal'),1);
+  const old={...data,version:2};delete old.equipment;delete old.consumables;
+  const b=restoreExplorer(old);assert.equal(b.equipment.weapon,'copperBlade');assert.equal(b.equipment.armor,'hideVest');
+  assert.equal(equipmentStats(b).damage,28);assert.equal(b.inventory.wood,w.inventory.wood);
+  const invalid=restoreExplorer({...data,equipment:{...data.equipment,helmet:'copperBlade',armor:'unknown'}});
+  assert.equal(invalid.equipment.helmet,null);assert.equal(invalid.equipment.armor,null);
+});
+test('equipped weapon, armor, shoes, and gloves affect actual simulation',()=>{
+  const a=createExplorer(),b=createExplorer();
+  for(const id of ['copperBlade','hideVest','trailShoes','workGloves']){b.upgrades[id]=true;assert.ok(equipItem(b,id));}
+  tick(a,20,{x:1});tick(b,20,{x:1});assert.ok(b.player.x>a.player.x);
+  const ta=tileAt(a,CAMP.x-TILE,CAMP.y),tb=tileAt(b,CAMP.x-TILE,CAMP.y);
+  for(const [w,t] of [[a,ta],[b,tb]])Object.assign(w.player,{x:t.x,y:t.y,vx:0,vy:0});
+  tick(a,47);tick(b,47);assert.equal(a.dug,0);assert.equal(b.dug,1);
+  const ea=a.enemies.find(e=>e.type==='bud'),eb=b.enemies.find(e=>e.id===ea.id);
+  for(const [w,e] of [[a,ea],[b,eb]]){Object.assign(w.player,{x:e.x-22,y:e.y,vx:0,vy:0,hp:100,invulnerable:0});w.task=null;}
+  tick(a,30);tick(b,30);assert.equal(ea.maxHp-ea.hp,12);assert.equal(eb.maxHp-eb.hp,28);assert.ok(b.player.hp>a.player.hp);
 });

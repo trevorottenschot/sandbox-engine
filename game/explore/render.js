@@ -1,5 +1,5 @@
 import {rounded,ellipse} from '../render/shapes.js?v=0.7.0';
-import {TILE,SIZE,WORLD,CAMP} from './world.js?v=0.7.1';
+import {TILE,SIZE,WORLD,CAMP} from './world.js?v=0.8.0';
 const outline='#284844', skin='#f8d9aa';
 const grasses=['#88b66e','#85b36c','#8ab96f','#8dbb74','#84b36a'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -103,7 +103,7 @@ function drawTool(g,pose,w){
   // Local origin is the finger grip; short handle extends behind the hand.
   rounded(g,-9,-2.6,37,5.2,2,'#926b44',outline,1.4);
   if(tool==='blade'){
-    rounded(g,7,-4.5,31,9,3,w.upgrades.copperBlade?'#dfaa70':'#d4e3db',outline,1.5);
+    rounded(g,7,-4.5,31,9,3,w.equipment.weapon==='copperBlade'?'#dfaa70':'#d4e3db',outline,1.5);
     rounded(g,6,-9,5,18,2,'#ac875c',outline,1.1);
   }else if(tool==='axe'){
     g.beginPath();g.moveTo(20,-5);g.lineTo(30,-13);g.quadraticCurveTo(39,0,30,13);g.lineTo(20,5);g.closePath();g.fillStyle='#dfe3cd';g.fill();g.strokeStyle=outline;g.lineWidth=1.5;g.stroke();
@@ -112,29 +112,37 @@ function drawTool(g,pose,w){
     g.strokeStyle=w.upgrades.copperPick?'#dfaa70':'#d8dfd2';g.lineWidth=4.5;g.stroke();
   }
   g.restore();
-  rounded(g,pose.x-5.5,pose.y-5.5,11,11,5,skin,outline,1.7);
+  rounded(g,pose.x-5.5,pose.y-5.5,11,11,5,w.equipment.gloves?'#9d7650':skin,outline,1.7);
 }
-function drawHero(g,p,w){
-  const {x,y}=p,pose=toolPose(p,w.task);
+function drawHero(g,p,w,preview=false){
+  const {x,y}=p,pose=preview?{kind:"attack",aim:Math.PI/2,side:1,angle:-.65,x:24,y:2}:toolPose(p,w.task);
   const faceX=pose?Math.cos(pose.aim):p.faceX,faceY=pose?Math.sin(pose.aim):p.faceY;
   const side=Math.abs(faceX)>.55,back=faceY<-.55&&!side,dir=Math.sign(faceX)||1;
   const gait=Math.sin(p.walk*1.6),moving=Math.hypot(p.vx,p.vy)>12,step=moving?gait*4:0;
   ellipse(g,x,y+12,24,10,'#2a4a3938');
   g.save();g.translate(x,y);if(p.invulnerable>0&&Math.floor(w.time*12)%2===0)g.globalAlpha=.58;
-  for(const [dx,dy] of [[-9,12+step],[9,12-step]]){rounded(g,dx-7,dy-5,14,10,4,'#344e56',outline,1.6);rounded(g,dx-4,dy-4,8,3,2,'#648087');}
-  rounded(g,-13,-9,26,23,7,w.upgrades.hideVest?'#a58b65':'#4c98c7',outline,2);rounded(g,-9,4,18,6,3,w.upgrades.hideVest?'#79694d':'#3678a6');
+  for(const [dx,dy] of [[-9,12+step],[9,12-step]]){rounded(g,dx-7,dy-5,14,10,4,w.equipment.shoes?'#a4784f':'#344e56',outline,1.6);rounded(g,dx-4,dy-4,8,3,2,w.equipment.shoes?'#e3ba83':'#648087');}
+  rounded(g,-13,-9,26,23,7,w.equipment.armor==='hideVest'?'#a58b65':'#4c98c7',outline,2);rounded(g,-9,4,18,6,3,w.equipment.armor==='hideVest'?'#79694d':'#3678a6');
   rounded(g,-19,-36,38,35,8,skin,outline,2.3);rounded(g,-13,-32,26,4,2,'#fff1d0aa');
   if(back){rounded(g,-17,-34,34,17,7,'#bc8e66');}
   else{
     const offset=side?dir*6:0;rounded(g,-8+offset,-19,side?3:4,7,2,outline);rounded(g,5+offset,-19,side?3:4,7,2,outline);
     g.strokeStyle='#996d54';g.lineWidth=1.5;g.beginPath();g.moveTo(-4+offset,-8);g.quadraticCurveTo(offset,-6,4+offset,-8);g.stroke();
   }
+  if(w.equipment.helmet){rounded(g,-21,-39,42,16,7,'#c29469',outline,2);rounded(g,-15,-36,30,4,2,'#f0c99c');rounded(g,-22,-27,44,5,2,'#987453',outline,1.3);}
+  if(w.equipment.trinket){g.strokeStyle='#e2c27b';g.lineWidth=1.6;g.beginPath();g.moveTo(-7,-1);g.lineTo(0,6);g.lineTo(7,-1);g.stroke();rounded(g,-3,3,6,7,2,'#7ad9ca',outline,1);}
   for(const [i,dx] of [-19,19].entries()){
     if(pose&&Math.sign(dx)===pose.side)continue;
-    rounded(g,dx-5,2+(i?step:-step)-5,11,11,5,skin,outline,1.7);
+    rounded(g,dx-5,2+(i?step:-step)-5,11,11,5,w.equipment.gloves?'#9d7650':skin,outline,1.7);
   }
   if(pose)drawTool(g,pose,w);
   g.restore();
+}
+export function renderHeroPreview(canvas,w){
+  const g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);
+  const scale=Math.min(canvas.width/106,canvas.height/90);
+  g.save();g.translate(canvas.width*.44,canvas.height*.62);g.scale(scale,scale);
+  drawHero(g,{...w.player,x:0,y:0,vx:0,vy:0,faceX:0,faceY:1,invulnerable:0,lastTool:null},w,true);g.restore();
 }
 function drawEnemy(g,e,w){
   const {x,y}=e,large=e.type==='guardian',s=large?1.9:e.type==='crawler'?1.1:.83;

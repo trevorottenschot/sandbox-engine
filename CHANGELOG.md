@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — Wildroot equipment menu
+
+- Replaced Craft with a three-tab Menu: Inventory, Bag, Crafting. Includes an actual character portrait with six gear slots, original item icons, and tap-to-inspect detail views showing stats and recipe requirements.
+- Added gear for all six slots, functional equip/unequip, automatic best gathering tool, and consumable tonics in the Bag. Crafting creates owned items instead of automatically equipping gear or instantly healing.
+- Added v3 local saves while migrating legacy weapon and armor upgrades as equipped; unchanged world progress, respawns, and other game modes.
+
 ## 0.7.2 — Wildroot overhead swings
 
 - Tools now lift beside and above the head, then sweep in a broad outward arc before following through. Northward attacks also have a wide windup. Damage, gathering and respawn timing remain unchanged.

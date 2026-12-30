@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#26463d"><title>Wildroot Explorer · Sandbox Engine</title>
-<link rel="stylesheet" href="./game/explore/explore.css?v=0.7.1">
+<link rel="stylesheet" href="./game/explore/explore.css?v=0.8.0">
 </head>
 <body>
 <main id="explorer">
   <canvas id="explore-canvas" aria-label="Top-down island"></canvas>
   <header class="hud">
-    <div class="topbar"><a href="./" class="home" aria-label="Return to game selection">◀ Games</a><strong>Wildroot Explorer</strong><button id="open-craft">Craft</button></div>
+    <div class="topbar"><a href="./" class="home" aria-label="Return to game selection">◀ Games</a><strong>Wildroot Explorer</strong><button id="open-menu">Menu</button></div>
     <div class="health"><div id="health-fill"></div><span id="hp">100 / 100 HP</span></div>
     <div id="resources" class="resources"></div>
     <div class="stats"><span id="stats">Dug 0 · Defeated 0</span><span id="zone">Camp</span></div>
@@ -17,13 +17,19 @@
   <div id="notice" role="status">Move onto a marked square to dig.</div>
   <div id="action-status" hidden><span id="action-label"></span><div><i id="action-progress"></i></div></div>
   <div id="joystick" hidden aria-hidden="true"><div class="cross"></div><div id="knob"></div></div>
-  <div id="keyboard-hint">WASD / arrows · Automatic gather &amp; attack · C for crafting</div>
-  <section id="craft-panel" hidden aria-label="Craft and equipment">
-    <header><div><h1>Craft &amp; equip</h1><p>Gather resources to upgrade your explorer.</p></div><button id="close-craft">Done</button></header>
-    <div id="craft-resources"></div><div id="recipes"></div>
-    <footer><button id="new-island">New island</button><span id="save-status">Progress saved on this device</span></footer>
+  <div id="keyboard-hint">WASD / arrows · Automatic gather &amp; attack · C / I for menu</div>
+  <section id="menu-panel" hidden role="dialog" aria-modal="true" aria-label="Explorer menu">
+    <header class="menu-header"><h1>Explorer menu</h1><button id="close-menu">Done</button></header>
+    <nav class="menu-tabs" role="tablist" aria-label="Menu tabs">
+      <button type="button" role="tab" data-tab="inventory" aria-selected="true">Inventory</button>
+      <button type="button" role="tab" data-tab="bag" aria-selected="false">Bag</button>
+      <button type="button" role="tab" data-tab="crafting" aria-selected="false">Crafting</button>
+    </nav>
+    <div id="menu-content" class="menu-body" role="tabpanel"></div>
+    <div id="item-detail" class="menu-body" hidden></div>
+    <footer class="menu-footer"><button id="new-island">New island</button><span id="save-status">Progress saved on this device</span></footer>
   </section>
 </main>
-<script type="module" src="./game/explore/main.js?v=0.7.2"></script>
+<script type="module" src="./game/explore/main.js?v=0.8.0"></script>
 </body>
 </html>
