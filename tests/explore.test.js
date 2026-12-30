@@ -88,12 +88,26 @@ test('real-time respawn deadlines and cumulative dig count survive saves and old
 test('tool pose winds up, follows through, mirrors the active grip, and aims at the current target',()=>{
   const w=createExplorer(),p=w.player;
   const task={kind:'chop',target:{x:p.x+40,y:p.y},time:1,elapsed:.05};
-  const early=toolPose(p,task),wind=toolPose(p,{...task,elapsed:.62}),hit=toolPose(p,{...task,elapsed:1});
+  const early=toolPose(p,task),wind=toolPose(p,{...task,elapsed:.58}),hit=toolPose(p,{...task,elapsed:1});
   assert.equal(early.side,1);assert.ok(wind.angle<early.angle-1);assert.ok(hit.angle>wind.angle+1);
   assert.ok(Math.hypot(hit.x-wind.x,hit.y-wind.y)>4);
-  const left=toolPose(p,{...task,target:{x:p.x-40,y:p.y},elapsed:.62});
+  const left=toolPose(p,{...task,target:{x:p.x-40,y:p.y},elapsed:.58});
   assert.equal(left.side,-1);assert.ok(left.x<0);assert.ok(wind.x>0);assert.ok(Math.abs(left.y-wind.y)<.001);
   const dig=toolPose(p,{kind:'dig',target:{x:p.x,y:p.y},time:.83,elapsed:.5});
   assert.equal(dig.aim,Math.PI/2);assert.ok(Number.isFinite(dig.angle));
   assert.equal(toolPose(p,null),null);
+});
+
+test('wide overhead swings raise the actual grip above the shoulders in every direction',()=>{
+  const w=createExplorer(),p=w.player;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const task={kind:'mine',target:{x:p.x+dx*40,y:p.y+dy*40},time:1,elapsed:.58};
+    const raised=toolPose(p,task),middle=toolPose(p,{...task,elapsed:.8}),end=toolPose(p,{...task,elapsed:1});
+    assert.ok(raised.y<=-30,'hand reaches head height');
+    assert.ok(raised.y+Math.sin(raised.angle)*33<-50,'tool head rises well over the character');
+    assert.ok(Math.abs(middle.x)>Math.abs(raised.x)+5,'hand sweeps outward');
+    assert.ok(end.y-raised.y>25,'grip follows through to strike');
+    const recovery=toolPose({...p,lastTool:{kind:'mine',angle:raised.aim,remaining:.18}},null);
+    assert.ok(Math.abs(recovery.x-end.x)<1e-8&&Math.abs(recovery.y-end.y)<1e-8,'impact and recovery connect');
+  }
 });

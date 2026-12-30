@@ -1,4 +1,4 @@
-# Sandbox Engine · v0.7.1
+# Sandbox Engine · v0.7.2
 
 An original mobile-first collection of 2D combat, platforming and exploration prototypes built with standard HTML, Canvas and JavaScript modules. No runtime dependencies, build service, or paid hosting required.
 
@@ -10,7 +10,7 @@ The root GitHub Pages URL opens a selection screen for **Wildroot Explorer**, **
 
 ## Wildroot Explorer · top-down exploration prototype
 
-Open [Wildroot Explorer](https://trevorottenschot.github.io/sandbox-engine/explore.html). This is an original, independent portrait-friendly prototype that uses the Sandbox character design in four directions. A seeded 54×54 tile island contains diggable soil, stone and grass patches, wooded groves, shoreline, enemies and a guardian. Touch anywhere on the playfield to anchor a floating movement joystick, drag to move, and release to hide it (or use WASD/arrows); stop over a marked square to dig, approach trees and rocks to gather automatically, and fight enemies automatically when they come into range (combat takes priority). Camp heals you and is the place you return to after defeat; materials are retained. Tools swing from the gripping hand toward the target. Dug resource squares disappear into ordinary grass and return in place after an independently randomized 3–5 minute real-time delay. Trees and rock nodes still stay depleted.
+Open [Wildroot Explorer](https://trevorottenschot.github.io/sandbox-engine/explore.html). This is an original, independent portrait-friendly prototype that uses the Sandbox character design in four directions. A seeded 54×54 tile island contains diggable soil, stone and grass patches, wooded groves, shoreline, enemies and a guardian. Touch anywhere on the playfield to anchor a floating movement joystick, drag to move, and release to hide it (or use WASD/arrows); stop over a marked square to dig, approach trees and rocks to gather automatically, and fight enemies automatically when they come into range (combat takes priority). Camp heals you and is the place you return to after defeat; materials are retained. Tools rise overhead in the gripping hand before swinging through a wide arc toward the target. Dug resource squares disappear into ordinary grass and return in place after an independently randomized 3–5 minute real-time delay. Trees and rock nodes still stay depleted.
 
 Craft stone/copper picks, a copper blade, a defensive vest and a berry tonic with earned resources. Equipment is applied automatically. Dig site respawn deadlines, cumulative dig count, materials, upgrades, defeated enemies and current position are saved locally on the device every few seconds; **Craft → New island** creates a new seed and resets progress after confirmation. Moving enemies' exact positions/partial health are regenerated on reload. Multiplayer and full survival/building mechanics are intentionally not part of this prototype yet.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 — Wildroot overhead swings
+
+- Tools now lift beside and above the head, then sweep in a broad outward arc before following through. Northward attacks also have a wide windup. Damage, gathering and respawn timing remain unchanged.
+
 ## 0.7.1 — Wildroot touch and resource polish
 
 - Floating joystick anchors exactly at the initial playfield touch, with release/cancel/focus/rotation cleanup and no interference with the crafting menu.

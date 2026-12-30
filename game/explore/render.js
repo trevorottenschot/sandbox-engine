@@ -70,14 +70,32 @@ export function toolPose(p,task){
   if(!action)return null;
   const kind=action.kind;
   const aim=active?(kind==='dig'?Math.PI/2:Math.atan2(task.target.y-p.y,task.target.x-p.x)):action.angle;
-  const side=Math.cos(aim)<-.15?-1:1,mirror=side===1?1:-1;
+  // Work in a mirrored right-hand coordinate system, so an overhead windup
+  // always lifts the tool above the head, even when facing north or south.
+  const side=Math.cos(aim)<-.00001?-1:1;
+  const localAim=Math.atan2(Math.sin(aim),Math.abs(Math.cos(aim)));
   const phase=active?clamp(task.elapsed/task.time,0,1):1;
-  // Anticipation, a quick powered downswing, then follow-through. On the
-  // next cycle the hand returns smoothly from the end of the previous swing.
-  const offset=active?(phase<.62?blend(.34,-1.42,phase/.62):blend(-1.42,.34,(phase-.62)/.38)):blend(0,.34,action.remaining/.18);
-  const angle=aim+offset*mirror;
-  const reach=active?(phase<.62?blend(7,2,phase/.62):blend(2,9,(phase-.62)/.38)):blend(4,9,action.remaining/.18);
-  return {kind,aim,side,angle,x:side*18+Math.cos(angle)*reach,y:2+Math.sin(angle)*reach,phase};
+  const peak=.58,raisedAngle=-2.24,finishAngle=localAim+.48;
+  const endX=25+Math.cos(localAim)*5,endY=6+Math.sin(localAim)*9;
+  let localAngle,x,y;
+  if(!active){
+    const t=clamp(action.remaining/.18,0,1);
+    localAngle=blend(localAim,finishAngle,t);x=blend(19,endX,t);y=blend(2,endY,t);
+  }else if(phase<=peak){
+    const t=phase/peak;
+    localAngle=blend(finishAngle,raisedAngle,t);x=blend(endX,24,t);y=blend(endY,-33,t);
+  }else{
+    const t=ease((phase-peak)/(1-peak)),u=1-t;
+    // A broad outward hand path, followed by a downward/inward strike.
+    // Upward-facing hits still sweep outward rather than merely twitching.
+    localAngle=localAim<-.65
+      ? (t<.58?blend(raisedAngle,-.12,t/.58):blend(-.12,finishAngle,(t-.58)/.42))
+      : raisedAngle+(finishAngle-raisedAngle)*t;
+    x=u*u*24+2*u*t*46+t*t*endX;
+    y=u*u*(-33)+2*u*t*(-26)+t*t*endY;
+  }
+  const angle=side===1?localAngle:Math.PI-localAngle;
+  return {kind,aim,side,angle,x:side*x,y,phase};
 }
 function drawTool(g,pose,w){
   g.save();g.translate(pose.x,pose.y);g.rotate(pose.angle);

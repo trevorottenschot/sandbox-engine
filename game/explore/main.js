@@ -1,5 +1,5 @@
 import {createExplorer,stepExplorer,restoreExplorer,serializeExplorer,recipes,canAfford,craft,ITEMS,TILE,CAMP} from './world.js?v=0.7.1';
-import {explorerCamera,renderExplorer} from './render.js?v=0.7.1';
+import {explorerCamera,renderExplorer} from './render.js?v=0.7.2';
 const $=s=>document.querySelector(s),root=$('#explorer'),canvas=$('#explore-canvas'),g=canvas.getContext('2d'),stick=$('#joystick'),knob=$('#knob'),panel=$('#craft-panel');
 const key='sandbox-engine-wildroot-1',query=new URLSearchParams(location.search);
 if(query.get('touch')==='1')root.dataset.touchPreview='';
