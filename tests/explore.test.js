@@ -86,31 +86,51 @@ test('real-time respawn deadlines and cumulative dig count survive saves and old
   assert.equal(migrated.inventory.wood,3);
 });
 
-test('tool pose winds up, follows through, mirrors the active grip, and aims at the current target',()=>{
+test('tool pose begins raised, sweeps down, mirrors the active grip, and faces the target',()=>{
   const w=createExplorer(),p=w.player;
   const task={kind:'chop',target:{x:p.x+40,y:p.y},time:1,elapsed:.05};
-  const early=toolPose(p,task),wind=toolPose(p,{...task,elapsed:.58}),hit=toolPose(p,{...task,elapsed:1});
-  assert.equal(early.side,1);assert.ok(wind.angle<early.angle-1);assert.ok(hit.angle>wind.angle+1);
-  assert.ok(Math.hypot(hit.x-wind.x,hit.y-wind.y)>4);
+  const early=toolPose(p,task),middle=toolPose(p,{...task,elapsed:.58}),hit=toolPose(p,{...task,elapsed:1});
+  assert.equal(early.side,1);assert.equal(early.angle,-Math.PI/2);assert.ok(middle.angle>early.angle);assert.ok(hit.angle>middle.angle);
+  assert.ok(Math.hypot(hit.x-early.x,hit.y-early.y)>25);
   const left=toolPose(p,{...task,target:{x:p.x-40,y:p.y},elapsed:.58});
-  assert.equal(left.side,-1);assert.ok(left.x<0);assert.ok(wind.x>0);assert.ok(Math.abs(left.y-wind.y)<.001);
+  assert.equal(left.side,-1);assert.ok(left.x<0);assert.ok(middle.x>0);assert.ok(Math.abs(left.y-middle.y)<.001);
   const dig=toolPose(p,{kind:'dig',target:{x:p.x,y:p.y},time:.83,elapsed:.5});
   assert.equal(dig.aim,Math.PI/2);assert.ok(Number.isFinite(dig.angle));
   assert.equal(toolPose(p,null),null);
 });
 
-test('wide overhead swings raise the actual grip above the shoulders in every direction',()=>{
+test('every direction has a wide one-way downward strike and holds the impact pose without an upswing',()=>{
   const w=createExplorer(),p=w.player;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
-    const task={kind:'mine',target:{x:p.x+dx*40,y:p.y+dy*40},time:1,elapsed:.58};
-    const raised=toolPose(p,task),middle=toolPose(p,{...task,elapsed:.8}),end=toolPose(p,{...task,elapsed:1});
-    assert.ok(raised.y<=-30,'hand reaches head height');
-    assert.ok(raised.y+Math.sin(raised.angle)*33<-50,'tool head rises well over the character');
-    assert.ok(Math.abs(middle.x)>Math.abs(raised.x)+5,'hand sweeps outward');
-    assert.ok(end.y-raised.y>25,'grip follows through to strike');
-    const recovery=toolPose({...p,lastTool:{kind:'mine',angle:raised.aim,remaining:.18}},null);
-    assert.ok(Math.abs(recovery.x-end.x)<1e-8&&Math.abs(recovery.y-end.y)<1e-8,'impact and recovery connect');
+    for(const kind of ['mine','chop','attack','dig']){
+      const task={kind,target:{x:p.x+dx*40,y:p.y+dy*40},time:1,elapsed:.05};
+      const raised=toolPose(p,task),middle=toolPose(p,{...task,elapsed:.62}),end=toolPose(p,{...task,elapsed:1});
+      assert.ok(raised.y<=-30);
+      assert.ok(raised.y+Math.sin(raised.angle)*33<-50);
+      assert.ok(Math.abs(middle.x)>Math.abs(raised.x)+5);
+      let last=raised;
+      for(let i=6;i<=100;i++){
+        const pose=toolPose(p,{...task,elapsed:i/100});
+        const tip=q=>q.y+Math.sin(q.angle)*33;
+        assert.ok(pose.y>=last.y-1e-7,'grip never lifts during stroke');
+        assert.ok(tip(pose)>=tip(last)-1e-7,'tool tip never swings upward');
+        last=pose;
+      }
+      for(const remaining of [.18,.09,.01]){
+        const recovery=toolPose({...p,lastTool:{kind,angle:raised.aim,remaining}},null);
+        assert.ok(Math.abs(recovery.x-end.x)<1e-8&&Math.abs(recovery.y-end.y)<1e-8);
+        assert.ok(Math.abs(recovery.angle-end.angle)<1e-8);
+      }
+      assert.equal(toolPose(p,{...task,elapsed:.5,working:false}),null);
+    }
   }
+});
+test('interrupted gathering does not display a reversed strike when task progress decreases',()=>{
+  const w=createExplorer(),t=tileAt(w,CAMP.x+TILE,CAMP.y);
+  Object.assign(w.player,{x:t.x,y:t.y,vx:0,vy:0});tick(w,22);
+  assert.ok(w.task.working);assert.ok(toolPose(w.player,w.task));
+  tick(w,5,{y:1});
+  assert.equal(w.task.working,false);assert.equal(toolPose(w.player,w.task),null);
 });
 
 test('gear crafting owns items, equipping applies stats and swaps without destroying old gear',()=>{

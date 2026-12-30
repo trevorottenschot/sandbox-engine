@@ -1,6 +1,6 @@
-import {createExplorer,stepExplorer,restoreExplorer,serializeExplorer,ITEMS,TILE,CAMP} from './world.js?v=0.8.0';
-import {explorerCamera,renderExplorer} from './render.js?v=0.8.0';
-import {createMenu} from './menu.js?v=0.8.0';
+import {createExplorer,stepExplorer,restoreExplorer,serializeExplorer,ITEMS,TILE,CAMP} from './world.js?v=0.8.1';
+import {explorerCamera,renderExplorer} from './render.js?v=0.8.1';
+import {createMenu} from './menu.js?v=0.8.1';
 const $=s=>document.querySelector(s),root=$('#explorer'),canvas=$('#explore-canvas'),g=canvas.getContext('2d'),stick=$('#joystick'),knob=$('#knob');
 const key='sandbox-engine-wildroot-1',query=new URLSearchParams(location.search);
 if(query.get('touch')==='1')root.dataset.touchPreview='';

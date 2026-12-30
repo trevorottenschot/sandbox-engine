@@ -1,5 +1,5 @@
 import {rounded,ellipse} from '../render/shapes.js?v=0.7.0';
-import {TILE,SIZE,WORLD,CAMP} from './world.js?v=0.8.0';
+import {TILE,SIZE,WORLD,CAMP} from './world.js?v=0.8.1';
 const outline='#284844', skin='#f8d9aa';
 const grasses=['#88b66e','#85b36c','#8ab96f','#8dbb74','#84b36a'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -64,36 +64,24 @@ function camp(g,w){
 // One procedural pose drives both tool and gripping hand. The tool's local
 // origin is the center of that hand, so the shaft can never float away.
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
-const blend=(a,b,t)=>a+(b-a)*ease(t);
 export function toolPose(p,task){
-  const active=task&&task.elapsed>0,action=active?task:p.lastTool;
+  // Start every working stroke at the overhead pose; never play a reversed
+  // windup, even when a gathering task loses progress as the player moves.
+  const active=task&&task.elapsed>0&&task.working!==false,action=active?task:p.lastTool;
   if(!action)return null;
   const kind=action.kind;
   const aim=active?(kind==='dig'?Math.PI/2:Math.atan2(task.target.y-p.y,task.target.x-p.x)):action.angle;
-  // Work in a mirrored right-hand coordinate system, so an overhead windup
-  // always lifts the tool above the head, even when facing north or south.
   const side=Math.cos(aim)<-.00001?-1:1;
   const localAim=Math.atan2(Math.sin(aim),Math.abs(Math.cos(aim)));
   const phase=active?clamp(task.elapsed/task.time,0,1):1;
-  const peak=.58,raisedAngle=-2.24,finishAngle=localAim+.48;
-  const endX=25+Math.cos(localAim)*5,endY=6+Math.sin(localAim)*9;
-  let localAngle,x,y;
-  if(!active){
-    const t=clamp(action.remaining/.18,0,1);
-    localAngle=blend(localAim,finishAngle,t);x=blend(19,endX,t);y=blend(2,endY,t);
-  }else if(phase<=peak){
-    const t=phase/peak;
-    localAngle=blend(finishAngle,raisedAngle,t);x=blend(endX,24,t);y=blend(endY,-33,t);
-  }else{
-    const t=ease((phase-peak)/(1-peak)),u=1-t;
-    // A broad outward hand path, followed by a downward/inward strike.
-    // Upward-facing hits still sweep outward rather than merely twitching.
-    localAngle=localAim<-.65
-      ? (t<.58?blend(raisedAngle,-.12,t/.58):blend(-.12,finishAngle,(t-.58)/.42))
-      : raisedAngle+(finishAngle-raisedAngle)*t;
-    x=u*u*24+2*u*t*46+t*t*endX;
-    y=u*u*(-33)+2*u*t*(-26)+t*t*endY;
-  }
+  // The screen-space arc always travels downward, including north-facing
+  // strikes. Facing and hit detection still track the actual target.
+  const raisedAngle=-Math.PI/2,finishAngle=clamp(localAim+.48,.45,Math.PI/2);
+  const endX=25+Math.cos(localAim)*5,endY=Math.max(7,6+Math.sin(localAim)*9);
+  const t=active?ease((phase-.25)/.75):1,u=1-t;
+  const localAngle=raisedAngle+(finishAngle-raisedAngle)*t;
+  const x=u*u*24+2*u*t*46+t*t*endX;
+  const y=u*u*(-33)+2*u*t*(-26)+t*t*endY;
   const angle=side===1?localAngle:Math.PI-localAngle;
   return {kind,aim,side,angle,x:side*x,y,phase};
 }

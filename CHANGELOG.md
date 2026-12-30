@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1 — Wildroot downward-only tool strikes
+
+- Tools start raised and sweep downward only. The impact pose holds until the next strike or the tool is hidden, without an animated upswing. Interrupted gathering hides its tool rather than reversing the stroke.
+
 ## 0.8.0 — Wildroot equipment menu
 
 - Replaced Craft with a three-tab Menu: Inventory, Bag, Crafting. Includes an actual character portrait with six gear slots, original item icons, and tap-to-inspect detail views showing stats and recipe requirements.

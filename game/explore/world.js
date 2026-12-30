@@ -127,7 +127,8 @@ export function stepExplorer(w,input={},dt=1/60,now=Date.now()){
   else{
     if(!w.task||w.task.id!==next.id||w.task.kind!==next.kind)w.task={...next,elapsed:0};
     // Gather while standing over/near a resource; moving does not build progress.
-    if(next.kind==='attack'||Math.hypot(p.x-ox,p.y-oy)<1.05){w.task.elapsed+=dt;if(w.task.elapsed>=w.task.time){complete(w,w.task,now,stats);w.task=null;}}
+    w.task.working=next.kind==='attack'||Math.hypot(p.x-ox,p.y-oy)<1.05;
+    if(w.task.working){w.task.elapsed+=dt;if(w.task.elapsed>=w.task.time){complete(w,w.task,now,stats);w.task=null;}}
     else w.task.elapsed=Math.max(0,w.task.elapsed-dt*2);
   }
   for(const e of w.enemies){

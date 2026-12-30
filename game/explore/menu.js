@@ -1,7 +1,7 @@
 import {CATALOG,GEAR,RESOURCE_DATA,CONSUMABLES,SLOT_NAMES,recipes,canAfford,equipItem,unequipItem,isEquipped,itemCount,useItem,equipmentStats} from './item-data.js?v=0.8.0';
-import {craft} from './world.js?v=0.8.0';
+import {craft} from './world.js?v=0.8.1';
 import {itemIcon} from './menu-art.js?v=0.8.0';
-import {renderHeroPreview} from './render.js?v=0.8.0';
+import {renderHeroPreview} from './render.js?v=0.8.1';
 
 const $=id=>document.getElementById(id);
 function elm(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
