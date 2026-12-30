@@ -1,10 +1,10 @@
-import {createExplorer,stepExplorer,restoreExplorer,serializeExplorer,recipes,canAfford,craft,ITEMS,TILE,CAMP} from './world.js?v=0.7.0';
-import {explorerCamera,renderExplorer} from './render.js?v=0.7.0';
+import {createExplorer,stepExplorer,restoreExplorer,serializeExplorer,recipes,canAfford,craft,ITEMS,TILE,CAMP} from './world.js?v=0.7.1';
+import {explorerCamera,renderExplorer} from './render.js?v=0.7.1';
 const $=s=>document.querySelector(s),root=$('#explorer'),canvas=$('#explore-canvas'),g=canvas.getContext('2d'),stick=$('#joystick'),knob=$('#knob'),panel=$('#craft-panel');
 const key='sandbox-engine-wildroot-1',query=new URLSearchParams(location.search);
 if(query.get('touch')==='1')root.dataset.touchPreview='';
 let w;try{w=restoreExplorer(JSON.parse(localStorage.getItem(key)))??createExplorer();}catch{w=createExplorer();}
-let paused=false,pointer=null,joy={x:0,y:0},keys=new Set(),width=0,height=0,dpr=1,acc=0,last=performance.now(),savedAt=0,newArmed=false;
+let paused=false,pointer=null,origin=null,joy={x:0,y:0},keys=new Set(),width=0,height=0,dpr=1,acc=0,last=performance.now(),savedAt=0,newArmed=false;
 const symbols={wood:'▤',stone:'◆',ore:'⬟',gems:'✦',coins:'●',berries:'✿'};
 function resources(el){
   if(!el.children.length)for(const [id,name] of Object.entries(ITEMS)){
@@ -13,17 +13,29 @@ function resources(el){
   for(const n of el.querySelectorAll('[data-resource]'))n.textContent=w.inventory[n.dataset.resource];
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(serializeExplorer(w)));$('#save-status').textContent='Progress saved on this device';}catch{$('#save-status').textContent='Local save unavailable';}}
-function clear(){
-  if(pointer!==null){try{stick.releasePointerCapture(pointer);}catch{}}
-  pointer=null;joy={x:0,y:0};keys.clear();knob.style.transform='';
+// Canvas owns the contact; the floating joystick is only visual. Keeping the
+// first contact as the origin avoids movement jumps and ignores extra fingers.
+function releaseStick(){
+  const id=pointer;pointer=null;origin=null;joy={x:0,y:0};knob.style.transform='';stick.hidden=true;
+  if(id!==null){try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch{}}
 }
+function clear(){releaseStick();keys.clear();}
 function steer(e){
-  const r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),radius=r.width*.36,d=Math.hypot(dx,dy),m=Math.min(d/radius,1),strength=m<.12?0:(m-.12)/.88;
-  joy={x:d?dx/d*strength:0,y:d?dy/d*strength:0};knob.style.transform='translate('+joy.x*radius+'px,'+joy.y*radius+'px)';
+  if(!origin)return;
+  const dx=e.clientX-origin.x,dy=e.clientY-origin.y,radius=stick.offsetWidth*.36,d=Math.hypot(dx,dy),m=Math.min(d/Math.max(1,radius),1),strength=m<.12?0:(m-.12)/.88;
+  joy={x:d?dx/d*strength:0,y:d?dy/d*strength:0};
+  knob.style.transform='translate('+joy.x*radius+'px,'+joy.y*radius+'px)';
 }
-stick.addEventListener('pointerdown',e=>{if(paused||pointer!==null)return;e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);steer(e);});
-stick.addEventListener('pointermove',e=>{if(e.pointerId===pointer){e.preventDefault();steer(e);}});
-for(const event of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(event,e=>{if(e.pointerId===pointer){pointer=null;joy={x:0,y:0};knob.style.transform='';}});
+canvas.addEventListener('pointerdown',e=>{
+  if(paused||pointer!==null||e.button!==0)return;
+  e.preventDefault();pointer=e.pointerId;origin={x:e.clientX,y:e.clientY};
+  const bounds=root.getBoundingClientRect();
+  stick.style.left=(e.clientX-bounds.left)+'px';stick.style.top=(e.clientY-bounds.top)+'px';
+  stick.hidden=false;knob.style.transform='';joy={x:0,y:0};
+  try{canvas.setPointerCapture(pointer);}catch{}
+});
+window.addEventListener('pointermove',e=>{if(e.pointerId===pointer){e.preventDefault();steer(e);}},{passive:false});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(event,e=>{if(e.pointerId===pointer)releaseStick();},true);
 const directions=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 window.addEventListener('keydown',e=>{
   if(directions.includes(e.code)){e.preventDefault();if(!paused)keys.add(e.code);}
@@ -39,7 +51,7 @@ function resize(){
   if(nw<=0||nh<=0)return;
   const ndpr=Math.min(devicePixelRatio||1,2);
   if(nw===width&&nh===height&&ndpr===dpr)return;
-  if(width&&Math.abs(nw-width)>8)clear();
+  if(width&&(Math.abs(nw-width)>8||Math.abs(nh-height)>80))clear();
   width=nw;height=nh;dpr=ndpr;root.style.setProperty('--width',width+'px');root.style.setProperty('--height',height+'px');canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
 }
 function showCraft(open){

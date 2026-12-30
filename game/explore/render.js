@@ -1,5 +1,5 @@
 import {rounded,ellipse} from '../render/shapes.js?v=0.7.0';
-import {TILE,SIZE,WORLD,CAMP} from './world.js?v=0.7.0';
+import {TILE,SIZE,WORLD,CAMP} from './world.js?v=0.7.1';
 const outline='#284844', skin='#f8d9aa';
 const grasses=['#88b66e','#85b36c','#8ab96f','#8dbb74','#84b36a'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -22,18 +22,14 @@ function tile(g,t){
     return;
   }
   if(t.type==='sand')return;
-  if(t.patch){
-    const fill=t.dug?'#a48260':t.patch==='stone'?'#b9bca5':t.patch==='soil'?'#c7a57c':'#a2c77e';
-    const stroke=t.dug?'#80634e':t.patch==='stone'?'#858e7d':t.patch==='soil'?'#ac8a63':'#6d9d5e';
+  if(t.patch&&!t.dug){
+    const fill=t.patch==='stone'?'#b9bca5':t.patch==='soil'?'#c7a57c':'#a2c77e';
+    const stroke=t.patch==='stone'?'#858e7d':t.patch==='soil'?'#ac8a63':'#6d9d5e';
     rounded(g,x+3,y+3,TILE-6,TILE-6,9,fill,stroke,1.3);
-    if(t.dug){
-      ellipse(g,t.x,t.y+1,21,15,'#86694f');ellipse(g,t.x,t.y-2,17,10,'#98795b');g.fillStyle='#e0b58b';g.fillRect(t.x-15,t.y+16,11,3);
-    }else{
-      g.fillStyle=t.patch==='stone'?'#929b89':'#946e4c66';
-      for(let i=0;i<3;i++){const dx=((i*23+t.id*7)%38)-19,dy=((i*13+t.id*3)%30)-15;rounded(g,t.x+dx,t.y+dy,4+(i%2)*2,3,1,g.fillStyle);}
-      if(t.patch==='stone')rounded(g,t.x-10,t.y-7,20,13,4,'#d7d9c6','#9ea593',1);
-      if(t.patch==='grass'){g.strokeStyle='#6d9a54';g.lineWidth=1.5;for(let i=0;i<3;i++){g.beginPath();g.moveTo(t.x-9+i*9,t.y+6);g.lineTo(t.x-13+i*9,t.y-3);g.stroke();}}
-    }
+    g.fillStyle=t.patch==='stone'?'#929b89':'#946e4c66';
+    for(let i=0;i<3;i++){const dx=((i*23+t.id*7)%38)-19,dy=((i*13+t.id*3)%30)-15;rounded(g,t.x+dx,t.y+dy,4+(i%2)*2,3,1,g.fillStyle);}
+    if(t.patch==='stone')rounded(g,t.x-10,t.y-7,20,13,4,'#d7d9c6','#9ea593',1);
+    if(t.patch==='grass'){g.strokeStyle='#6d9a54';g.lineWidth=1.5;for(let i=0;i<3;i++){g.beginPath();g.moveTo(t.x-9+i*9,t.y+6);g.lineTo(t.x-13+i*9,t.y-3);g.stroke();}}
   }else if(d>.77){
     const xx=x+12+d*25,yy=y+16+(t.id%29);
     if(d>.94)flower(g,xx,yy,'#f7e4b9');else if(d>.87)flower(g,xx,yy,'#bedb93');else {g.strokeStyle='#5d9956';g.lineWidth=2;g.beginPath();g.moveTo(xx,yy+6);g.lineTo(xx-5,yy-1);g.moveTo(xx,yy+6);g.lineTo(xx+4,yy-4);g.stroke();}
@@ -65,8 +61,45 @@ function camp(g,w){
   g.beginPath();g.moveTo(x,y-27+flicker);g.quadraticCurveTo(x+22,y-9,x+8,y+3);g.quadraticCurveTo(x-19,y+8,x-9,y-13);g.closePath();g.fillStyle='#eea855';g.fill();ellipse(g,x,y-7,7,11,'#fff1a3');
   text(g,'CAMP',x,y-40,10);
 }
+// One procedural pose drives both tool and gripping hand. The tool's local
+// origin is the center of that hand, so the shaft can never float away.
+const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+const blend=(a,b,t)=>a+(b-a)*ease(t);
+export function toolPose(p,task){
+  const active=task&&task.elapsed>0,action=active?task:p.lastTool;
+  if(!action)return null;
+  const kind=action.kind;
+  const aim=active?(kind==='dig'?Math.PI/2:Math.atan2(task.target.y-p.y,task.target.x-p.x)):action.angle;
+  const side=Math.cos(aim)<-.15?-1:1,mirror=side===1?1:-1;
+  const phase=active?clamp(task.elapsed/task.time,0,1):1;
+  // Anticipation, a quick powered downswing, then follow-through. On the
+  // next cycle the hand returns smoothly from the end of the previous swing.
+  const offset=active?(phase<.62?blend(.34,-1.42,phase/.62):blend(-1.42,.34,(phase-.62)/.38)):blend(0,.34,action.remaining/.18);
+  const angle=aim+offset*mirror;
+  const reach=active?(phase<.62?blend(7,2,phase/.62):blend(2,9,(phase-.62)/.38)):blend(4,9,action.remaining/.18);
+  return {kind,aim,side,angle,x:side*18+Math.cos(angle)*reach,y:2+Math.sin(angle)*reach,phase};
+}
+function drawTool(g,pose,w){
+  g.save();g.translate(pose.x,pose.y);g.rotate(pose.angle);
+  const tool=pose.kind==='attack'?'blade':pose.kind==='chop'?'axe':'pick';
+  // Local origin is the finger grip; short handle extends behind the hand.
+  rounded(g,-9,-2.6,37,5.2,2,'#926b44',outline,1.4);
+  if(tool==='blade'){
+    rounded(g,7,-4.5,31,9,3,w.upgrades.copperBlade?'#dfaa70':'#d4e3db',outline,1.5);
+    rounded(g,6,-9,5,18,2,'#ac875c',outline,1.1);
+  }else if(tool==='axe'){
+    g.beginPath();g.moveTo(20,-5);g.lineTo(30,-13);g.quadraticCurveTo(39,0,30,13);g.lineTo(20,5);g.closePath();g.fillStyle='#dfe3cd';g.fill();g.strokeStyle=outline;g.lineWidth=1.5;g.stroke();
+  }else{
+    g.beginPath();g.moveTo(23,-12);g.quadraticCurveTo(36,0,23,12);g.strokeStyle=outline;g.lineWidth=7;g.lineCap='round';g.stroke();
+    g.strokeStyle=w.upgrades.copperPick?'#dfaa70':'#d8dfd2';g.lineWidth=4.5;g.stroke();
+  }
+  g.restore();
+  rounded(g,pose.x-5.5,pose.y-5.5,11,11,5,skin,outline,1.7);
+}
 function drawHero(g,p,w){
-  const {x,y}=p,side=Math.abs(p.faceX)>.55,back=p.faceY<-.55&&!side,dir=Math.sign(p.faceX)||1;
+  const {x,y}=p,pose=toolPose(p,w.task);
+  const faceX=pose?Math.cos(pose.aim):p.faceX,faceY=pose?Math.sin(pose.aim):p.faceY;
+  const side=Math.abs(faceX)>.55,back=faceY<-.55&&!side,dir=Math.sign(faceX)||1;
   const gait=Math.sin(p.walk*1.6),moving=Math.hypot(p.vx,p.vy)>12,step=moving?gait*4:0;
   ellipse(g,x,y+12,24,10,'#2a4a3938');
   g.save();g.translate(x,y);if(p.invulnerable>0&&Math.floor(w.time*12)%2===0)g.globalAlpha=.58;
@@ -78,18 +111,11 @@ function drawHero(g,p,w){
     const offset=side?dir*6:0;rounded(g,-8+offset,-19,side?3:4,7,2,outline);rounded(g,5+offset,-19,side?3:4,7,2,outline);
     g.strokeStyle='#996d54';g.lineWidth=1.5;g.beginPath();g.moveTo(-4+offset,-8);g.quadraticCurveTo(offset,-6,4+offset,-8);g.stroke();
   }
-  for(const [i,dx] of [-19,19].entries())rounded(g,dx-5,2+(i?step:-step)-5,11,11,5,skin,outline,1.7);
-  const task=w.task,tool=task?.kind==='attack'||p.swing>0?'blade':task?.kind==='chop'?'axe':task?'pick':null;
-  if(tool){
-    const angle=tool==='blade'?p.attackAngle:Math.atan2((task?.target?.y??y)-y,(task?.target?.x??x+1)-x);
-    const swing=tool==='blade'?p.swing/.28:Math.sin((task?.elapsed??0)*13)*.6;
-    g.save();g.rotate(angle+swing*.7);g.translate(18,0);
-    rounded(g,0,-2,29,5,2,'#846346',outline,1.3);
-    if(tool==='blade'){rounded(g,8,-5,27,9,3,w.upgrades.copperBlade?'#dfaa70':'#d4e3db',outline,1.5);rounded(g,6,-9,5,17,2,'#9c7a50',outline,1);}
-    else if(tool==='axe')rounded(g,22,-12,11,19,4,'#dfe3cd',outline,1.4);
-    else {g.beginPath();g.moveTo(23,-12);g.quadraticCurveTo(34,0,23,12);g.strokeStyle='#d8dfd2';g.lineWidth=6;g.stroke();g.strokeStyle=outline;g.lineWidth=1.2;g.stroke();}
-    g.restore();
+  for(const [i,dx] of [-19,19].entries()){
+    if(pose&&Math.sign(dx)===pose.side)continue;
+    rounded(g,dx-5,2+(i?step:-step)-5,11,11,5,skin,outline,1.7);
   }
+  if(pose)drawTool(g,pose,w);
   g.restore();
 }
 function drawEnemy(g,e,w){

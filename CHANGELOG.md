@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1 — Wildroot touch and resource polish
+
+- Floating joystick anchors exactly at the initial playfield touch, with release/cancel/focus/rotation cleanup and no interference with the crafting menu.
+- Tools pivot at the animated gripping hand, face their target, wind up, strike, and recover.
+- Harvested material squares disappear into grass and individually respawn after a random 3–5 minute real-time delay at their original location. Local saves preserve deadlines, progress, and migrate v1 island saves.
+
 ## 0.7.0 — Game hub and Wildroot Explorer
 
 - Added a startup selection screen with live-engine preview art for four game experiences; legacy course links continue working.

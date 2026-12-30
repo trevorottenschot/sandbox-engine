@@ -2,8 +2,8 @@ import {createGame} from '../engine/simulation.js?v=0.7.0';
 import {createCourse} from '../course/course.js?v=0.7.0';
 import {createMatch} from '../match/match.js?v=0.7.0';
 import {render} from '../render/renderer.js?v=0.7.0';
-import {createExplorer,TILE,CAMP} from '../explore/world.js?v=0.7.0';
-import {renderExplorer} from '../explore/render.js?v=0.7.0';
+import {createExplorer,TILE,CAMP} from '../explore/world.js?v=0.7.1';
+import {renderExplorer} from '../explore/render.js?v=0.7.1';
 // Static previews are rendered using the actual game engines; no copied assets.
 const get=id=>document.getElementById(id).getContext('2d');
 const explore=createExplorer();explore.player.x+=TILE;explore.player.y+=TILE*.5;explore.player.faceX=0;explore.player.faceY=1;

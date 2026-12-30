@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createExplorer,stepExplorer,serializeExplorer,restoreExplorer,craft,canAfford,recipes,tileAt,TILE,SIZE,CAMP} from '../game/explore/world.js';
+import {createExplorer,stepExplorer,serializeExplorer,restoreExplorer,craft,canAfford,recipes,tileAt,TILE,SIZE,CAMP,respawnPatches} from '../game/explore/world.js';
+import {toolPose} from '../game/explore/render.js';
 const tick=(w,n,input={})=>{for(let i=0;i<n;i++)stepExplorer(w,input);};
 test('island generator is deterministic with walkable camp, coast and varied resources',()=>{
   const a=createExplorer(818),b=createExplorer(818),c=createExplorer(819);
@@ -52,4 +53,47 @@ test('save regenerates terrain and restores dug patches, depleted nodes, equipme
   const restored=restoreExplorer(JSON.parse(JSON.stringify(serializeExplorer(w))));
   assert.equal(restored.dug,1);assert.equal(restored.inventory.wood,3);assert.ok(restored.nodes[0].depleted);assert.ok(restored.enemies[0].dead);assert.ok(restored.upgrades.stonePick);assert.equal(restored.player.x,w.player.x);
   assert.equal(restoreExplorer({version:999}),null);
+});
+
+test('dug squares return at independent 3–5 minute deadlines, without extra loot or lost dig count',()=>{
+  const w=createExplorer(),now=1_000_000;
+  const first=tileAt(w,CAMP.x+TILE,CAMP.y),second=tileAt(w,CAMP.x-TILE,CAMP.y);
+  const dig=t=>{Object.assign(w.player,{x:t.x,y:t.y,vx:0,vy:0});for(let i=0;i<100;i++)stepExplorer(w,{},1/60,now);};
+  dig(first);dig(second);
+  assert.equal(w.dug,2);assert.ok(first.dug&&second.dug);
+  const a=w.respawns.get(first.id),b=w.respawns.get(second.id);
+  for(const at of [a,b])assert.ok(at>=now+180000&&at<=now+300000);
+  const before={...w.inventory};respawnPatches(w,Math.min(a,b)-1);
+  assert.ok(first.dug&&second.dug);
+  respawnPatches(w,Math.max(a,b));assert.ok(!first.dug&&!second.dug);
+  assert.equal(w.respawns.size,0);assert.deepEqual(w.inventory,before);assert.equal(w.dug,2);
+  for(let i=0;i<100;i++)stepExplorer(w,{},1/60,Math.max(a,b));
+  assert.equal(w.dug,3);assert.equal(w.inventory.stone,before.stone+3);
+});
+
+test('real-time respawn deadlines and cumulative dig count survive saves and old saves migrate',()=>{
+  const w=createExplorer(),now=1_000_000,t=tileAt(w,CAMP.x+TILE,CAMP.y);
+  Object.assign(w.player,{x:t.x,y:t.y});
+  for(let i=0;i<100;i++)stepExplorer(w,{},1/60,now);
+  const save=serializeExplorer(w),at=w.respawns.get(t.id);
+  const before=restoreExplorer(save,at-1),after=restoreExplorer(save,at);
+  assert.equal(before.respawns.get(t.id),at);assert.equal(before.tiles[t.id].dug,true);
+  assert.equal(after.tiles[t.id].dug,false);assert.equal(after.dug,1);assert.equal(after.inventory.wood,3);
+  const legacy={...save,version:1};delete legacy.respawns;delete legacy.dugTotal;
+  const migrated=restoreExplorer(legacy,now+1000);
+  assert.ok(migrated.tiles[t.id].dug);assert.ok(migrated.respawns.get(t.id)>=now+181000);
+  assert.equal(migrated.inventory.wood,3);
+});
+
+test('tool pose winds up, follows through, mirrors the active grip, and aims at the current target',()=>{
+  const w=createExplorer(),p=w.player;
+  const task={kind:'chop',target:{x:p.x+40,y:p.y},time:1,elapsed:.05};
+  const early=toolPose(p,task),wind=toolPose(p,{...task,elapsed:.62}),hit=toolPose(p,{...task,elapsed:1});
+  assert.equal(early.side,1);assert.ok(wind.angle<early.angle-1);assert.ok(hit.angle>wind.angle+1);
+  assert.ok(Math.hypot(hit.x-wind.x,hit.y-wind.y)>4);
+  const left=toolPose(p,{...task,target:{x:p.x-40,y:p.y},elapsed:.62});
+  assert.equal(left.side,-1);assert.ok(left.x<0);assert.ok(wind.x>0);assert.ok(Math.abs(left.y-wind.y)<.001);
+  const dig=toolPose(p,{kind:'dig',target:{x:p.x,y:p.y},time:.83,elapsed:.5});
+  assert.equal(dig.aim,Math.PI/2);assert.ok(Number.isFinite(dig.angle));
+  assert.equal(toolPose(p,null),null);
 });
